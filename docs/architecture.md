@@ -51,6 +51,7 @@ dsfr-faces/
 │   └── src/main/richfaces-fields/  page RichFaces d'origine, sed + dsfr-faces-migrate -> /richfaces-fields/
 ├── scripts/migrate-richfaces.sh   migration obligatoire (sed)
 ├── scripts/migrate-fields.sh      migration facultative (dsfr-faces-migrate)
+├── scripts/inventory-richfaces.sh inventaire avant migration (dsfr-faces-migrate --inventory)
 ├── compose.yml              tests d'intégration : GlassFish + Playwright
 └── e2e/                     tests Playwright
 ```

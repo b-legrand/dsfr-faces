@@ -38,8 +38,9 @@ Le workflow :
    n'est pas publié comme paquet Maven (`maven.deploy.skip`) ;
 5. crée la release GitHub, avec des notes générées depuis les pull requests et les commits, et ces
    fichiers :
-   - `dsfr-faces-migrate-X.Y.Z.jar` et `migrate-fields.sh` : migration facultative, à placer dans le même
-     dossier (`sh migrate-fields.sh --dry-run src/main/webapp`) ;
+   - `dsfr-faces-migrate-X.Y.Z.jar`, `inventory-richfaces.sh` et `migrate-fields.sh` : inventaire avant
+     migration (`sh inventory-richfaces.sh .`) et migration facultative
+     (`sh migrate-fields.sh --dry-run src/main/webapp`), à placer dans le même dossier ;
    - `migrate-richfaces.sh` : migration obligatoire (`sed`) ;
    - `dsfr-faces-showcase-X.Y.Z.war` : showcase, déployable sur un serveur Jakarta EE 11.
 

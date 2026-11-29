@@ -16,6 +16,11 @@ import java.util.stream.Stream;
  * java -jar dsfr-faces-migrate.jar [--dry-run] &lt;dossier|fichier.xhtml&gt;...
  * </pre>
  * Modifie les fichiers en place (sauf {@code --dry-run}) et liste les champs laissés tels quels.
+ * <p>
+ * Inventaire avant migration (ne modifie rien), voir {@link Inventory} :
+ * <pre>
+ * java -jar dsfr-faces-migrate.jar --inventory [--all] &lt;dossier|fichier&gt;...
+ * </pre>
  * Code de sortie : 0, 1 si un fichier n'a pas pu être lu ou analysé, 2 si les arguments sont invalides.
  */
 public final class Main {
@@ -28,6 +33,9 @@ public final class Main {
     }
 
     static int run(String[] args, PrintStream out, PrintStream err) throws IOException {
+        if (args.length > 0 && "--inventory".equals(args[0])) {
+            return Inventory.run(List.of(args).subList(1, args.length), out, err);
+        }
         boolean dryRun = false;
         List<Path> inputs = new ArrayList<>();
         for (String arg : args) {
@@ -39,6 +47,7 @@ public final class Main {
         }
         if (inputs.isEmpty()) {
             err.println("usage : java -jar dsfr-faces-migrate.jar [--dry-run] <dossier|fichier.xhtml>...");
+            err.println("        java -jar dsfr-faces-migrate.jar --inventory [--all] <dossier|fichier>...");
             return 2;
         }
 

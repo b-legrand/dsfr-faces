@@ -13,8 +13,9 @@ tout. L'ordre proposé suit donc ce qui casse le plus de pages :
 
 1. ✅ **`a4j:` P2** : `outputPanel`, `status`, `region`, `param`, `jsFunction`, `poll`, `repeat`,
    `actionListener` et la forme englobante de `a4j:ajax`.
-2. **Inventaire avant migration** dans le script de migration. Lancé sur une application réelle, il donne
-   l'ordre de traitement des composants P2 / P3.
+2. ✅ **Inventaire avant migration** (`scripts/inventory-richfaces.sh`). Sur le showcase RichFaces 4.5,
+   il place en tête `rich:extendedDataTable`, `rich:toggleControl`, `rich:componentControl`,
+   `rich:autocomplete` et `rich:focus`. À relancer sur une application réelle pour ordonner la phase 3.
 3. **Mise en page DSFR** : `header`, `footer`, `breadcrumb`, `skiplinks`, nécessaires à toute
    application DSFR.
 4. **MyFaces dans la matrice e2e**, avant d'ajouter d'autres composants. Les balises `a4j:` reposent sur
@@ -61,19 +62,22 @@ C'est la phase qui conditionne l'objectif. Sans elle, le `sed` produit des pages
   `fr.gouv.dsfr.richfaces.AUTO_HEAD`).
 - ✅ **API JS minimale** `RichFaces.component(id)` / `#{rich:component}` : `show()`, `hide()`,
   `switchToItem()` et `switchPanel()`, sur l'API `DsfrFaces.component(id)` et celle du DSFR.
-- ⬜ **Tolérance des attributs** : accepter les attributs RichFaces sans équivalent et avertir en mode
-  Development.
+- 🟡 **Tolérance des attributs** : Facelets accepte déjà les attributs non déclarés, et l'inventaire les
+  liste avant migration (p. ex. `style` sur `rich:panel`, `filterValue` sur `rich:column`). Reste à avertir
+  en mode Development.
 - ✅ **Migration facultative** `dsfr-faces-migrate` (`scripts/migrate-fields.sh`) : enveloppe les motifs
   libellé + champ + message dans `dsfr:field` (groupe DSFR), en conservant la mise en forme ; tests
   unitaires et page de démonstration distincte (`/richfaces-fields/`) testée par Playwright.
 - ⬜ Migration facultative, niveau suivant : conversion d'un `dsfr:field` en `dsfr:inputText` (change
   l'identifiant client du champ, à relire).
-- 🟡 **Script de migration** : `scripts/migrate-richfaces.sh` applique le `sed`, et la release le joint
-  avec l'outil facultatif. Restent l'inventaire (balises, fonctions EL, `RichFaces.*`, skins, CSS `rf-*`)
-  et le rapport de ce qui n'est pas pris en charge, à lancer avant la migration (priorité 2).
-- 🟡 **Application RichFaces de référence** : une page d'origine (`src/main/richfaces/inscription.xhtml`)
-  est migrée par le script à chaque build du showcase et testée par Playwright. À étendre à un échantillon
-  réaliste pour mesurer la couverture.
+- ✅ **Scripts de migration** : `scripts/inventory-richfaces.sh` (inventaire avant migration : balises
+  et fonctions EL prises en charge ou non, classes Java `org.richfaces`, `RichFaces.*`, jQuery, CSS `rf-*`,
+  skins, configuration, dépendances, attributs non déclarés, priorités), puis `scripts/migrate-richfaces.sh`
+  (le `sed`). La release les joint avec l'outil facultatif.
+- 🟡 **Application RichFaces de référence** : quatre pages d'origine (`src/main/richfaces` : `inscription`,
+  `catalogue`, `a4j` ; `src/main/richfaces-fields` : `contact`) sont migrées à chaque build du showcase et
+  testées par Playwright. L'inventaire mesure la couverture d'une application entière ; reste à le lancer
+  sur une application métier réelle.
 
 ## Phase 2 : composants P1
 

@@ -14,6 +14,10 @@ find src/main/webapp -name '*.xhtml' -exec sed -i -e 's/\<rich:/dsfr:/g' -e 's/x
 
 (La seconde expression est nécessaire : la déclaration `xmlns:rich="…"` ne contient pas `rich:`.)
 
+Avant, `scripts/inventory-richfaces.sh` dresse l'inventaire de l'application : ce qui est pris en
+charge, ce qui bloquera (balises sans équivalent, classes Java `org.richfaces`…) et ce qui est à vérifier
+(jQuery, CSS `rf-*`, skins).
+
 Ensuite, une migration **facultative** (`scripts/migrate-fields.sh`) structure les champs existants en
 groupes DSFR (`dsfr:field` : état d'erreur, mention obligatoire, liens ARIA), sans changer les
 identifiants. Elle demande une relecture du diff.
@@ -94,7 +98,7 @@ docker compose down
 | `dsfr-faces-core` | Composants, renderers, `META-INF/dsfr.taglib.xml`. Dépend de `-resources`. |
 | `dsfr-faces-html` | Classes DSFR sur les balises `h:` standard (`h:inputText`, `h:selectOneMenu`, `h:commandButton`…) sans modifier les pages |
 | `dsfr-faces-richfaces-compat` | Taglibs aux URI RichFaces (`rich`, `a4j`) pour les pages migrées par `sed`. Remplace les jars RichFaces. Tire `dsfr-faces-html`. |
-| `dsfr-faces-migrate` | Outil de migration facultative : enveloppe libellé + champ + message dans `dsfr:field` |
+| `dsfr-faces-migrate` | Inventaire avant migration (`--inventory`) et outil de migration facultative : enveloppe libellé + champ + message dans `dsfr:field` |
 | `dsfr-faces-showcase` | WAR de démonstration, portable, avec des pages RichFaces migrées au build (chemin obligatoire et chemin facultatif) |
 | `e2e/` + `compose.yml` | Tests d'intégration Playwright (GlassFish + Chromium et Firefox, dans Docker) |
 

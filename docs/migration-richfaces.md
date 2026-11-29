@@ -32,6 +32,7 @@ publie sous `/richfaces/inscription.xhtml`, et les tests Playwright vérifient q
 
 | | Migration **obligatoire** | Migration **facultative** |
 |---|---|---|
+| Avant | inventaire ([`scripts/inventory-richfaces.sh`](../scripts/inventory-richfaces.sh)) : ce qui bloquera | |
 | Outil | `sed` ([`scripts/migrate-richfaces.sh`](../scripts/migrate-richfaces.sh)) | `dsfr-faces-migrate` ([`scripts/migrate-fields.sh`](../scripts/migrate-fields.sh)), après le `sed` |
 | Effet | renomme `rich:` en `dsfr:` ; les pages fonctionnent avec le rendu DSFR | enveloppe chaque libellé + champ + message dans `dsfr:field` : vrai groupe DSFR (état d'erreur, mention obligatoire, liens ARIA) |
 | Identifiants, JavaScript | inchangés | inchangés |
@@ -267,20 +268,58 @@ l'identifiant client du champ devient `{id}-input`).
 
 ## Inventaire avant migration
 
-Mesurer ce que l'application utilise avant de lancer le `sed` :
+Avant de lancer le `sed`, l'inventaire mesure ce que l'application utilise et ce qui bloquera. Il ne
+modifie aucun fichier.
 
 ```sh
-# balises RichFaces et a4j par fréquence
-grep -rhoE '<(rich|a4j):[a-zA-Z]+' src/main/webapp | sort | uniq -c | sort -rn
-# fonctions EL et API JS RichFaces
-grep -rnoE 'rich:(component|clientId|element|findComponent|isUserInRole|jQuerySelector)\(' src/main/webapp
-grep -rnoE 'RichFaces\.[a-zA-Z.$]+' src/main/webapp
-# skins et CSS RichFaces
-grep -rnoE '(richSkin|a4jSkin)\.[a-zA-Z]+|\.(rf|rich)-[a-z-]+' src/main/webapp
+scripts/inventory-richfaces.sh .                # tout le projet : pages, Java, JS, CSS, configuration, pom
+scripts/inventory-richfaces.sh --all src/main   # avec tous les emplacements (fichier:ligne)
 ```
 
-`scripts/migrate-richfaces.sh` n'applique pour l'instant que le `sed`. Une version complète (feuille de
-route, phase 1) produira aussi ce rapport et signalera les balises ou attributs sans équivalent.
+Comme `migrate-fields.sh`, le script lance le jar `dsfr-faces-migrate`, avec l'option
+`java -jar dsfr-faces-migrate.jar --inventory`. Il demande Java 17 ou plus, et le jar doit être à côté du
+script (archive d'une release) ou construit dans le dépôt.
+
+L'inventaire s'appuie sur les taglibs `rich.taglib.xml` et `a4j.taglib.xml` du module de compatibilité,
+copiées dans le jar au build. Il est donc toujours à jour avec la version utilisée.
+
+Les balises sont reconnues par l'URI de leur espace de noms, quel que soit le préfixe. L'inventaire
+fonctionne donc aussi sur des pages déjà migrées (`xmlns:dsfr="http://richfaces.org/rich"`). Les
+commentaires XML sont ignorés, ainsi que les dossiers `target`, `build`, `node_modules` et `.git`.
+
+| Section | Contenu |
+|---|---|
+| **Bloquant** | Ce qui empêche une page de se charger, ou le code de compiler sans les jars RichFaces : balises `rich:` / `a4j:` non prises en charge (avec un remplacement suggéré pour les balises RichFaces 3.3), fonctions EL inconnues (`#{rich:…()}`), autres bibliothèques RichFaces (bac à sable, ancien URI Ajax4jsf), classes Java `org.richfaces.*` et `org.ajax4jsf.*`. |
+| **À vérifier** | Ce qui ne bloque pas, mais peut changer le comportement ou le rendu : API `RichFaces.*` non fournie, méthodes appelées sur `#{rich:component('…')}` autres que `show`, `hide`, `switchToItem` et `switchPanel`, jQuery (fourni par RichFaces, absent après migration), classes CSS `rf-*` / `rich-*`, skins (`richSkin`, `a4jSkin`, `org.richfaces.skin`, fichiers `.ecss`), paramètres `org.richfaces.*` de `web.xml` et `faces-config.xml`, dépendances du pom ou de Gradle, attributs non déclarés par la couche de compatibilité. |
+| **Pris en charge** | Balises et fonctions EL couvertes, par fréquence. |
+| **Résumé** | Pages migrables par le `sed` seul et pages bloquées. Puis les **priorités** : pour chaque élément bloquant, le nombre de pages bloquées et, entre parenthèses, celles où il est la seule cause (les pages qu'il débloquerait à lui seul). |
+
+Les attributs non déclarés sont acceptés par Facelets : la page se charge, mais l'attribut n'a
+probablement aucun effet. C'est le cas de `style` sur `rich:panel` ou de `filterValue` sur `rich:column`.
+
+Les classes Java des paquets déclarés par l'application elle-même ne sont pas comptées, même si
+l'application vit sous `org.richfaces`.
+
+Exemple, sur le showcase de RichFaces 4.5 (`examples/showcase` du dépôt `richfaces/richfaces`) :
+
+```
+== RÉSUMÉ
+131 page(s) utilisent RichFaces : 56 migrable(s) par le sed seul, 75 bloquée(s).
+Priorités (pages bloquées ; entre parenthèses, pages où c'est la seule cause) :
+  rich:extendedDataTable        6 page(s) (4)
+  rich:toggleControl            6 page(s) (4)
+  rich:componentControl         6 page(s) (3)
+  rich:autocomplete             3 page(s) (3)
+  rich:focus                    3 page(s) (3)
+  …
+61 fichier(s) Java référencent des classes RichFaces.
+```
+
+Un test unitaire vérifie que les pages RichFaces d'origine du showcase de dsfr-faces n'ont aucun élément
+bloquant.
+
+Code de sortie : 0, 1 si une page n'a pas pu être analysée (XML mal formé), 2 si les arguments sont
+invalides.
 
 ## Correspondances `rich:` → DSFR
 
