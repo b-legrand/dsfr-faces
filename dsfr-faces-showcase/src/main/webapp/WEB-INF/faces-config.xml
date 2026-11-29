@@ -4,6 +4,8 @@
               xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facesconfig_4_0.xsd"
               version="4.0">
     <application>
+        <!-- same "required" message on Mojarra and MyFaces (see the file) -->
+        <message-bundle>fr.gouv.dsfr.showcase.Messages</message-bundle>
         <locale-config>
             <default-locale>fr</default-locale>
             <supported-locale>fr</supported-locale>

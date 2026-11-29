@@ -19,9 +19,11 @@ tout. L'ordre proposé suit donc ce qui casse le plus de pages :
 3. ✅ **Mise en page DSFR** : `dsfr:skiplinks`, `dsfr:header` (avec `dsfr:navigation` et ses sous-menus,
    et la recherche), `dsfr:breadcrumb`, `dsfr:footer` et `dsfr:link`. Ils sont aussi déclarés dans la taglib
    `rich`, pour les gabarits migrés.
-4. **MyFaces dans la matrice e2e**, avant d'ajouter d'autres composants. Les balises `a4j:` reposent sur
-   des points à vérifier sous MyFaces : `params` de `faces.ajax.request`, ordre des écouteurs
-   `faces.ajax.addOnEvent`, et soumission partielle.
+4. ✅ **MyFaces dans la matrice e2e** : tous les tests Playwright tournent aussi sur Tomcat 11 + MyFaces 4.1.4
+   + Weld 6, avec le même WAR. Ils passent tous, y compris les balises `a4j:` (`params` de
+   `faces.ajax.request`, écouteurs `faces.ajax.addOnEvent`, soumission partielle), sans aucun changement de la
+   bibliothèque. Seul le message « champ obligatoire » par défaut diffère entre les implémentations : le
+   showcase le fixe dans son `message-bundle`.
 
 ## Phase 0 : fondations (v0.1)
 
@@ -160,12 +162,12 @@ Composants DSFR sans équivalent RichFaces :
 - ⬜ **Tests unitaires des renderers**, en comparant le HTML produit aux exemples officiels
   (`node_modules/@gouvfr/dsfr/example`), de sorte qu'une montée de version DSFR se lise comme un diff.
 - ✅ **Tests d'intégration** Playwright (Chromium, Firefox) : validation ajax, envoi, tableaux, pagination,
-  modales, onglets, accordéons, migrations obligatoire et facultative.
-- ⬜ **Matrice de compatibilité** pour tenir la promesse d'indépendance vis-à-vis du serveur :
-  - Mojarra et MyFaces ;
-  - GlassFish, WildFly, Payara, Open Liberty, TomEE, Tomcat + Mojarra + Weld.
-- ⬜ Vérifier les anciens espaces de noms (`java.sun.com`, `xmlns.jcp.org`) sous **MyFaces 4.1**
-  (vérifié sous Mojarra 4.1.17 uniquement).
+  modales, onglets, accordéons, mise en page, migrations obligatoire et facultative.
+- 🟡 **Matrice de compatibilité** pour tenir la promesse d'indépendance vis-à-vis du serveur :
+  - ✅ Mojarra (GlassFish 8.0.5, Mojarra 4.1.17) et MyFaces (Tomcat 11 + MyFaces 4.1.4 + Weld 6) ;
+  - ⬜ WildFly, Payara, Open Liberty, TomEE.
+- 🟡 Anciens espaces de noms : `xmlns.jcp.org` vérifié sous Mojarra 4.1.17 et MyFaces 4.1.4 (pages RichFaces
+  du showcase) ; `java.sun.com` reste à vérifier, aucune page ne l'utilise.
 - ⬜ **Audits d'accessibilité automatisés** (axe-core) sur le showcase, et grille RGAA pour les composants.
 - ✅ **Intégration continue** (GitHub Actions, `.github/workflows/ci.yml`) : build Maven, tests unitaires,
   tests Playwright par `docker compose`, rapports joints en cas d'échec. Voir [publication.md](publication.md).
@@ -193,8 +195,8 @@ Composants DSFR sans équivalent RichFaces :
 
 | Sujet | Détail |
 |---|---|
-| Classes ajoutées par `dsfr-faces-html` | repèrent l'élément principal par le nom de balise et le composant passé à `startElement` ; vérifié sous Mojarra, à vérifier sous MyFaces |
-| Tests unitaires | seulement pour l'outil de migration (`dsfr-faces-migrate`) ; les composants ne sont couverts que par les tests Playwright, sous GlassFish / Mojarra uniquement |
+| Classes ajoutées par `dsfr-faces-html` | repèrent l'élément principal par le nom de balise et le composant passé à `startElement` ; vérifié sous Mojarra et MyFaces (tests e2e) |
+| Tests unitaires | seulement pour l'outil de migration (`dsfr-faces-migrate`) ; les composants ne sont couverts que par les tests Playwright (Mojarra et MyFaces) |
 | Marge des alertes | les alertes DSFR n'ont pas de marge externe : prévoir `alertStyleClass` (p. ex. `fr-mb-3w`) sur `dsfr:messages` |
 | Version DSFR en double | dans `dsfr-faces-resources/package.json` et `pom.xml` (`<dsfr.version>`) ; à lire depuis `node_modules/@gouvfr/dsfr/package.json` au build |
 | Taille du jar de ressources | 5 Mo, car tout `dist/` est copié (y compris `dist/dsfr/` en double et les CSS par composant) ; à réduire au strict nécessaire |
@@ -203,8 +205,9 @@ Composants DSFR sans équivalent RichFaces :
 | Mention « champ obligatoire » | astérisque dans le libellé ; à rendre configurable (texte, ou mention globale seule) |
 | Séparateur `-` | les `id` de composants ne doivent pas contenir `-` ; le documenter dans le script de migration |
 | Mode « succès » | Faces n'a pas de sévérité succès : convention à définir (p. ex. `INFO` + attribut) pour `fr-alert--success` / `fr-message--valid` |
-| Ajax : source = enveloppe | vérifié sous Mojarra ; à vérifier sous MyFaces |
-| `ajaxRendered` sous MyFaces | suppose que `PartialViewContext.getRenderIds()` est modifiable (exigé par la spécification, vérifié sous Mojarra) |
+| Ajax : source = enveloppe | vérifié sous Mojarra et MyFaces |
+| `ajaxRendered` | suppose que `PartialViewContext.getRenderIds()` est modifiable (exigé par la spécification) ; vérifié sous Mojarra et MyFaces |
+| Messages par défaut | les textes standard (« champ obligatoire »…) diffèrent entre Mojarra et MyFaces : une application qui veut les mêmes textes partout les fixe dans son `message-bundle` (le showcase le fait pour le champ obligatoire) |
 | Coût de `ajaxRendered` | un parcours de l'arbre par réponse ajax ; à mesurer sur de grosses vues |
 | Scripts en ligne | onglets, accordéons, pagination, tri et liens utilisent des gestionnaires `onclick` en ligne : incompatible avec une CSP stricte, comme les comportements `f:ajax` |
 | Attributs lus dans la table d'attributs | les nouveaux composants ne déclarent pas de propriétés Java pour leurs attributs de rendu (`label`, `hint`…) : les renderers les lisent avec `getAttributes()` |

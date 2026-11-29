@@ -1,5 +1,6 @@
 # Intégration continue : build Maven (DSFR récupéré par npm, tests unitaires), puis tests
-# d'intégration Playwright (Chromium, Firefox) contre le showcase sur GlassFish, via docker compose.
+# d'intégration Playwright (Chromium, Firefox) contre le showcase sur GlassFish (Mojarra) et sur
+# Tomcat + MyFaces, via docker compose.
 # Réutilisée par release.yml (workflow_call) avant toute publication.
 name: CI
 
@@ -61,7 +62,7 @@ jobs:
           name: showcase-war
           path: dsfr-faces-showcase/target
 
-      - name: docker compose (GlassFish + Playwright)
+      - name: docker compose (GlassFish / Mojarra, Tomcat / MyFaces, Playwright)
         run: |
           HOST_UID="$(id -u)"
           HOST_GID="$(id -g)"
@@ -70,7 +71,7 @@ jobs:
 
       - name: Journal du serveur
         if: failure()
-        run: docker compose logs showcase
+        run: docker compose logs showcase showcase-myfaces
 
       - name: Arrêt
         if: always()

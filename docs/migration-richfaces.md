@@ -91,7 +91,7 @@ Ce qu'il faut en retenir :
    `element`, `findComponent`, `isUserInRole` et `jQuerySelector`.
 4. **Les balises `h:`, `f:` et `ui:` ne bougent pas.** Les anciens espaces de noms
    (`http://java.sun.com/jsf/*`, `http://xmlns.jcp.org/jsf/*`) sont toujours acceptés par
-   Mojarra 4.1.17 (vérifié sur GlassFish 8.0.5). MyFaces 4.1 reste à vérifier. Un
+   Mojarra 4.1.17 et MyFaces 4.1.4 (`xmlns.jcp.org` vérifié par les tests e2e sur les deux). Un
    `h:inputText` ou `h:commandButton` reçoit les classes DSFR grâce au module `dsfr-faces-html` : voir
    [les composants `h:` standard](#les-composants-h-standard).
 

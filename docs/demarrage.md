@@ -146,9 +146,15 @@ docker compose up --build --abort-on-container-exit --exit-code-from e2e
 docker compose down
 ```
 
-- Le service `showcase` démarre GlassFish avec le WAR. Le service `e2e` attend que la page réponde
-  (healthcheck), puis lance `npm ci` et `npm test` dans l'image `mcr.microsoft.com/playwright`, sous
-  Chromium et Firefox.
+- Le même WAR est déployé sur deux serveurs, un par implémentation de Faces :
+  - `showcase` : GlassFish 8.0.5 et Mojarra 4.1, sur le port 8080 ;
+  - `showcase-myfaces` : Tomcat 11, MyFaces 4.1 et Weld 6, sur le port 8081. Tomcat ne fournit ni Faces ni
+    CDI : l'image ajoute leurs jars au `WEB-INF/lib` du WAR. Leurs versions sont fixées dans
+    `e2e/myfaces/pom.xml`.
+- Le service `e2e` attend que les deux serveurs répondent (healthcheck), puis lance `npm ci` et `npm test`
+  dans l'image `mcr.microsoft.com/playwright`. Chaque test tourne quatre fois : projets `chromium` et
+  `firefox` (Mojarra), `chromium-myfaces` et `firefox-myfaces` (MyFaces). Pour une seule implémentation :
+  `npx playwright test --project=chromium-myfaces`.
 - Le code de sortie est celui des tests. Le rapport HTML est écrit dans `e2e/playwright-report/`, et les
   traces des tests en échec dans `e2e/test-results/`.
 - Le conteneur de test tourne avec l'utilisateur `1000:1000`, pour que `e2e/node_modules` et les

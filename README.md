@@ -40,7 +40,8 @@ Les balises gardent leurs noms et leurs attributs RichFaces (`dsfr:dataTable`, `
 
 - **Cible :** Jakarta Faces 4.1 (Jakarta EE 11), Java 17+. Compatible Faces 4.0 (aucune API propre à 4.1).
 - **Indépendante du serveur :** uniquement des API Jakarta en `provided`, aucun descripteur ni plugin
-  propre à un serveur. Fonctionne avec Mojarra ou MyFaces.
+  propre à un serveur. Fonctionne avec Mojarra ou MyFaces : les tests e2e tournent sur les deux
+  (GlassFish 8 / Mojarra 4.1, Tomcat 11 / MyFaces 4.1).
 - **DSFR non modifié :** les CSS et JS officiels sont embarqués tels quels depuis npm.
 - **Ajax standard :** `<f:ajax>`, pas de couche ajax propriétaire.
 - **Accessibilité intégrée :** libellés, aides, messages d'erreur et attributs ARIA sont reliés par
@@ -101,7 +102,7 @@ docker compose down
 | `dsfr-faces-richfaces-compat` | Taglibs aux URI RichFaces (`rich`, `a4j`) pour les pages migrées par `sed`. Remplace les jars RichFaces. Tire `dsfr-faces-html`. |
 | `dsfr-faces-migrate` | Inventaire avant migration (`--inventory`) et outil de migration facultative : enveloppe libellé + champ + message dans `dsfr:field` |
 | `dsfr-faces-showcase` | WAR de démonstration, portable, avec des pages RichFaces migrées au build (chemin obligatoire et chemin facultatif) |
-| `e2e/` + `compose.yml` | Tests d'intégration Playwright (GlassFish + Chromium et Firefox, dans Docker) |
+| `e2e/` + `compose.yml` | Tests d'intégration Playwright (Chromium et Firefox ; GlassFish / Mojarra et Tomcat / MyFaces, dans Docker) |
 
 ## Documentation
 

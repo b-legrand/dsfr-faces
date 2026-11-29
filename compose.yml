@@ -1,4 +1,5 @@
-# Tests d'intégration du showcase (voir docs/demarrage.md, « Tests d'intégration »).
+# Tests d'intégration du showcase, sur Mojarra (GlassFish) et MyFaces (Tomcat) (voir docs/demarrage.md,
+# « Tests d'intégration »).
 #
 #   mvn clean package
 #   docker compose up --build --abort-on-container-exit --exit-code-from e2e
@@ -28,10 +29,38 @@ services:
       start_period: 30s
       retries: 40
 
+  # Same WAR on Tomcat 11 + Apache MyFaces 4.1 + Weld (versions in e2e/myfaces/pom.xml): the library must
+  # behave the same with both Faces implementations.
+  showcase-myfaces:
+    build:
+      context: ./e2e/myfaces
+      additional_contexts:
+        war: ./dsfr-faces-showcase/target
+      dockerfile_inline: |
+        FROM maven:3.9-eclipse-temurin-17 AS libs
+        COPY pom.xml /build/pom.xml
+        RUN mvn -B -q -f /build/pom.xml dependency:copy-dependencies -DincludeScope=runtime \
+              -DoutputDirectory=/build/WEB-INF/lib
+        FROM tomcat:11.0-jdk17-temurin
+        COPY --from=war dsfr-faces-showcase.war /tmp/
+        COPY --from=libs /build/WEB-INF /tmp/WEB-INF
+        RUN cd /tmp && jar uf dsfr-faces-showcase.war WEB-INF/lib \
+            && mv dsfr-faces-showcase.war /usr/local/tomcat/webapps/ && rm -rf /tmp/WEB-INF
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/dsfr-faces-showcase/"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 40
+
   e2e:
     image: mcr.microsoft.com/playwright:v1.65.1-noble
     depends_on:
       showcase:
+        condition: service_healthy
+      showcase-myfaces:
         condition: service_healthy
     # host user, so that node_modules and reports in e2e/ stay owned by you
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
@@ -41,6 +70,7 @@ services:
       HOME: /tmp
       CI: ${CI:-}
       BASE_URL: http://showcase:8080/dsfr-faces-showcase/
+      BASE_URL_MYFACES: http://showcase-myfaces:8080/dsfr-faces-showcase/
       NPM_CONFIG_UPDATE_NOTIFIER: "false"
     volumes:
       - ./e2e:/e2e

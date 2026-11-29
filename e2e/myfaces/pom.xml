@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Second e2e runtime: Tomcat 11 + Apache MyFaces 4.1 + Weld (CDI 4.1), next to GlassFish 8 (Mojarra).
+    Not part of the build: used only by the showcase-myfaces image of compose.yml, which copies these jars
+    into WEB-INF/lib of the unchanged showcase WAR (Tomcat bundles neither Faces nor CDI).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>fr.gouv.dsfr.e2e</groupId>
+    <artifactId>myfaces-runtime</artifactId>
+    <version>1</version>
+    <packaging>pom</packaging>
+
+    <properties>
+        <myfaces.version>4.1.4</myfaces.version>
+        <weld.version>6.0.4.Final</weld.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.apache.myfaces.core</groupId>
+            <artifactId>myfaces-impl</artifactId>
+            <version>${myfaces.version}</version>
+            <exclusions>
+                <!-- CDI and inject come with Weld; annotations, servlet, EL and websocket with Tomcat -->
+                <exclusion><groupId>jakarta.enterprise</groupId><artifactId>*</artifactId></exclusion>
+                <exclusion><groupId>jakarta.inject</groupId><artifactId>*</artifactId></exclusion>
+                <exclusion><groupId>jakarta.annotation</groupId><artifactId>*</artifactId></exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+            <version>${weld.version}</version>
+        </dependency>
+    </dependencies>
+</project>
