@@ -28,6 +28,11 @@ Les exemples de HTML généré supposent `jakarta.faces.SEPARATOR_CHAR` = `-` et
 | [`dsfr:accordion`, `dsfr:accordionItem`, `dsfr:collapsiblePanel`](#accordéons) | Accordéons | `rich:accordion`, `rich:accordionItem`, `rich:collapsiblePanel` |
 | [`dsfr:tabPanel`, `dsfr:tab`](#dsfrtabpanel-et-dsfrtab) | Onglets | `rich:tabPanel`, `rich:tab` |
 | [`dsfr:popupPanel`](#dsfrpopuppanel) | Modale | `rich:popupPanel` |
+| [`dsfr:skiplinks`](#dsfrskiplinks) | Liens d'évitement | — |
+| [`dsfr:header`, `dsfr:navigation`](#dsfrheader) | En-tête, navigation principale (sous-menus) | — |
+| [`dsfr:breadcrumb`](#dsfrbreadcrumb) | Fil d'Ariane | — |
+| [`dsfr:footer`](#dsfrfooter) | Pied de page | — |
+| [`dsfr:link`](#dsfrlink) | Lien (GET) | `h:link`, `h:outputLink` |
 
 Les balises `rich:` et `a4j:` des pages migrées sont décrites dans
 [migration-richfaces.md](migration-richfaces.md#module-de-compatibilité-dsfr-faces-richfaces-compat).
@@ -436,6 +441,140 @@ et rafraîchie par une requête ajax est rouverte automatiquement.
 
 Les attributs RichFaces sans objet (`modal`, `autosized`, `width`, `height`, `domElementAttachment`) sont
 ignorés.
+
+## Mise en page : `dsfr:skiplinks`, `dsfr:header`, `dsfr:navigation`, `dsfr:breadcrumb`, `dsfr:footer`
+
+Ce sont les composants de mise en page du DSFR, sans équivalent RichFaces. Les liens d'évitement, l'en-tête
+et le pied de page sont exigés par le RGAA. Leur place naturelle est le gabarit Facelets (`ui:composition`)
+de l'application. Démonstration : `layout.xhtml` dans le showcase.
+
+Tous ces composants sont faits d'éléments [`dsfr:link`](#dsfrlink), auxquels chacun applique son propre
+style. Les liens doivent être des enfants directs du conteneur. Pour une liste dynamique, utilisez
+`c:forEach`, qui crée de vrais composants : `ui:repeat` ne convient pas ici.
+
+```xml
+<h:body>
+  <dsfr:skiplinks/>
+
+  <dsfr:header id="header" serviceTitle="Nom du service" serviceTagline="Précisions sur l'organisation">
+    <!-- liens d'outils (en haut à droite ; sur mobile, recopiés dans le menu par le JS du DSFR) -->
+    <dsfr:link value="Contact" icon="fr-icon-mail-line" outcome="contact"/>
+
+    <dsfr:navigation id="navigation">
+      <dsfr:link value="Accueil" outcome="index"/>
+      <dsfr:link value="Démarches">                       <!-- lien avec des liens = sous-menu -->
+        <dsfr:link value="Nouvelle demande" outcome="demande"/>
+        <dsfr:link value="Suivi" outcome="suivi"/>
+      </dsfr:link>
+    </dsfr:navigation>
+
+    <f:facet name="search">
+      <h:form id="search" styleClass="fr-search-bar" p:role="search">  <!-- xmlns:p="jakarta.faces.passthrough" -->
+        <h:outputLabel for="q" styleClass="fr-label" value="Rechercher"/>
+        <h:inputText id="q" type="search" styleClass="fr-input" value="#{recherche.texte}"/>
+        <dsfr:button id="go" value="Rechercher" title="Rechercher" action="#{recherche.chercher}"/>
+      </h:form>
+    </f:facet>
+  </dsfr:header>
+
+  <main id="content" class="fr-container" role="main">
+    <dsfr:breadcrumb>
+      <dsfr:link value="Accueil" outcome="index"/>
+      <dsfr:link value="Suivi de ma demande"/>             <!-- dernier = page courante -->
+    </dsfr:breadcrumb>
+    …
+  </main>
+
+  <dsfr:footer id="footer" description="Présentation du service.">
+    <dsfr:link value="Accessibilité : partiellement conforme" outcome="accessibilite"/>
+    <dsfr:link value="Mentions légales" outcome="mentions-legales"/>
+  </dsfr:footer>
+</h:body>
+```
+
+**Page courante.** Dans la navigation, les liens d'outils et le pied de page, un lien reçoit
+`aria-current="page"` quand son `outcome` mène à la vue affichée. Le bouton d'un sous-menu reçoit
+`aria-current="true"` quand l'un de ses liens est la page courante. L'attribut `current` force ce
+comportement dans un sens ou dans l'autre.
+
+**Pages migrées.** Après le `sed`, le préfixe `dsfr` désigne l'URI RichFaces (`xmlns:dsfr="http://richfaces.org/rich"`).
+Ces balises y sont donc aussi déclarées, comme `dsfr:field` : `dsfr:header`, `dsfr:footer`… s'ajoutent
+directement aux gabarits migrés (démonstration : `layout-migre.xhtml`).
+
+### `dsfr:link`
+
+Lien GET, l'équivalent de `h:link`. Seul, il produit un `a.fr-link`.
+
+| Attribut | Rôle |
+|---|---|
+| `value` | Texte |
+| `href` | URL, écrite telle quelle |
+| `outcome` | Vue ou règle de navigation, résolue comme pour `h:link`. Les `f:param` enfants deviennent des paramètres de l'URL. `includeViewParams` |
+| `fragment` | Ajouté à l'URL (`#…`) |
+| `icon`, `iconPosition` | Icône DSFR (`fr-icon-…`), à gauche par défaut ou à droite (`right`) |
+| `target` | `_blank` ajoute `rel="noopener"` et, sans `title`, le titre DSFR « libellé - nouvelle fenêtre » |
+| `title`, `styleClass` | |
+| `current` | Page courante (`aria-current`). Par défaut, calculé à partir de l'`outcome` dans les conteneurs ; jamais calculé pour un lien seul |
+
+Un `outcome` sans règle de navigation donne `href="#"`, avec un avertissement dans le journal.
+
+### `dsfr:skiplinks`
+
+Liens d'évitement `div.fr-skiplinks`, à placer en premier dans le `body`. Sans enfant, il crée lui-même
+les liens à partir de ce qu'il trouve dans la vue :
+- Contenu → `#content` (attribut `content` pour un autre id) ;
+- Menu → le `dsfr:navigation` ;
+- Recherche → la facette `search` du `dsfr:header` ;
+- Pied de page → le `dsfr:footer`.
+
+Pour d'autres liens, placez des `dsfr:link` enfants. `label` vaut « Accès rapide » par défaut.
+
+### `dsfr:header`
+
+En-tête `header.fr-header` :
+
+| Attribut, enfant, facette | Rôle |
+|---|---|
+| `logo` | Texte du bloc Marque, avec des lignes séparées par un saut de ligne (`&#10;`) ou `\n`. Par défaut « République\nFrançaise » |
+| `serviceTitle`, `serviceTagline` | Nom du site et précisions |
+| `homeHref`, `homeTitle` | Lien d'accueil : par défaut la racine de l'application et « Accueil - service - logo » |
+| `operatorSrc`, `operatorAlt`, `operatorStyle` | Logo de l'opérateur (`alt` obligatoire : le texte visible dans l'image ; style par défaut `max-width:9.0625rem;`) |
+| `dsfr:link` enfants | Liens d'outils (`fr-btns-group`), avec une icône facultative |
+| `dsfr:navigation` enfant | Navigation principale, dans le menu, qui devient une modale sur mobile |
+| facette `search` | Recherche, dans une modale sur mobile. Le contenu est libre, typiquement un `h:form` de classe `fr-search-bar` (exemple ci-dessus). Le bouton doit être un `<button>` (`dsfr:button`) et non un `<input>`, sans quoi la barre de recherche affiche le texte au lieu de l'icône |
+
+Les boutons « Rechercher » et « Menu » pour mobile, ainsi que les modales, sont produits automatiquement.
+Leurs ids sont `{id}-search` et `{id}-menu`.
+
+Le lien d'accueil est placé sur le logo de l'opérateur s'il y en a un, sinon sur le nom du service, sinon
+sur le bloc Marque. Grâce à `fr-enlarge-link`, tout le bloc est cliquable.
+
+### `dsfr:navigation`
+
+Navigation principale `nav.fr-nav`, dans un `dsfr:header` ou seule. Un `dsfr:link` qui contient d'autres
+liens devient un sous-menu : un bouton `fr-nav__btn` qui ouvre une liste `fr-menu`, d'id `{id du lien}-menu`.
+`label` vaut « Menu principal » par défaut.
+
+### `dsfr:breadcrumb`
+
+Fil d'Ariane `nav.fr-breadcrumb`. Le dernier `dsfr:link` est la page courante : il est rendu sans `href`,
+avec `aria-current="page"`. Sur petit écran, la liste est repliée derrière le bouton « Voir le fil
+d’Ariane » (`buttonLabel`). `label` vaut « vous êtes ici : » par défaut.
+
+### `dsfr:footer`
+
+Pied de page `footer.fr-footer` :
+
+| Attribut, enfant, facette | Rôle |
+|---|---|
+| `logo`, `homeHref`, `homeTitle` | Comme pour `dsfr:header`. Titre par défaut : « Retour à l’accueil du site - logo » |
+| `operatorSrc`, `operatorAlt`, `operatorStyle` | Logo de l'opérateur, qui porte alors le lien d'accueil |
+| `description` (ou facette) | Texte de présentation |
+| `govLinks` | Liens vers info.gouv.fr, service-public.gouv.fr, legifrance.gouv.fr et data.gouv.fr (`true` par défaut) |
+| `dsfr:link` enfants | Liens du bas : accessibilité, mentions légales, données personnelles… |
+| facette `copy` | Mention du bas. Sans facette, c'est la mention de la licence etalab-2.0, sauf avec `license="false"` |
+
+Le bas du pied de page n'est pas rendu s'il n'a ni lien ni mention.
 
 ## API JavaScript
 

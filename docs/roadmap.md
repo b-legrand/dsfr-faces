@@ -16,8 +16,9 @@ tout. L'ordre proposé suit donc ce qui casse le plus de pages :
 2. ✅ **Inventaire avant migration** (`scripts/inventory-richfaces.sh`). Sur le showcase RichFaces 4.5,
    il place en tête `rich:extendedDataTable`, `rich:toggleControl`, `rich:componentControl`,
    `rich:autocomplete` et `rich:focus`. À relancer sur une application réelle pour ordonner la phase 3.
-3. **Mise en page DSFR** : `header`, `footer`, `breadcrumb`, `skiplinks`, nécessaires à toute
-   application DSFR.
+3. ✅ **Mise en page DSFR** : `dsfr:skiplinks`, `dsfr:header` (avec `dsfr:navigation` et ses sous-menus,
+   et la recherche), `dsfr:breadcrumb`, `dsfr:footer` et `dsfr:link`. Ils sont aussi déclarés dans la taglib
+   `rich`, pour les gabarits migrés.
 4. **MyFaces dans la matrice e2e**, avant d'ajouter d'autres composants. Les balises `a4j:` reposent sur
    des points à vérifier sous MyFaces : `params` de `faces.ajax.request`, ordre des écouteurs
    `faces.ajax.addOnEvent`, et soumission partielle.
@@ -136,8 +137,11 @@ Limites connues de la phase 2 :
 
 Composants DSFR sans équivalent RichFaces :
 
-- ⬜ Mise en page de l'application : `header` (en-tête, Marianne, navigation principale), `footer`,
-  `breadcrumb`, `skiplinks` (exigés par le RGAA). Priorité 3.
+- ✅ Mise en page de l'application : `dsfr:skiplinks` (liens trouvés dans la vue), `dsfr:header` (bloc
+  Marque, opérateur, service, liens d'outils, recherche, menu mobile), `dsfr:navigation` (sous-menus, page
+  courante), `dsfr:breadcrumb`, `dsfr:footer`, `dsfr:link` (lien GET, `outcome` + `f:param`). Page
+  `layout.xhtml`, testée par `layout.spec.ts`. Restent le méga-menu, le sélecteur de langue et le bouton
+  « Paramètres d'affichage » de l'en-tête et du pied de page (voir ci-dessous).
 - ⬜ Paramètres d'affichage (thème clair / sombre) via le composant « Paramètres d'affichage » du DSFR.
 - ⬜ Contenus, en fichiers de balises : `card`, `tile`, `callout`, `highlight`, `badge`, `tag`, `notice`,
   `stepper` (formulaires en plusieurs étapes), `summary`.

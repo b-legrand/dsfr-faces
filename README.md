@@ -26,8 +26,9 @@ Les balises gardent leurs noms et leurs attributs RichFaces (`dsfr:dataTable`, `
 `dsfr:tabPanel`…), mais produisent du HTML DSFR accessible. Voir
 [docs/migration-richfaces.md](docs/migration-richfaces.md).
 
-> **État : v0.1.** 26 composants `dsfr:` (champs, listes, cases, interrupteur, mot de passe, date, tableau
-> triable et pagination, modale, onglets, accordéons, panneau, fieldset, liens et boutons), la compatibilité
+> **État : v0.1.** 32 composants `dsfr:` (champs, listes, cases, interrupteur, mot de passe, date, tableau
+> triable et pagination, modale, onglets, accordéons, panneau, fieldset, liens et boutons, mise en page :
+> en-tête, navigation, fil d'Ariane, liens d'évitement, pied de page), la compatibilité
 > RichFaces pour les balises P1 (`rich:dataTable`, `rich:popupPanel`, `rich:tabPanel`…, fonctions EL,
 > `RichFaces.component`) et pour les balises `a4j:` courantes (`ajax`, `commandButton`, `outputPanel`,
 > `status`, `region`, `param`, `jsFunction`, `poll`, `repeat`…), ainsi que le style DSFR des balises `h:`

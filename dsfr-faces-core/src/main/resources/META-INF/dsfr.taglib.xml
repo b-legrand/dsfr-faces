@@ -642,4 +642,114 @@
         <attribute><description>show (default) or hide.</description><name>stepControls</name><type>java.lang.String</type></attribute>
         <attribute><description>Current page (written back).</description><name>page</name><type>java.lang.Integer</type></attribute>
     </tag>
+
+    <!-- ================================================================ layout: link -->
+    <tag>
+        <description>GET link (like h:link): href or outcome (+ f:param). Alone: DSFR link (fr-link). Inside skiplinks, header, navigation, breadcrumb or footer: an item of that container. A link with links inside is a submenu of dsfr:navigation. aria-current="page" when the outcome leads to the current view.</description>
+        <tag-name>link</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Link</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Text of the link.</description><name>value</name><type>java.lang.String</type></attribute>
+        <attribute><description>URL, written as is.</description><name>href</name><type>java.lang.String</type></attribute>
+        <attribute><description>Navigation outcome (view id or navigation rule), resolved like h:link; f:param children become query parameters.</description><name>outcome</name><type>java.lang.String</type></attribute>
+        <attribute><description>Fragment appended to the URL (#…).</description><name>fragment</name><type>java.lang.String</type></attribute>
+        <attribute><name>includeViewParams</name><type>boolean</type></attribute>
+        <attribute><description>DSFR icon class (fr-icon-…).</description><name>icon</name><type>java.lang.String</type></attribute>
+        <attribute><description>left (default) or right.</description><name>iconPosition</name><type>java.lang.String</type></attribute>
+        <attribute><name>title</name><type>java.lang.String</type></attribute>
+        <attribute><description>_blank: rel="noopener" and title « libellé - nouvelle fenêtre ».</description><name>target</name><type>java.lang.String</type></attribute>
+        <attribute><description>Current page (aria-current). Default: computed from the outcome.</description><name>current</name><type>java.lang.Boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ layout: skiplinks -->
+    <tag>
+        <description>DSFR skip links (fr-skiplinks), first element of the body (RGAA). Children dsfr:link; without children: content, then the dsfr:navigation, the dsfr:header search and the dsfr:footer of the view.</description>
+        <tag-name>skiplinks</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Skiplinks</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Default « Accès rapide ».</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><description>Id of the main content, default « content ».</description><name>content</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ layout: header -->
+    <tag>
+        <description>DSFR header (fr-header): Marianne block, operator logo, service name, tool links (children dsfr:link), main navigation (child dsfr:navigation), search (facet search), mobile menu.</description>
+        <tag-name>header</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Header</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Text of the Marianne block, lines separated by a line break (&amp;#10;) or \n. Default « République\nFrançaise ».</description><name>logo</name><type>java.lang.String</type></attribute>
+        <attribute><name>serviceTitle</name><type>java.lang.String</type></attribute>
+        <attribute><name>serviceTagline</name><type>java.lang.String</type></attribute>
+        <attribute><description>Home URL, default the root of the application.</description><name>homeHref</name><type>java.lang.String</type></attribute>
+        <attribute><description>Default « Accueil - service - logo ».</description><name>homeTitle</name><type>java.lang.String</type></attribute>
+        <attribute><description>Operator logo URL.</description><name>operatorSrc</name><type>java.lang.String</type></attribute>
+        <attribute><description>Alternative text of the operator logo (the text visible in the image).</description><name>operatorAlt</name><type>java.lang.String</type></attribute>
+        <attribute><description>Default max-width:9.0625rem;</description><name>operatorStyle</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ layout: navigation -->
+    <tag>
+        <description>DSFR main navigation (fr-nav), in a dsfr:header or alone. Children dsfr:link; a link with links inside is a submenu.</description>
+        <tag-name>navigation</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Navigation</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Default « Menu principal ».</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ layout: breadcrumb -->
+    <tag>
+        <description>DSFR breadcrumb (fr-breadcrumb). Children dsfr:link; the last one is the current page.</description>
+        <tag-name>breadcrumb</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Breadcrumb</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Default « vous êtes ici : ».</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><description>Default « Voir le fil d’Ariane » (small screens).</description><name>buttonLabel</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ layout: footer -->
+    <tag>
+        <description>DSFR footer (fr-footer): Marianne block, operator logo, description (attribute or facet), links to the State sites, bottom links (children dsfr:link), licence (facet copy).</description>
+        <tag-name>footer</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Footer</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Text of the Marianne block (see dsfr:header).</description><name>logo</name><type>java.lang.String</type></attribute>
+        <attribute><name>homeHref</name><type>java.lang.String</type></attribute>
+        <attribute><description>Default « Retour à l’accueil du site - logo ».</description><name>homeTitle</name><type>java.lang.String</type></attribute>
+        <attribute><name>description</name><type>java.lang.String</type></attribute>
+        <attribute><name>operatorSrc</name><type>java.lang.String</type></attribute>
+        <attribute><name>operatorAlt</name><type>java.lang.String</type></attribute>
+        <attribute><name>operatorStyle</name><type>java.lang.String</type></attribute>
+        <attribute><description>Links to info.gouv.fr, service-public.gouv.fr, legifrance.gouv.fr, data.gouv.fr (default true).</description><name>govLinks</name><type>boolean</type></attribute>
+        <attribute><description>Etalab licence mention when there is no facet copy (default true).</description><name>license</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
 </facelet-taglib>

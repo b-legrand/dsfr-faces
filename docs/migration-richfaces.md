@@ -188,6 +188,14 @@ Détails :
 - **`a4j:jsFunction` et `a4j:poll`** doivent être dans un formulaire (comme avec RichFaces) : leur requête
   part de leur élément.
 
+### Mise en page DSFR dans les gabarits migrés
+
+Les composants de mise en page (`dsfr:skiplinks`, `dsfr:header`, `dsfr:navigation`, `dsfr:breadcrumb`,
+`dsfr:footer`, `dsfr:link`) n'existent pas dans RichFaces. Ils sont pourtant déclarés aussi dans la taglib
+`rich`, comme `dsfr:field`. Après le `sed`, `xmlns:dsfr` désigne l'URI RichFaces : ces balises
+s'ajoutent donc directement au gabarit d'une page migrée, sans nouvel espace de noms. Voir
+[composants.md](composants.md#mise-en-page--dsfrskiplinks-dsfrheader-dsfrnavigation-dsfrbreadcrumb-dsfrfooter).
+
 ### Pas encore pris en charge
 
 - `bypassUpdates`, `data`, `focus` et `requestGroupingId` sont acceptés mais ignorés.

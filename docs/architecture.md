@@ -17,7 +17,8 @@ dsfr-faces/
 │       │   ├── DsfrRendererBase       comportements client (f:ajax), sévérités, groupe de messages, ajax direct
 │       │   ├── DsfrInputRendererBase  décodage, conversion, libellé
 │       │   ├── DsfrFieldRendererBase  champs à contrôle unique : groupe complet ou contrôle seul
-│       │   └── DsfrChoicesRendererBase  boutons radio et cases dans un fieldset
+│       │   ├── DsfrChoicesRendererBase  boutons radio et cases dans un fieldset
+│       │   └── DsfrLinksRendererBase  mise en page faite de dsfr:link : URL (href, outcome), page courante
 │       ├── util/SelectItems           éléments de f:selectItem / f:selectItems
 │       ├── ajax/                      PartialViewContext : ajaxRendered, limitRender
 │       └── util/Components            recherche d'identifiants à la RichFaces

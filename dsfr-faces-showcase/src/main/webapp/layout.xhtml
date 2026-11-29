@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--
+    Mise en page DSFR : liens d'évitement, en-tête (navigation, sous-menu, liens d'outils, recherche),
+    fil d'Ariane, liens et pied de page. Testée par e2e/tests/layout.spec.ts.
+-->
+<html lang="fr"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="jakarta.faces.passthrough"
+      xmlns:dsfr="http://gouv.fr/dsfr-faces">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Mise en page – dsfr-faces</title>
+    <dsfr:head/>
+</h:head>
+<h:body>
+    <dsfr:skiplinks id="skiplinks"/>
+
+    <dsfr:header id="header" serviceTitle="dsfr-faces" serviceTagline="Composants Jakarta Faces pour le DSFR">
+        <dsfr:link id="docs" value="Documentation" icon="fr-icon-book-2-line"
+                   href="https://github.com/b-legrand/dsfr-faces" target="_blank"/>
+        <dsfr:link id="components" value="Composants" icon="fr-icon-layout-grid-line" outcome="composants"/>
+
+        <dsfr:navigation id="navigation">
+            <dsfr:link id="navHome" value="Accueil" outcome="index"/>
+            <dsfr:link id="navLayout" value="Mise en page" outcome="layout"/>
+            <dsfr:link id="navPages" value="Pages RichFaces migrées">
+                <dsfr:link id="navInscription" value="Inscription" href="richfaces/inscription.xhtml"/>
+                <dsfr:link id="navCatalogue" value="Catalogue" href="richfaces/catalogue.xhtml"/>
+                <dsfr:link id="navA4j" value="Balises a4j" href="richfaces/a4j.xhtml"/>
+            </dsfr:link>
+        </dsfr:navigation>
+
+        <f:facet name="search">
+            <h:form id="search" styleClass="fr-search-bar" p:role="search">
+                <h:outputLabel for="q" styleClass="fr-label" value="Rechercher"/>
+                <h:inputText id="q" type="search" styleClass="fr-input" value="#{layoutDemo.query}"
+                             p:placeholder="Rechercher"/>
+                <!-- a <button> (not an <input>): the DSFR search bar shows its icon instead of the text -->
+                <dsfr:button id="go" value="Rechercher" title="Rechercher" action="#{layoutDemo.search}"/>
+            </h:form>
+        </f:facet>
+    </dsfr:header>
+
+    <main id="content" class="fr-container fr-mb-6w" role="main">
+        <dsfr:breadcrumb id="breadcrumb">
+            <dsfr:link id="crumbHome" value="Accueil" outcome="index"/>
+            <dsfr:link id="crumbLayout" value="Mise en page"/>
+        </dsfr:breadcrumb>
+
+        <h1>Mise en page</h1>
+        <p id="searchResult">#{layoutDemo.result}</p>
+
+        <h2>Liens</h2>
+        <ul>
+            <li><dsfr:link id="withParam" value="Lien avec paramètre" outcome="layout" fragment="links">
+                <f:param name="from" value="lien"/>
+            </dsfr:link></li>
+            <li><dsfr:link id="withIcon" value="Composants" outcome="composants" icon="fr-icon-arrow-right-line"
+                           iconPosition="right"/></li>
+            <li><dsfr:link id="external" value="Système de Design de l'État"
+                           href="https://www.systeme-de-design.gouv.fr/" target="_blank"/></li>
+        </ul>
+        <p id="links">Paramètre reçu : <span id="from">#{param.from}</span></p>
+    </main>
+
+    <dsfr:footer id="footer" description="Showcase de dsfr-faces : composants Jakarta Faces générant le balisage du DSFR.">
+        <dsfr:link id="accessibility" value="Accessibilité : non conforme" outcome="layout"/>
+        <dsfr:link id="legal" value="Mentions légales" href="#"/>
+    </dsfr:footer>
+</h:body>
+</html>
