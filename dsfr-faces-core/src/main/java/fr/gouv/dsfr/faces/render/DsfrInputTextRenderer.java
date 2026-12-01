@@ -38,6 +38,14 @@ public class DsfrInputTextRenderer extends DsfrInputRendererBase {
         return in.isDisabled() || in.isReadonly();
     }
 
+    /** Extension point: more attributes on the input element (dsfr:autocomplete). */
+    protected void writeInputAttributes(FacesContext context, DsfrInputText input) throws IOException {
+    }
+
+    /** Extension point: content after the input element, inside the group (dsfr:autocomplete). */
+    protected void writeAfterInput(FacesContext context, DsfrInputText input) throws IOException {
+    }
+
     @Override
     public void encodeEnd(FacesContext context, UIComponent component) throws IOException {
         DsfrInputText in = (DsfrInputText) component;
@@ -80,9 +88,11 @@ public class DsfrInputTextRenderer extends DsfrInputRendererBase {
         attr(w, "autocomplete", in.getAutocomplete());
         attr(w, "inputmode", in.getInputmode());
         attr(w, "maxlength", in.getMaxlength());
+        writeInputAttributes(context, in);
         // The wrapper div carries the clientId: it is the ajax source, so "@this" resolves to this component.
         renderBehaviors(context, in, id, DOM_EVENTS, false);
         w.endElement("input");
+        writeAfterInput(context, in);
 
         writeMessagesGroup(w, null, messagesId, null, messages);
         w.endElement("div");

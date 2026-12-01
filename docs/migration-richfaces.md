@@ -154,6 +154,15 @@ On ne peut pas garder RichFaces pour `a4j:` (ni pour le reste) sous Jakarta Face
 | `a4j:poll` | Requête ajax toutes les `interval` ms (1000 par défaut) tant que `enabled` ; la suivante part quand la précédente est terminée. Rafraîchir le composant applique un nouvel `enabled` ; `ontimer` peut annuler un envoi. `execute` vaut `@this` par défaut, pour ne pas valider le formulaire. |
 | `a4j:repeat` | `ui:repeat` de l'implémentation, avec les noms RichFaces : `rows`, `first`, `iterationStatusVar` (`index`, `first`, `last`, `even`, `odd`). Un `rows` plus grand que la liste est accepté. |
 | `a4j:actionListener` | Écouteur d'action du composant parent : `listener` (méthode avec ou sans `ActionEvent`), `type` ou `binding`. |
+| `rich:extendedDataTable` | `dsfr:dataTable` (rendu dégradé) : colonnes figées, redimensionnement, réordonnancement, défilement côté client et sélection de lignes sont ignorés (`frozenColumns`, `selection`, `selectionMode`…). Fonctionne avec `rich:dataScroller` et le tri des colonnes. |
+| `rich:autocomplete` | `dsfr:autocomplete` (rendu dégradé) : champ DSFR avec suggestions dans une `datalist` native, affichées par le navigateur, avec un texte par suggestion (pas de disposition en colonnes). `mode="client"` : toutes les suggestions sont rendues avec la page (`autocompleteList`, ou `autocompleteMethod` appelé avec un préfixe vide). `cachedAjax` (par défaut) et `lazyClient` : à partir de `minChars` caractères, une requête ajax récupère les suggestions du préfixe, puis le navigateur filtre ; `ajax` : une requête à chaque frappe. Ces requêtes ne valident rien et ne mettent pas le modèle à jour. `var` et `fetchValue` donnent le texte de chaque suggestion. `tokens`, `autofill`, `selectFirst`, `layout` et `clientFilterFunction` sont ignorés. |
+| `rich:togglePanel`, `rich:togglePanelItem` | `dsfr:togglePanel` : un seul élément affiché à la fois, sans style DSFR (le DSFR n'a pas d'équivalent). Tous les éléments sont rendus et le changement se fait dans le navigateur, quel que soit `switchType`. L'élément affiché (`activeItem`) est envoyé avec la requête suivante et réécrit dans son expression. `cycledSwitching` pris en charge. |
+| `rich:toggleControl` | Sur un événement du parent (son événement par défaut, sinon le clic), affiche un élément d'un `rich:togglePanel`, d'un `rich:tabPanel` ou d'un `rich:accordion` : `targetItem` vaut un nom ou `@first`, `@prev`, `@next` (par défaut) ou `@last` ; `targetPanel` vaut par défaut le panneau englobant. `disableDefault` (vrai par défaut) annule l'action du parent : un `h:commandButton` n'envoie pas le formulaire. |
+| `rich:componentControl` | Sur un événement du parent, appelle une méthode de l'API JavaScript des composants cibles (`target`, identifiants séparés par des espaces ou des virgules ; `selector`), puis annule l'action du parent. Méthodes disponibles : `show`, `hide`, `switchToItem`, `switchPanel`. Les `a4j:param` / `f:param` enfants sont les arguments, dans l'ordre (`noEscape="true"` : expression JavaScript, p. ex. `event`). `onbeforeoperation` peut annuler l'appel. Une méthode absente produit un avertissement dans la console. |
+| `rich:focus` | Au chargement et après chaque requête ajax, focus sur le premier champ invalide du formulaire (connu du serveur, même s'il n'est pas re-rendu), sinon sur son premier champ ; hors formulaire, toute la page. `preserve="true"` : après une requête ajax, retour à l'élément qui avait le focus. `validationAware="false"` : toujours le premier champ. |
+| `rich:placeholder` | Attribut HTML `placeholder` du champ parent (propriété `placeholder` des champs `dsfr:`, attribut transmis tel quel pour les `h:`). `selector` n'est pas pris en charge. |
+| `a4j:queue`, `a4j:attachQueue`, `a4j:log` | Acceptées et ignorées, avec un avertissement par balise en mode Development : les requêtes ne sont ni mises en file ni retardées (l'implémentation Faces n'envoie déjà qu'une requête ajax à la fois), et il n'y a pas de journal ajax. |
+| `a4j:outputPanel` (comportements) | Accepte des comportements client sur les événements souris et clavier (`rich:toggleControl`, `rich:componentControl`, `a4j:ajax`), le clic par défaut. |
 | Fonctions EL | `clientId`, `component`, `element`, `findComponent`, `isUserInRole` et `jQuerySelector` |
 | En-tête | Les ressources DSFR (`dsfr:head`) sont ajoutées automatiquement au `h:head` des vues qui n'ont pas de `dsfr:head`, comme RichFaces injectait les siennes |
 
@@ -205,8 +214,11 @@ s'ajoutent donc directement au gabarit d'une page migrée, sans nouvel espace de
 - `a4j:status`, `a4j:poll` et `a4j:jsFunction` utilisent des scripts en ligne (et `new Function` pour les
   callbacks d'`a4j:status`) : incompatibles avec une CSP stricte.
 - `#{rich:component('x')}` renvoie un objet avec `show()` / `hide()` (modale), `switchToItem(nom)`
-  (onglets, accordéons) et `switchPanel()` (panneau repliable) ; les autres méthodes de l'API RichFaces
-  n'existent pas.
+  (onglets, accordéons, panneau à bascule ; aussi `@first`, `@prev`, `@next`, `@last`) et `switchPanel()`
+  (panneau repliable) ; les autres méthodes de l'API RichFaces n'existent pas.
+- `rich:autocomplete` sans `label` : son `h:outputLabel for="…"` vise l'identifiant du composant, porté par
+  le groupe DSFR et non par le champ lui-même. Ajouter `label="…"` au composant.
+- `rich:hashParam` (paramètre objet de `rich:componentControl`) n'est pas pris en charge.
 - Toutes les autres balises `rich:` et `a4j:` (voir les tableaux ci-dessous).
 
 ## Migration facultative : groupes DSFR avec `dsfr:field`
@@ -350,8 +362,8 @@ Légende de priorité :
 | `rich:popupPanel` | Modale (`fr-modal`) | P1 | ✅ `#{rich:component('id')}.show()` / `.hide()`, `show` |
 | `rich:calendar` | Champ date natif (`fr-input`, `type="date"`) | P1 | ✅ conversion vers `Date`, `LocalDate`… ; perte du calendrier riche |
 | `rich:select` | Liste déroulante (`fr-select`) | P1 | ✅ `defaultLabel` → première option ; sans saisie filtrante |
-| `rich:autocomplete` | Champ + `datalist` | P2 | pas d'équivalent DSFR, rendu dégradé |
-| `rich:extendedDataTable` | Tableau (`fr-table`) | P2 | sans colonnes figées ni redimensionnables |
+| `rich:autocomplete` | Champ + `datalist` | P2 | ✅ `dsfr:autocomplete`, rendu dégradé (pas d'équivalent DSFR), suggestions par ajax ou avec la page |
+| `rich:extendedDataTable` | Tableau (`fr-table`) | P2 | ✅ `dsfr:dataTable`, sans colonnes figées, redimensionnement ni sélection |
 | `rich:fileUpload` | Ajout de fichier (`fr-upload`) | P2 | |
 | `rich:tooltip` | Infobulle (`fr-tooltip`) | P2 | |
 | `rich:toolbar`, `rich:toolbarGroup` | Groupe de boutons (`fr-btns-group`) | P2 | |
@@ -360,13 +372,13 @@ Légende de priorité :
 | `rich:inputNumberSpinner` | Champ `type="number"` | P2 | |
 | `rich:inputNumberSlider` | Curseur (`fr-range`) | P2 | |
 | `rich:validator`, `rich:graphValidator` | aucun (validation serveur Bean Validation) | P2 | pas de validation côté client |
-| `rich:componentControl` | appel de l'API JS | P2 | ouvrir ou fermer une modale, changer d'onglet |
-| `rich:placeholder` | attribut `placeholder` | P2 | |
-| `rich:focus` | `autofocus` / script | P2 | |
+| `rich:componentControl` | appel de l'API JS | P2 | ✅ `show`, `hide`, `switchToItem`, `switchPanel`, paramètres `a4j:param` |
+| `rich:placeholder` | attribut `placeholder` | P2 | ✅ champ parent |
+| `rich:focus` | script | P2 | ✅ premier champ invalide (connu du serveur), sinon premier champ ; `preserve` |
 | `rich:hotKey` | script | P3 | |
 | `rich:dataGrid`, `rich:list` | grille DSFR + tuiles ou cartes, listes | P3 | |
 | `rich:collapsibleSubTable`, `rich:columnGroup` | `fr-table` (en-têtes groupés) | P3 | |
-| `rich:togglePanel`, `rich:togglePanelItem`, `rich:toggleControl` | aucun | P3 | rendu de l'élément actif uniquement |
+| `rich:togglePanel`, `rich:togglePanelItem`, `rich:toggleControl` | aucun | P3 | ✅ `dsfr:togglePanel`, changement côté client, `activeItem` gardé ; `toggleControl` aussi sur onglets et accordéons |
 | `rich:notify*` | Bandeau (`fr-notice`) ou alerte | P3 | |
 | `rich:inplaceInput`, `rich:inplaceSelect` | champ classique | P3 | dégradé |
 | `rich:progressBar` | aucun (`<progress>` natif) | P3 | |
@@ -392,7 +404,7 @@ Légende de priorité :
 | `a4j:poll` | ✅ minuterie + `faces.ajax.request` | P2 |
 | `a4j:actionListener` | ✅ `listener`, `type`, `binding` | P2 |
 | `a4j:push` | `f:websocket` | P3 |
-| `a4j:queue`, `a4j:attachQueue`, `a4j:log` | ignorés (avertissement en mode Development) | P3 |
+| `a4j:queue`, `a4j:attachQueue`, `a4j:log` | ✅ ignorés (avertissement en mode Development) | P3 |
 | `a4j:mediaOutput` | — | HP |
 
 ## Les composants `h:` standard

@@ -752,4 +752,77 @@
         <attribute><description>Etalab licence mention when there is no facet copy (default true).</description><name>license</name><type>boolean</type></attribute>
         <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
     </tag>
+
+    <!-- ================================================================ togglePanel -->
+    <tag>
+        <description>One item shown at a time (no DSFR equivalent, no DSFR styling), switched in the browser by rich:toggleControl or switchToItem(name | @first | @prev | @next | @last); the shown item is kept across requests. switchType ajax / server: every item is rendered, switched in the browser.</description>
+        <tag-name>togglePanel</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.TogglePanel</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Name of the shown item, default the first one (written back to its expression).</description><name>activeItem</name><type>java.lang.String</type></attribute>
+        <attribute><description>@next on the last item goes to the first one (and @prev on the first to the last).</description><name>cycledSwitching</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ togglePanelItem -->
+    <tag>
+        <description>Item of a togglePanel.</description>
+        <tag-name>togglePanelItem</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.TogglePanelItem</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Name of the item (default: its id).</description><name>name</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ autocomplete -->
+    <tag>
+        <description>DSFR text field with suggestions in a native datalist (degraded: one text per suggestion, no custom layout). client mode: every suggestion rendered with the page; ajax modes: suggestions fetched for the typed prefix (no validation, no model update).</description>
+        <tag-name>autocomplete</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Autocomplete</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrAutocompleteHandler</handler-class>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Label text (accessibility). Also used in validation messages.</description><name>label</name><required>true</required><type>java.lang.String</type></attribute>
+        <attribute><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><name>placeholder</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>readonly</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>required</name><type>boolean</type></attribute>
+        <attribute><name>requiredMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converterMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>validatorMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converter</name><type>jakarta.faces.convert.Converter</type></attribute>
+        <attribute>
+            <name>validator</name>
+            <method-signature>void validate(jakarta.faces.context.FacesContext, jakarta.faces.component.UIComponent, java.lang.Object)</method-signature>
+        </attribute>
+        <attribute>
+            <name>valueChangeListener</name>
+            <method-signature>void valueChange(jakarta.faces.event.ValueChangeEvent)</method-signature>
+        </attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute>
+            <description>Suggestions for a prefix: Object method(String prefix), returning a collection or an array.</description>
+            <name>autocompleteMethod</name>
+            <method-signature>java.lang.Object autocomplete(java.lang.String)</method-signature>
+        </attribute>
+        <attribute><description>Suggestions (collection or array), filtered by prefix in ajax modes.</description><name>autocompleteList</name><type>java.lang.Object</type></attribute>
+        <attribute><description>client, lazyClient, ajax or cachedAjax (default).</description><name>mode</name><type>java.lang.String</type></attribute>
+        <attribute><description>Characters typed before the suggestions are fetched (ajax modes, default 1).</description><name>minChars</name><type>int</type></attribute>
+        <attribute><description>Request variable of the item, for fetchValue.</description><name>var</name><type>java.lang.String</type></attribute>
+        <attribute><description>Suggestion text, evaluated with var (default: converter or toString of the item).</description><name>fetchValue</name><type>java.lang.Object</type></attribute>
+    </tag>
 </facelet-taglib>

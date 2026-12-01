@@ -240,4 +240,21 @@
         <attribute><name>type</name><type>java.lang.String</type></attribute>
         <attribute><name>binding</name><type>jakarta.faces.event.ActionListener</type></attribute>
     </tag>
+
+    <!-- ================================================================ ignored -->
+    <tag>
+        <description>Accepted and ignored (requests are neither queued nor delayed). Warning in Development stage.</description>
+        <tag-name>queue</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.richfaces.A4jIgnoredHandler</handler-class>
+    </tag>
+    <tag>
+        <description>Accepted and ignored (requests are neither queued nor delayed). Warning in Development stage.</description>
+        <tag-name>attachQueue</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.richfaces.A4jIgnoredHandler</handler-class>
+    </tag>
+    <tag>
+        <description>Accepted and ignored (no ajax log panel). Warning in Development stage.</description>
+        <tag-name>log</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.richfaces.A4jIgnoredHandler</handler-class>
+    </tag>
 </facelet-taglib>

@@ -3,7 +3,8 @@
  *
  *   DsfrFaces.component('form-popup').show()           // dsfr:popupPanel (modale)
  *   DsfrFaces.component('form-popup').hide()
- *   DsfrFaces.component('form-tabs').switchToItem('b')  // dsfr:tabPanel, dsfr:accordion
+ *   DsfrFaces.component('form-tabs').switchToItem('b')  // dsfr:tabPanel, dsfr:accordion, dsfr:togglePanel
+ *                                                      // ('@first', '@prev', '@next', '@last' aussi)
  *   DsfrFaces.component('form-panel').switchPanel()     // dsfr:collapsiblePanel
  *
  *   DsfrFaces.params(element, {nom: valeur})          // paramètres calculés dans le navigateur
@@ -27,13 +28,65 @@
     }
   }
 
+  /**
+   * Item name from a RichFaces target: a name, or @first / @prev / @next / @last relative to the current item
+   * (names: item names in order; @next on the last item stays there, unless cycled).
+   */
+  function targetItem(names, current, target, cycled) {
+    var index = names.indexOf(current);
+    var last = names.length - 1;
+    switch (target) {
+      case '@first': return names[0];
+      case '@last': return names[last];
+      case '@prev': return names[index <= 0 ? (cycled ? last : 0) : index - 1];
+      case '@next': return names[index < 0 ? 0 : (index >= last ? (cycled ? 0 : last) : index + 1)];
+      default: return target;
+    }
+  }
+
+  /** Items of a component: elements carrying the attribute, not those of a nested component. */
+  function ownItems(element, attribute) {
+    var all = element.querySelectorAll('[' + attribute + ']');
+    var own = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].parentElement.closest('.fr-tabs, .fr-accordions-group, [data-dsfr-faces-toggle-panel]') === element) {
+        own.push(all[i]);
+      }
+    }
+    return own;
+  }
+
   function clickItem(element, name) {
-    var buttons = element.querySelectorAll('[data-dsfr-faces-item]');
+    var buttons = ownItems(element, 'data-dsfr-faces-item');
+    var names = buttons.map(function (b) { return b.getAttribute('data-dsfr-faces-item'); });
+    var current = '';
+    buttons.forEach(function (b) {
+      if (b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-expanded') === 'true') {
+        current = b.getAttribute('data-dsfr-faces-item');
+      }
+    });
+    var target = targetItem(names, current, name, false);
     for (var i = 0; i < buttons.length; i++) {
-      if (buttons[i].getAttribute('data-dsfr-faces-item') === name) {
+      if (names[i] === target) {
         buttons[i].click();
         return;
       }
+    }
+  }
+
+  /** dsfr:togglePanel: shows the target item, stores it in the hidden field. */
+  function toggleItem(element, name) {
+    var items = ownItems(element, 'data-dsfr-faces-toggle-item');
+    var names = items.map(function (item) { return item.getAttribute('data-dsfr-faces-toggle-item'); });
+    var hidden = document.getElementById(element.id + '-active');
+    var current = hidden ? hidden.value : '';
+    var target = targetItem(names, current, name, element.getAttribute('data-dsfr-faces-toggle-panel') === 'true');
+    if (names.indexOf(target) < 0) {
+      return;
+    }
+    items.forEach(function (item, i) { item.hidden = names[i] !== target; });
+    if (hidden) {
+      hidden.value = target;
     }
   }
 
@@ -48,6 +101,8 @@
       api.hide = function () { whenDsfr(element, 'modal', function (m) { m.conceal(); }); };
     } else if (element.classList.contains('fr-tabs') || element.classList.contains('fr-accordions-group')) {
       api.switchToItem = function (name) { clickItem(element, name); };
+    } else if (element.hasAttribute('data-dsfr-faces-toggle-panel')) {
+      api.switchToItem = function (name) { toggleItem(element, name); };
     } else if (element.classList.contains('fr-accordion')) {
       api.switchPanel = function () {
         var button = element.querySelector('.fr-accordion__btn');
@@ -115,6 +170,43 @@
       added.forEach(function (input) { input.remove(); });
     }, 0);
   }
+
+  // ------------------------------------------------------------------ dsfr:autocomplete
+
+  /**
+   * Ajax modes: once minChars characters are typed, asks the server for the suggestions of the prefix
+   * (DsfrPartialViewContext answers with the datalist only). cachedAjax / lazyClient: one request per prefix
+   * of minChars characters, the browser filters the list further; ajax: a request per change.
+   */
+  function onAutocompleteInput(event) {
+    var input = event.target;
+    if (!input || !input.getAttribute || !input.hasAttribute('data-dsfr-faces-autocomplete')) {
+      return;
+    }
+    var mode = input.getAttribute('data-mode');
+    if (mode === 'client' || !window.faces) {
+      return;
+    }
+    var min = parseInt(input.getAttribute('data-min-chars'), 10) || 0;
+    var value = input.value;
+    clearTimeout(input.dsfrAutocompleteTimer);
+    if (value.length < min) {
+      return;
+    }
+    var key = mode === 'ajax' ? value : value.substring(0, Math.max(min, 1));
+    if (key === input.dsfrAutocompleteKey) {
+      return;
+    }
+    input.dsfrAutocompleteTimer = setTimeout(function () {
+      input.dsfrAutocompleteKey = key;
+      var id = input.getAttribute('data-dsfr-faces-autocomplete');
+      var params = {};
+      params['fr.gouv.dsfr.autocomplete'] = id;
+      window.faces.ajax.request(input, null, { execute: id, render: '@none', params: params });
+    }, 150);
+  }
+
+  document.addEventListener('input', onAutocompleteInput);
 
   window.DsfrFaces = { component: component, params: params };
 

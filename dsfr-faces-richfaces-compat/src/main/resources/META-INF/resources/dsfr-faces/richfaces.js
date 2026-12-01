@@ -6,6 +6,8 @@
  *   (tabPanel, accordion), switchPanel() (collapsiblePanel).
  * - RichFaces.ajax.send / poll : requêtes de a4j:jsFunction et a4j:poll (faces.ajax.request standard).
  * - a4j:status : bascule start / stop / error sur les événements faces.ajax.
+ * - rich:componentControl : RichFaces.ui.ComponentControl.execute.
+ * - rich:focus : focus au chargement et après chaque mise à jour ajax du marqueur.
  */
 (function () {
   'use strict';
@@ -75,6 +77,109 @@
 
   RichFaces.ajax = { send: send, poll: poll };
 
+  // ------------------------------------------------------------------ rich:componentControl
+
+  /** Calls parameters.operation(params…) on the API of each target (ids, then CSS selector). */
+  function execute(event, parameters) {
+    if (parameters.onbeforeoperation) {
+      var result = parameters.onbeforeoperation(event);
+      if (result === false || result === 'false' || result === 0) {
+        return;
+      }
+    }
+    var ids = (parameters.target || []).slice();
+    if (parameters.selector) {
+      var found = document.querySelectorAll(parameters.selector);
+      for (var i = 0; i < found.length; i++) {
+        if (found[i].id) {
+          ids.push(found[i].id);
+        }
+      }
+    }
+    ids.forEach(function (id) {
+      var api = RichFaces.component(id);
+      var method = api && api[parameters.operation];
+      if (typeof method === 'function') {
+        method.apply(api, parameters.params || []);
+      } else if (window.console) {
+        window.console.warn('rich:componentControl : opération « ' + parameters.operation
+          + ' » non disponible sur ' + id);
+      }
+    });
+  }
+
+  RichFaces.ui = RichFaces.ui || {};
+  RichFaces.ui.ComponentControl = { execute: execute };
+
+  // ------------------------------------------------------------------ rich:focus
+
+  var FIELDS = 'input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset])'
+    + ':not([type=image]):not([disabled]):not([readonly]), select:not([disabled]), textarea:not([disabled])'
+    + ':not([readonly])';
+  var focusedBeforeAjax = null;
+
+  function visible(element) {
+    return !!(element.offsetWidth || element.offsetHeight || element.getClientRects().length);
+  }
+
+  function first(root, selector) {
+    var all = root.querySelectorAll(selector);
+    for (var i = 0; i < all.length; i++) {
+      if (visible(all[i])) {
+        return all[i];
+      }
+    }
+    return null;
+  }
+
+  function applyFocus(marker, afterAjax) {
+    marker.dsfrFocusApplied = true;
+    var scope = marker.getAttribute('data-rich-focus');
+    var root = scope ? document.getElementById(scope) : document;
+    if (!root) {
+      return;
+    }
+    var target = null;
+    if (afterAjax && marker.getAttribute('data-preserve') === 'true' && focusedBeforeAjax) {
+      target = document.getElementById(focusedBeforeAjax);
+    }
+    if (!target && marker.getAttribute('data-validation-aware') !== 'false') {
+      // invalid inputs known by the server, then fields marked invalid in the page
+      var ids = (marker.getAttribute('data-invalid') || '').split(' ');
+      for (var i = 0; i < ids.length && !target; i++) {
+        var element = ids[i] ? document.getElementById(ids[i]) : null;
+        if (element) {
+          target = element.matches(FIELDS) ? element : first(element, FIELDS);
+        }
+      }
+      if (!target) {
+        target = first(root, '[aria-invalid="true"]');
+      }
+    }
+    if (!target) {
+      target = first(root, FIELDS);
+    }
+    if (target) {
+      target.focus();
+    }
+  }
+
+  /** Markers not handled yet: those of the page, then those inserted by an ajax update. */
+  function applyNewFocus(afterAjax) {
+    var markers = document.querySelectorAll('[data-rich-focus]');
+    for (var i = 0; i < markers.length; i++) {
+      if (!markers[i].dsfrFocusApplied) {
+        applyFocus(markers[i], afterAjax);
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { applyNewFocus(false); });
+  } else {
+    applyNewFocus(false);
+  }
+
   // ------------------------------------------------------------------ a4j:status
 
   function statuses(name) {
@@ -114,6 +219,11 @@
   }
 
   function onEvent(data) {
+    if (data.status === 'begin') {
+      focusedBeforeAjax = document.activeElement && document.activeElement.id ? document.activeElement.id : null;
+    } else if (data.status === 'success') {
+      applyNewFocus(true);
+    }
     if (data.status === 'begin') {
       // the onevent of the request (which names its status) may run after the global listeners
       Promise.resolve().then(function () {

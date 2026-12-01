@@ -25,6 +25,19 @@ tout. L'ordre proposé suit donc ce qui casse le plus de pages :
    bibliothèque. Seul le message « champ obligatoire » par défaut diffère entre les implémentations : le
    showcase le fixe dans son `message-bundle`.
 
+## Phase 3 en cours
+
+Premier lot (✅), choisi d'après l'inventaire du showcase RichFaces 4.5 : `rich:focus`, `rich:placeholder`,
+`rich:componentControl`, `rich:togglePanel` / `togglePanelItem` / `toggleControl`, `rich:autocomplete`
+(rendu dégradé), `rich:extendedDataTable` (rendu dégradé), et `a4j:queue` / `attachQueue` / `log` (ignorées).
+Page `richfaces/controles.xhtml`, testée par `richfaces-controls.spec.ts`. Sur le showcase RichFaces,
+les pages migrables par le `sed` seul passent de 56 à 81 sur 131.
+
+Lot suivant proposé, d'après ce même inventaire : `rich:inputNumberSlider` / `inputNumberSpinner` (curseur
+DSFR, champ nombre), `rich:list` / `rich:dataGrid`, `rich:progressBar`, `rich:notify`, `rich:tooltip`,
+`rich:toolbar`, menus (`rich:dropDownMenu`, `rich:panelMenu`), `rich:fileUpload` ; `rich:validator` (sans
+validation côté client) ; `a4j:push` (`f:websocket`).
+
 ## Phase 0 : fondations (v0.1)
 
 - ✅ Build Maven multi-module : `resources`, `core` et `showcase` ; DSFR récupéré par npm dans le cycle de vie Maven (frontend-maven-plugin, `DSFR_ACCEPT_LICENSE=1`).
@@ -125,17 +138,17 @@ Limites connues de la phase 2 :
   reste signalée par le message et `aria-invalid`.
 
 ## Phase 3 : composants P2 / P3
-- ⬜ Composants P2 : `autocomplete` (dégradé), `extendedDataTable`, `fileUpload`, `tooltip`,
-  `toolbar`, `dropDownMenu` / menus, `panelMenu` → menu latéral, `inputNumberSpinner`, `inputNumberSlider`,
-  `componentControl`, `placeholder`, `focus`.
-- ⬜ `a4j:` P3 : `push` (→ `f:websocket`), `queue` / `attachQueue` / `log` (à ignorer avec un avertissement),
-  `mediaOutput`.
+- 🟡 Composants P2 : ✅ `autocomplete` (dégradé), `extendedDataTable` (dégradé), `componentControl`,
+  `placeholder`, `focus` ; ⬜ `fileUpload`, `tooltip`, `toolbar`, `dropDownMenu` / menus, `panelMenu` → menu
+  latéral, `inputNumberSpinner`, `inputNumberSlider`.
+- 🟡 `a4j:` P3 : ✅ `queue` / `attachQueue` / `log` (ignorées avec un avertissement) ; ⬜ `push`
+  (→ `f:websocket`), `mediaOutput`.
 - ⬜ `a4j:status` limité au formulaire ou à la région qui le contient (aujourd'hui : global ou nommé) ;
   `rich:dataScroller` sur un `a4j:repeat`.
 - ⬜ Tableaux : filtres (`filterValue`, `filterExpression`), tri multiple, `rich:columnGroup`,
   `rich:collapsibleSubTable`, `rowKeyVar`.
-- ⬜ Composants P3 en rendu dégradé : `dataGrid`, `list`, `togglePanel`, `notify`, `inplace*`,
-  `progressBar`, `tree`, `pickList`, `orderingList`, `push`.
+- 🟡 Composants P3 en rendu dégradé : ✅ `togglePanel` / `togglePanelItem` / `toggleControl` ; ⬜ `dataGrid`,
+  `list`, `notify`, `inplace*`, `progressBar`, `tree`, `pickList`, `orderingList`.
 
 Composants DSFR sans équivalent RichFaces :
 

@@ -1,6 +1,9 @@
 package fr.gouv.dsfr.faces.ajax;
 
+import fr.gouv.dsfr.faces.component.DsfrAutocomplete;
 import fr.gouv.dsfr.faces.component.DsfrField;
+import fr.gouv.dsfr.faces.render.DsfrAutocompleteRenderer;
+import jakarta.faces.FacesException;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIInput;
 import jakarta.faces.component.UINamingContainer;
@@ -9,11 +12,14 @@ import jakarta.faces.component.behavior.ClientBehaviorContext;
 import jakarta.faces.component.visit.VisitContext;
 import jakarta.faces.component.visit.VisitHint;
 import jakarta.faces.component.visit.VisitResult;
+import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.context.PartialResponseWriter;
 import jakarta.faces.context.PartialViewContext;
 import jakarta.faces.context.PartialViewContextWrapper;
 import jakarta.faces.event.PhaseId;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
@@ -56,6 +62,9 @@ public class DsfrPartialViewContext extends PartialViewContextWrapper {
 
     @Override
     public void processPartial(PhaseId phaseId) {
+        if (phaseId == PhaseId.RENDER_RESPONSE && isAjaxRequest() && renderSuggestions()) {
+            return;
+        }
         if (phaseId == PhaseId.RENDER_RESPONSE && !ajaxRenderedAdded) {
             ajaxRenderedAdded = true;
             if (isAjaxRequest() && !isRenderAll() && !isLimitRender()) {
@@ -63,6 +72,43 @@ public class DsfrPartialViewContext extends PartialViewContextWrapper {
             }
         }
         super.processPartial(phaseId);
+    }
+
+    /**
+     * Suggestion request of a {@code dsfr:autocomplete}: the response updates its datalist only (no view
+     * state: the view is unchanged, the decode skipped validation and model update).
+     */
+    private boolean renderSuggestions() {
+        String clientId = context.getExternalContext().getRequestParameterMap().get(DsfrAutocomplete.REQUEST_PARAM);
+        UIViewRoot root = context.getViewRoot();
+        if (clientId == null || root == null) {
+            return false;
+        }
+        boolean[] done = {false};
+        root.invokeOnComponent(context, clientId, (ctx, component) -> {
+            if (!(component instanceof DsfrAutocomplete auto)) {
+                return;
+            }
+            try {
+                ExternalContext ext = context.getExternalContext();
+                ext.setResponseContentType("text/xml");
+                ext.setResponseCharacterEncoding("UTF-8");
+                ext.addResponseHeader("Cache-Control", "no-cache");
+                PartialResponseWriter writer = getPartialResponseWriter();
+                context.setResponseWriter(writer);
+                Object submitted = auto.getSubmittedValue();
+                String prefix = submitted == null ? "" : submitted.toString();
+                writer.startDocument();
+                writer.startUpdate(DsfrAutocompleteRenderer.listId(context, auto));
+                DsfrAutocompleteRenderer.writeList(context, auto, auto.suggestions(context, prefix));
+                writer.endUpdate();
+                writer.endDocument();
+                done[0] = true;
+            } catch (IOException e) {
+                throw new FacesException(e);
+            }
+        });
+        return done[0];
     }
 
     private boolean isLimitRender() {

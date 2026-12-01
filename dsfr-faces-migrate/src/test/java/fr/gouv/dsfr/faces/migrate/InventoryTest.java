@@ -28,7 +28,7 @@ class InventoryTest {
                     <rich:dataTable id="t" value="#{b.rows}" var="r" style="width:100%" rendered="#{b.ok}">
                         <rich:column filterValue="#{b.filter}">#{r.name}</rich:column>
                     </rich:dataTable>
-                    <rich:autocomplete id="city" value="#{b.city}"/>
+                    <rich:inplaceInput id="city" value="#{b.city}"/>
                     <rich:modalPanel id="old"/>
                     <!-- <rich:tree id="commented"/> -->
                     <a4j:commandButton value="Ouvrir" onclick="#{rich:component('p')}.show(); return false;"/>
@@ -67,9 +67,9 @@ class InventoryTest {
         assertEquals(2, supported.get("a4j:commandButton").locations.size());
 
         Map<String, Inventory.Finding> unsupported = inventory.findings(Category.TAG);
-        assertEquals(java.util.Set.of("rich:autocomplete", "rich:modalPanel"), unsupported.keySet(),
+        assertEquals(java.util.Set.of("rich:inplaceInput", "rich:modalPanel"), unsupported.keySet(),
                 "commented out rich:tree must be ignored");
-        assertEquals(10, unsupported.get("rich:autocomplete").locations.get(0).line());
+        assertEquals(10, unsupported.get("rich:inplaceInput").locations.get(0).line());
         assertEquals("RichFaces 3.3 : rich:popupPanel", unsupported.get("rich:modalPanel").hint);
         assertTrue(inventory.hasBlocking());
     }
@@ -201,7 +201,7 @@ class InventoryTest {
         String report = out.toString(StandardCharsets.UTF_8);
         assertEquals(0, code, err.toString(StandardCharsets.UTF_8));
         assertTrue(report.contains("== BLOQUANT"), report);
-        assertTrue(report.contains("rich:autocomplete"), report);
+        assertTrue(report.contains("rich:inplaceInput"), report);
         assertTrue(report.contains("1 page(s) utilisent RichFaces : 0 migrable(s) par le sed seul, 1 bloquée(s)."),
                 report);
         assertFalse(Files.readString(dir.resolve("page.xhtml")).contains("dsfr:"), "nothing is modified");

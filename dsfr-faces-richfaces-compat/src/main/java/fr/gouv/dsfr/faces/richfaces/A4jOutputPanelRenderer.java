@@ -8,8 +8,12 @@ import jakarta.faces.context.ResponseWriter;
 import jakarta.faces.render.FacesRenderer;
 
 import java.io.IOException;
+import java.util.Map;
 
-/** {@code <span id="form-p" class="…" style="…">…</span>}, or {@code div} with {@code layout="block"}. */
+/**
+ * {@code <span id="form-p" class="…" style="…" onclick="…">…</span>}, or {@code div} with
+ * {@code layout="block"}; {@code on…} attributes for the client behaviors.
+ */
 @FacesRenderer(componentFamily = UIPanel.COMPONENT_FAMILY, rendererType = A4jOutputPanel.RENDERER_TYPE)
 public class A4jOutputPanelRenderer extends DsfrRendererBase {
 
@@ -23,6 +27,7 @@ public class A4jOutputPanelRenderer extends DsfrRendererBase {
         attr(w, "title", str(component, "title"));
         attr(w, "dir", str(component, "dir"));
         attr(w, "lang", str(component, "lang"));
+        renderBehaviors(context, component, component.getClientId(context), Map.of(), false);
     }
 
     @Override

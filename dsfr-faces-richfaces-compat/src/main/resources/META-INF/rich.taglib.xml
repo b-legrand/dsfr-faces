@@ -338,6 +338,149 @@
         <attribute><description>Ignored (native list).</description><name>enableManualInput</name><type>boolean</type></attribute>
     </tag>
 
+    <!-- ================================================================ extendedDataTable -->
+    <tag>
+        <description>rich:extendedDataTable as dsfr:dataTable (degraded: no frozen columns, resizing, reordering, client scrolling nor row selection; those attributes are ignored). Facets caption (or header), noData.</description>
+        <tag-name>extendedDataTable</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.DataTable</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><name>var</name><type>java.lang.String</type></attribute>
+        <attribute><description>Rows per page (with dataScroller).</description><name>rows</name><type>int</type></attribute>
+        <attribute><name>first</name><type>int</type></attribute>
+        <attribute><name>rowStatePreserved</name><type>boolean</type></attribute>
+        <attribute><name>caption</name><type>java.lang.String</type></attribute>
+        <attribute><description>sm, md, lg.</description><name>size</name><type>java.lang.String</type></attribute>
+        <attribute><name>bordered</name><type>boolean</type></attribute>
+        <attribute><name>noScroll</name><type>boolean</type></attribute>
+        <attribute><description>Comma separated, cycled.</description><name>rowClasses</name><type>java.lang.String</type></attribute>
+        <attribute><name>columnClasses</name><type>java.lang.String</type></attribute>
+        <attribute><name>noDataLabel</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ componentControl -->
+    <tag>
+        <description>On an event of the parent, calls a JavaScript API method of other components (RichFaces.component(id).operation(params…): show, hide, switchToItem, switchPanel), then cancels the default action. Parameters: a4j:param / f:param children, in order (noEscape: JavaScript expression).</description>
+        <tag-name>componentControl</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.richfaces.RichControlHandler</handler-class>
+        <attribute><description>Ids of the target components, space or comma separated (RichFaces lookup).</description><name>target</name><type>java.lang.String</type></attribute>
+        <attribute><description>CSS selector of more targets (elements with an id).</description><name>selector</name><type>java.lang.String</type></attribute>
+        <attribute><name>operation</name><required>true</required><type>java.lang.String</type></attribute>
+        <attribute><description>Event of the parent (default: its default event, or click).</description><name>event</name><type>java.lang.String</type></attribute>
+        <attribute><description>JavaScript run before; returning false cancels the operation.</description><name>onbeforeoperation</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ toggleControl -->
+    <tag>
+        <description>On an event of the parent, switches a togglePanel (or tabPanel, accordion) to an item.</description>
+        <tag-name>toggleControl</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.richfaces.RichControlHandler</handler-class>
+        <attribute><description>Id of the panel (default: the enclosing one).</description><name>targetPanel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Item name, or @first, @prev, @next (default), @last.</description><name>targetItem</name><type>java.lang.String</type></attribute>
+        <attribute><description>Event of the parent (default: its default event, or click).</description><name>event</name><type>java.lang.String</type></attribute>
+        <attribute><description>Cancels the default action of the parent (default true).</description><name>disableDefault</name><type>boolean</type></attribute>
+    </tag>
+
+    <!-- ================================================================ focus -->
+    <tag>
+        <description>Focus, on page load and after each ajax request, on the first invalid field (aria-invalid) of the enclosing form, otherwise on its first field (outside a form: the page).</description>
+        <tag-name>focus</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.richfaces.Focus</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>After an ajax request, back to the element focused before it.</description><name>preserve</name><type>boolean</type></attribute>
+        <attribute><description>First invalid field first (default true).</description><name>validationAware</name><type>boolean</type></attribute>
+        <attribute><description>Applied again after every ajax request (default true).</description><name>ajaxRendered</name><type>boolean</type></attribute>
+    </tag>
+
+    <!-- ================================================================ placeholder -->
+    <tag>
+        <description>HTML placeholder of the parent field (its placeholder property, or a pass-through attribute).</description>
+        <tag-name>placeholder</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.richfaces.RichPlaceholderHandler</handler-class>
+        <attribute><name>value</name><required>true</required><type>java.lang.String</type></attribute>
+    </tag>
+    <!-- ================================================================ togglePanel -->
+    <tag>
+        <description>One item shown at a time (no DSFR equivalent, no DSFR styling), switched in the browser by rich:toggleControl or switchToItem(name | @first | @prev | @next | @last); the shown item is kept across requests. switchType ajax / server: every item is rendered, switched in the browser.</description>
+        <tag-name>togglePanel</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.TogglePanel</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Name of the shown item, default the first one (written back to its expression).</description><name>activeItem</name><type>java.lang.String</type></attribute>
+        <attribute><description>@next on the last item goes to the first one (and @prev on the first to the last).</description><name>cycledSwitching</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ togglePanelItem -->
+    <tag>
+        <description>Item of a togglePanel.</description>
+        <tag-name>togglePanelItem</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.TogglePanelItem</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Name of the item (default: its id).</description><name>name</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ autocomplete -->
+    <tag>
+        <description>DSFR text field with suggestions in a native datalist (degraded: one text per suggestion, no custom layout). client mode: every suggestion rendered with the page; ajax modes: suggestions fetched for the typed prefix (no validation, no model update).</description>
+        <tag-name>autocomplete</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Autocomplete</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrAutocompleteHandler</handler-class>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Label text (accessibility). Also used in validation messages.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><name>placeholder</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>readonly</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>required</name><type>boolean</type></attribute>
+        <attribute><name>requiredMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converterMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>validatorMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converter</name><type>jakarta.faces.convert.Converter</type></attribute>
+        <attribute>
+            <name>validator</name>
+            <method-signature>void validate(jakarta.faces.context.FacesContext, jakarta.faces.component.UIComponent, java.lang.Object)</method-signature>
+        </attribute>
+        <attribute>
+            <name>valueChangeListener</name>
+            <method-signature>void valueChange(jakarta.faces.event.ValueChangeEvent)</method-signature>
+        </attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute>
+            <description>Suggestions for a prefix: Object method(String prefix), returning a collection or an array.</description>
+            <name>autocompleteMethod</name>
+            <method-signature>java.lang.Object autocomplete(java.lang.String)</method-signature>
+        </attribute>
+        <attribute><description>Suggestions (collection or array), filtered by prefix in ajax modes.</description><name>autocompleteList</name><type>java.lang.Object</type></attribute>
+        <attribute><description>client, lazyClient, ajax or cachedAjax (default).</description><name>mode</name><type>java.lang.String</type></attribute>
+        <attribute><description>Characters typed before the suggestions are fetched (ajax modes, default 1).</description><name>minChars</name><type>int</type></attribute>
+        <attribute><description>Request variable of the item, for fetchValue.</description><name>var</name><type>java.lang.String</type></attribute>
+        <attribute><description>Suggestion text, evaluated with var (default: converter or toString of the item).</description><name>fetchValue</name><type>java.lang.Object</type></attribute>
+    </tag>
+
     <!-- ================================================================ layout (dsfr-faces extensions)
          Same tags as in the dsfr namespace: after the sed, xmlns:dsfr is the RichFaces URI, so that
          dsfr:header, dsfr:footer… can be added to the templates of migrated pages. -->

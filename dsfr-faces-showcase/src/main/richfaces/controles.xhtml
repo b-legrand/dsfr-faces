@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!--
+    Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
+    Phase 3, premier lot : rich:focus, rich:placeholder, rich:componentControl, rich:togglePanel,
+    rich:togglePanelItem, rich:toggleControl, rich:autocomplete, rich:extendedDataTable, a4j:queue,
+    a4j:attachQueue, a4j:log. Publiée sous /richfaces/controles.xhtml.
+-->
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:rich="http://richfaces.org/rich"
+      xmlns:a4j="http://richfaces.org/a4j">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Contrôles RichFaces migrés</title>
+</h:head>
+<h:body>
+    <main class="fr-container fr-my-6w" id="content" role="main">
+        <h1>Contrôles RichFaces</h1>
+        <a4j:log/>
+
+        <!-- ============================================================ focus, placeholder, queue -->
+        <h:form id="identity">
+            <a4j:queue requestDelay="300"/>
+            <rich:focus id="focus"/>
+            <h2>Identité</h2>
+            <h:outputLabel for="nickname" value="Pseudonyme"/>
+            <h:inputText id="nickname" value="#{controlsDemo.nickname}">
+                <rich:placeholder value="Facultatif"/>
+            </h:inputText>
+            <h:outputLabel for="name" value="Nom"/>
+            <h:inputText id="name" value="#{controlsDemo.name}" required="true">
+                <rich:placeholder value="Votre nom"/>
+            </h:inputText>
+            <rich:message id="nameMessage" for="name"/>
+            <a4j:commandButton id="save" value="Enregistrer" action="#{controlsDemo.save}" render="saved">
+                <a4j:attachQueue requestDelay="0"/>
+            </a4j:commandButton>
+            <h:outputText id="saved" value="#{controlsDemo.saved}"/>
+        </h:form>
+
+        <h:form id="controls">
+            <!-- ======================================================== componentControl -->
+            <h2>Contrôle de composants</h2>
+            <h:commandButton id="openPopup" value="Ouvrir la fenêtre">
+                <rich:componentControl target="popup" operation="show"/>
+            </h:commandButton>
+            <rich:popupPanel id="popup" header="Fenêtre pilotée">
+                <p>Ouverte par rich:componentControl.</p>
+                <h:commandButton id="closePopup" value="Fermer">
+                    <rich:componentControl target="popup" operation="hide"/>
+                </h:commandButton>
+            </rich:popupPanel>
+
+            <!-- ======================================================== togglePanel, toggleControl -->
+            <h2>Assistant</h2>
+            <rich:togglePanel id="wizard" activeItem="#{controlsDemo.step}">
+                <rich:togglePanelItem name="step1">
+                    <p id="step1Text">Étape 1 : vos coordonnées.</p>
+                    <h:commandButton id="next1" value="Suivant">
+                        <rich:toggleControl targetItem="@next"/>
+                    </h:commandButton>
+                </rich:togglePanelItem>
+                <rich:togglePanelItem name="step2">
+                    <p id="step2Text">Étape 2 : vos pièces justificatives.</p>
+                    <h:commandButton id="prev2" value="Précédent">
+                        <rich:toggleControl targetItem="@prev"/>
+                    </h:commandButton>
+                    <h:commandButton id="next2" value="Suivant">
+                        <rich:toggleControl targetItem="@next"/>
+                    </h:commandButton>
+                </rich:togglePanelItem>
+                <rich:togglePanelItem name="step3">
+                    <p id="step3Text">Étape 3 : récapitulatif.</p>
+                </rich:togglePanelItem>
+            </rich:togglePanel>
+            <a4j:outputPanel id="goLast" layout="block">
+                <rich:toggleControl targetPanel="wizard" targetItem="step3"/>
+                Aller directement au récapitulatif
+            </a4j:outputPanel>
+            <a4j:commandButton id="showStep" value="Étape vue par le serveur" action="#{controlsDemo.noop}"
+                               render="stepText"/>
+            <h:outputText id="stepText" value="#{controlsDemo.step}"/>
+
+            <rich:tabPanel id="tabs" switchType="client">
+                <rich:tab name="first" header="Premier onglet">Contenu du premier onglet.</rich:tab>
+                <rich:tab name="second" header="Second onglet">Contenu du second onglet.</rich:tab>
+            </rich:tabPanel>
+            <h:commandButton id="nextTab" value="Onglet suivant">
+                <rich:toggleControl targetPanel="tabs" targetItem="@next"/>
+            </h:commandButton>
+
+            <!-- ======================================================== autocomplete -->
+            <h2>Saisie assistée</h2>
+            <rich:autocomplete id="city" mode="cachedAjax" minChars="2" value="#{controlsDemo.city}"
+                               autocompleteMethod="#{controlsDemo.cities}"/>
+            <rich:autocomplete id="commune" mode="client" value="#{controlsDemo.commune}"
+                               autocompleteList="#{communes.all}" var="c" fetchValue="#{c.name}"/>
+            <a4j:commandButton id="choose" value="Valider" render="chosen"/>
+            <h:outputText id="chosen" value="#{controlsDemo.city} / #{controlsDemo.commune}"/>
+            <h:outputText id="lastPrefix" value="#{controlsDemo.lastPrefix}"/>
+
+            <!-- ======================================================== extendedDataTable -->
+            <h2>Tableau étendu</h2>
+            <rich:extendedDataTable id="edt" value="#{communes.all}" var="c" rows="4" frozenColumns="1"
+                                    selectionMode="single">
+                <f:facet name="header">Communes</f:facet>
+                <rich:column sortBy="#{c.name}">
+                    <f:facet name="header">Commune</f:facet>
+                    #{c.name}
+                </rich:column>
+                <rich:column>
+                    <f:facet name="header">Département</f:facet>
+                    #{c.department}
+                </rich:column>
+            </rich:extendedDataTable>
+            <rich:dataScroller id="edtScroller" for="edt"/>
+        </h:form>
+    </main>
+</h:body>
+</html>

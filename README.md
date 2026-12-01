@@ -26,11 +26,13 @@ Les balises gardent leurs noms et leurs attributs RichFaces (`dsfr:dataTable`, `
 `dsfr:tabPanel`…), mais produisent du HTML DSFR accessible. Voir
 [docs/migration-richfaces.md](docs/migration-richfaces.md).
 
-> **État : v0.1.** 32 composants `dsfr:` (champs, listes, cases, interrupteur, mot de passe, date, tableau
-> triable et pagination, modale, onglets, accordéons, panneau, fieldset, liens et boutons, mise en page :
+> **État : v0.1.** 35 composants `dsfr:` (champs, saisie assistée, listes, cases, interrupteur, mot de passe, date, tableau
+> triable et pagination, modale, onglets, accordéons, panneau à bascule, panneau, fieldset, liens et boutons, mise en page :
 > en-tête, navigation, fil d'Ariane, liens d'évitement, pied de page), la compatibilité
 > RichFaces pour les balises P1 (`rich:dataTable`, `rich:popupPanel`, `rich:tabPanel`…, fonctions EL,
-> `RichFaces.component`) et pour les balises `a4j:` courantes (`ajax`, `commandButton`, `outputPanel`,
+> `RichFaces.component`), un premier lot de la phase 3 (`rich:autocomplete`, `rich:extendedDataTable`,
+> `rich:togglePanel`, `rich:toggleControl`, `rich:componentControl`, `rich:focus`, `rich:placeholder`…)
+> et pour les balises `a4j:` courantes (`ajax`, `commandButton`, `outputPanel`,
 > `status`, `region`, `param`, `jsFunction`, `poll`, `repeat`…), ainsi que le style DSFR des balises `h:`
 > standard. Le showcase contient des pages RichFaces d'origine, migrées par ce `sed` au build et vérifiées
 > par des tests Playwright. Le reste est dans la

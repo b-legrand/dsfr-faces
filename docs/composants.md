@@ -28,6 +28,8 @@ Les exemples de HTML généré supposent `jakarta.faces.SEPARATOR_CHAR` = `-` et
 | [`dsfr:accordion`, `dsfr:accordionItem`, `dsfr:collapsiblePanel`](#accordéons) | Accordéons | `rich:accordion`, `rich:accordionItem`, `rich:collapsiblePanel` |
 | [`dsfr:tabPanel`, `dsfr:tab`](#dsfrtabpanel-et-dsfrtab) | Onglets | `rich:tabPanel`, `rich:tab` |
 | [`dsfr:popupPanel`](#dsfrpopuppanel) | Modale | `rich:popupPanel` |
+| [`dsfr:autocomplete`](#dsfrautocomplete) | Champ avec suggestions (`datalist`) | `rich:autocomplete` (rendu dégradé) |
+| [`dsfr:togglePanel`, `dsfr:togglePanelItem`](#dsfrtogglepanel-et-dsfrtogglepanelitem) | Panneau à bascule (sans style DSFR) | `rich:togglePanel`, `rich:togglePanelItem` |
 | [`dsfr:skiplinks`](#dsfrskiplinks) | Liens d'évitement | — |
 | [`dsfr:header`, `dsfr:navigation`](#dsfrheader) | En-tête, navigation principale (sous-menus) | — |
 | [`dsfr:breadcrumb`](#dsfrbreadcrumb) | Fil d'Ariane | — |
@@ -442,6 +444,42 @@ et rafraîchie par une requête ajax est rouverte automatiquement.
 Les attributs RichFaces sans objet (`modal`, `autosized`, `width`, `height`, `domElementAttachment`) sont
 ignorés.
 
+## `dsfr:autocomplete`
+
+Champ de saisie DSFR, avec les mêmes attributs que [`dsfr:inputText`](#dsfrinputtext), dont les suggestions
+sont affichées par le navigateur à partir d'une `datalist` native. Le DSFR n'a pas de composant
+d'autocomplétion : c'est le rendu dégradé de `rich:autocomplete`, avec un texte par suggestion.
+
+```xml
+<dsfr:autocomplete id="city" label="Commune" value="#{demande.commune}"
+                   autocompleteMethod="#{communes.commencantPar}" minChars="2"/>
+```
+
+| Attribut | Rôle |
+|---|---|
+| `autocompleteMethod` | Méthode `Object methode(String prefixe)`, qui renvoie une collection ou un tableau |
+| `autocompleteList` | Collection ou tableau de suggestions, à la place de la méthode. En mode ajax, la liste est filtrée sur le préfixe (début du texte, sans tenir compte de la casse) |
+| `mode` | `client` : toutes les suggestions sont rendues avec la page (méthode appelée avec un préfixe vide). `cachedAjax` (par défaut) et `lazyClient` : une requête ajax pour chaque préfixe de `minChars` caractères, puis le navigateur filtre. `ajax` : une requête à chaque frappe |
+| `minChars` | Nombre de caractères avant la première requête (1 par défaut) |
+| `var`, `fetchValue` | Texte de chaque suggestion : `fetchValue` évalué avec l'élément dans `var`. À défaut, le convertisseur ou `toString()` de l'élément |
+
+Les requêtes de suggestions décodent le champ, mais ne valident rien et ne mettent pas le modèle à jour.
+Leur réponse ne met à jour que la `datalist` (`{id}-list`). Le champ porte `autocomplete="off"` (sauf
+attribut `autocomplete`), pour que l'historique du navigateur ne masque pas les suggestions.
+
+## `dsfr:togglePanel` et `dsfr:togglePanelItem`
+
+Le panneau affiche un seul de ses éléments à la fois. Le DSFR n'a pas d'équivalent : il est rendu sans style
+DSFR (classe `dsfr-faces-toggle-panel`). Tous les éléments sont rendus et l'élément affiché change dans le
+navigateur : avec `rich:toggleControl` dans une page migrée, ou avec
+`DsfrFaces.component(id).switchToItem('nom' | '@first' | '@prev' | '@next' | '@last')`.
+
+| Attribut | Rôle |
+|---|---|
+| `activeItem` | Nom de l'élément affiché, le premier par défaut. Envoyé avec la requête suivante (champ caché `{id}-active`) et réécrit dans son expression |
+| `cycledSwitching` | `@next` sur le dernier élément revient au premier, et `@prev` sur le premier va au dernier |
+| `name` (élément) | Nom de l'élément, son `id` par défaut |
+
 ## Mise en page : `dsfr:skiplinks`, `dsfr:header`, `dsfr:navigation`, `dsfr:breadcrumb`, `dsfr:footer`
 
 Ce sont les composants de mise en page du DSFR, sans équivalent RichFaces. Les liens d'évitement, l'en-tête
@@ -583,7 +621,7 @@ Le bas du pied de page n'est pas rendu s'il n'a ni lien ni mention.
 | Appel | Composant |
 |---|---|
 | `DsfrFaces.component(id).show()` / `.hide()` | `dsfr:popupPanel` |
-| `DsfrFaces.component(id).switchToItem(nom)` | `dsfr:tabPanel`, `dsfr:accordion` |
+| `DsfrFaces.component(id).switchToItem(nom)` | `dsfr:tabPanel`, `dsfr:accordion`, `dsfr:togglePanel` ; `nom` peut aussi valoir `@first`, `@prev`, `@next` ou `@last` |
 | `DsfrFaces.component(id).switchPanel()` | `dsfr:collapsiblePanel` |
 
 La couche de compatibilité ajoute `RichFaces.component(id)`, qui délègue à `DsfrFaces.component(id)`.
