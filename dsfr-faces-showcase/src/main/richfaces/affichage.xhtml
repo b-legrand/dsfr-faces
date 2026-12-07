@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!--
+    Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
+    Phase 3, deuxième lot : rich:list, rich:dataGrid, rich:inputNumberSlider, rich:inputNumberSpinner,
+    rich:validator, rich:progressBar (ajax et client), rich:notify, rich:notifyMessages, rich:notifyStack.
+    Publiée sous /richfaces/affichage.xhtml.
+-->
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:rich="http://richfaces.org/rich"
+      xmlns:a4j="http://richfaces.org/a4j">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Affichage et saisie RichFaces migrés</title>
+</h:head>
+<h:body>
+    <main class="fr-container fr-my-6w" id="content" role="main">
+        <h1>Affichage et saisie RichFaces</h1>
+
+        <!-- ============================================================ lists, grid -->
+        <h:form id="data">
+            <h2>Listes</h2>
+            <rich:list id="departments" value="#{widgetsDemo.departments}" var="d" type="ordered">
+                <h:outputText value="#{d}"/>
+            </rich:list>
+            <rich:list id="definitions" value="#{communes.all}" var="c" type="definitions" rows="3">
+                <f:facet name="term">
+                    <h:outputText value="#{c.name}"/>
+                </f:facet>
+                <h:outputText value="#{c.department}"/>
+            </rich:list>
+
+            <h2>Grille</h2>
+            <rich:dataGrid id="grid" value="#{communes.all}" var="c" columns="3" elements="6" rowKeyVar="row">
+                <rich:panel>
+                    <f:facet name="header">
+                        <h:outputText value="#{c.name}"/>
+                    </f:facet>
+                    <h:outputText value="#{row + 1}. #{c.department}"/>
+                </rich:panel>
+                <f:facet name="footer">
+                    <rich:dataScroller id="gridScroller" fastStep="3"/>
+                </f:facet>
+            </rich:dataGrid>
+        </h:form>
+
+        <!-- ============================================================ inputs, validator, notifyMessages -->
+        <h:form id="inputs">
+            <h2>Saisie</h2>
+            <rich:inputNumberSlider id="volume" label="Volume" value="#{widgetsDemo.volume}" minValue="0"
+                                    maxValue="100" step="10" showArrows="true" showTooltip="false"/>
+            <rich:inputNumberSpinner id="quantity" label="Quantité" value="#{widgetsDemo.quantity}" minValue="1"
+                                     maxValue="10"/>
+            <h:outputLabel for="code" value="Code postal"/>
+            <h:inputText id="code" label="Code postal" value="#{widgetsDemo.code}" required="true">
+                <f:validateLength minimum="5" maximum="5"/>
+                <rich:validator/>
+            </h:inputText>
+            <rich:message id="codeMessage" for="code"/>
+            <rich:validator event="blur">
+                <h:outputLabel for="town" value="Commune"/>
+                <h:inputText id="town" label="Commune" value="#{controlsDemo.city}">
+                    <f:validateLength minimum="2"/>
+                </h:inputText>
+                <rich:message id="townMessage" for="town"/>
+            </rich:validator>
+            <a4j:commandButton id="apply" value="Appliquer" action="#{widgetsDemo.apply}" render="summary"/>
+            <h:outputText id="summary" value="#{widgetsDemo.summary}"/>
+            <rich:notifyMessages id="notifications" globalOnly="true" stayTime="60000" nonblocking="true"/>
+        </h:form>
+
+        <!-- ============================================================ progress bars -->
+        <h:form id="progress">
+            <h2>Barres de progression</h2>
+            <rich:progressBar id="pb" mode="ajax" value="#{widgetsDemo.progress}" interval="300"
+                              enabled="#{widgetsDemo.progressEnabled}" minValue="0" maxValue="100">
+                <f:facet name="initial">
+                    <h:panelGroup>
+                        <h:outputText value="Traitement non démarré"/>
+                        <a4j:commandButton id="start" value="Démarrer" action="#{widgetsDemo.startProgress}"
+                                           render="pb"/>
+                    </h:panelGroup>
+                </f:facet>
+                <f:facet name="finish">
+                    <h:outputText id="done" value="Traitement terminé (#{widgetsDemo.increments} étapes)"/>
+                </f:facet>
+                <h:outputText id="percent" value="#{widgetsDemo.progress} %"/>
+                <a4j:ajax event="begin" listener="#{widgetsDemo.increment}"/>
+            </rich:progressBar>
+
+            <rich:progressBar id="clientBar" mode="client" value="-1" label="{value} %">
+                <f:facet name="initial">
+                    <h:outputText value="En attente"/>
+                </f:facet>
+                <f:facet name="complete">
+                    <h:outputText value="Terminé"/>
+                </f:facet>
+            </rich:progressBar>
+            <h:commandButton id="advance" type="button" value="Avancer"
+                             onclick="var pb = #{rich:component('clientBar')}; pb.setValue(Math.max(pb.getValue(), 0) + 40); return false;"/>
+        </h:form>
+
+        <!-- ============================================================ notify, notifyStack -->
+        <h:form id="notify">
+            <h2>Notifications</h2>
+            <rich:notifyStack id="stack" position="bottomRight" method="last"/>
+            <a4j:commandButton id="notifyButton" value="Notifier" action="#{widgetsDemo.count}" render="notifyPanel"/>
+            <a4j:outputPanel id="notifyPanel">
+                <rich:notify id="counter" stack="stack" sticky="true" escape="false"
+                             summary="&lt;strong&gt;Notification n° #{widgetsDemo.counter}&lt;/strong&gt;"
+                             detail="Envoyée par le serveur" rendered="#{widgetsDemo.counter gt 0}"/>
+            </a4j:outputPanel>
+        </h:form>
+    </main>
+</h:body>
+</html>

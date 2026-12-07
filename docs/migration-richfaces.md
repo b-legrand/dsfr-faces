@@ -161,6 +161,17 @@ On ne peut pas garder RichFaces pour `a4j:` (ni pour le reste) sous Jakarta Face
 | `rich:componentControl` | Sur un événement du parent, appelle une méthode de l'API JavaScript des composants cibles (`target`, identifiants séparés par des espaces ou des virgules ; `selector`), puis annule l'action du parent. Méthodes disponibles : `show`, `hide`, `switchToItem`, `switchPanel`. Les `a4j:param` / `f:param` enfants sont les arguments, dans l'ordre (`noEscape="true"` : expression JavaScript, p. ex. `event`). `onbeforeoperation` peut annuler l'appel. Une méthode absente produit un avertissement dans la console. |
 | `rich:focus` | Au chargement et après chaque requête ajax, focus sur le premier champ invalide du formulaire (connu du serveur, même s'il n'est pas re-rendu), sinon sur son premier champ ; hors formulaire, toute la page. `preserve="true"` : après une requête ajax, retour à l'élément qui avait le focus. `validationAware="false"` : toujours le premier champ. |
 | `rich:placeholder` | Attribut HTML `placeholder` du champ parent (propriété `placeholder` des champs `dsfr:`, attribut transmis tel quel pour les `h:`). `selector` n'est pas pris en charge. |
+| `rich:inputNumberSlider` | `dsfr:inputNumberSlider` : curseur DSFR (`fr-range`), valeur au-dessus, bornes en dessous (`showBoundaryValues`). `minValue`, `maxValue`, `step`, `label`. `showInput`, `showArrows`, `showTooltip`, `enableManualInput` ignorés. |
+| `rich:inputNumberSpinner` | `dsfr:inputNumberSpinner` : champ DSFR `type="number"`, `minValue`, `maxValue`, `step` ; les flèches sont celles du navigateur (`cycled` ignoré). |
+| `rich:list` | `dsfr:list` : `ul`, `ol` ou `dl` (`type`, facette `term`), `rows` / `first`, `rowKeyVar`. |
+| `rich:dataGrid` | `dsfr:dataGrid` : cellules sur la grille DSFR, `columns` par ligne à partir du point de rupture md, `elements` = taille de page ; `rich:dataScroller` dans la facette `footer` pagine la grille sans `for`. Les composants des lignes fonctionnent (identifiant, décodage et validation par ligne). |
+| `rich:progressBar` | `dsfr:progressBar` : élément `progress` (le DSFR n'a pas de barre de progression), facettes `initial` et `finish` (ou `complete`). `mode="ajax"` : rafraîchissement toutes les `interval` ms tant que `enabled`, chaque requête déclenchant `a4j:ajax event="begin"` ; la barre doit être dans un formulaire. `mode="client"` : `#{rich:component('id')}.setValue(v)`, `getValue()`, `enable()`, `disable()`, macros `{value}`, `{minValue}`, `{maxValue}` dans `label`. |
+| `rich:notify`, `rich:notifyMessages`, `rich:notifyStack` | Alertes DSFR dans une pile fixée à l'écran (le DSFR n'a pas de notification). `rich:notify` : une notification à chaque rendu ; `rich:notifyMessages` : une par message, `ajaxRendered` ; `rich:notifyStack` : `position`, `direction`, `method`. `stayTime`, `sticky`, `showCloseButton`, `escape` pris en charge ; `nonblocking`, `nonblockingOpacity`, `showShadow` ignorés. |
+| `rich:tooltip` | Infobulle DSFR (`fr-tooltip`) de l'élément parent ou de `target`, au survol et au focus. Contenu écrit avec la page même en `mode="ajax"` ; `showEvent`, `followMouse`, `showDelay`, `direction`… ignorés. |
+| `rich:toolbar`, `rich:toolbarGroup` | Barre horizontale sans équivalent DSFR (mise en forme par `dsfr-faces.css`), `location="right"`. `height`, `itemSeparator` ignorés. |
+| `rich:dropDownMenu`, `rich:menuItem`, `rich:menuGroup`, `rich:menuSeparator` | Menu déroulant du DSFR, composant **bêta** (maquette publiée, pas encore de code DSFR : balisage et styles dsfr-faces d'après la maquette). Les éléments sont des liens d'action ; `mode` (de l'élément ou du menu) : `server` (par défaut), `ajax` (attributs `render`, `execute`, `oncomplete`…), `client` (`onclick` seul). `rich:menuGroup` est rendu comme un libellé suivi de ses éléments (pas de sous-menus dans le DSFR). Icônes : seules les classes `fr-icon-…`. Fermeture par Échap ou clic extérieur. `jointPoint`, `direction`, `showEvent` ignorés. |
+| `rich:panelMenu`, `rich:panelMenuGroup`, `rich:panelMenuItem` | Menu latéral DSFR (`fr-sidemenu`), groupes imbriqués. `activeItem` : élément marqué `aria-current="page"`, groupes dépliés ; activer un élément l'écrit dans l'expression (menu rafraîchi en ajax). `mode` / `itemMode` comme pour les menus déroulants. Les groupes s'ouvrent dans le navigateur (`groupMode` ignoré) ; attributs d'icônes et `itemChangeListener` ignorés. |
+| `rich:validator` | Pas de validation côté client : une requête ajax (`execute="@this"`) sur `change` (par défaut) ou `event`, imbriquée dans un champ ou autour de plusieurs. Les validateurs sont ceux des champs ; les messages sont mis à jour par `rich:message` / `rich:messages` (`ajaxRendered`). |
 | `a4j:queue`, `a4j:attachQueue`, `a4j:log` | Acceptées et ignorées, avec un avertissement par balise en mode Development : les requêtes ne sont ni mises en file ni retardées (l'implémentation Faces n'envoie déjà qu'une requête ajax à la fois), et il n'y a pas de journal ajax. |
 | `a4j:outputPanel` (comportements) | Accepte des comportements client sur les événements souris et clavier (`rich:toggleControl`, `rich:componentControl`, `a4j:ajax`), le clic par défaut. |
 | Fonctions EL | `clientId`, `component`, `element`, `findComponent`, `isUserInRole` et `jQuerySelector` |
@@ -214,11 +225,17 @@ s'ajoutent donc directement au gabarit d'une page migrée, sans nouvel espace de
 - `a4j:status`, `a4j:poll` et `a4j:jsFunction` utilisent des scripts en ligne (et `new Function` pour les
   callbacks d'`a4j:status`) : incompatibles avec une CSP stricte.
 - `#{rich:component('x')}` renvoie un objet avec `show()` / `hide()` (modale), `switchToItem(nom)`
-  (onglets, accordéons, panneau à bascule ; aussi `@first`, `@prev`, `@next`, `@last`) et `switchPanel()`
-  (panneau repliable) ; les autres méthodes de l'API RichFaces n'existent pas.
+  (onglets, accordéons, panneau à bascule ; aussi `@first`, `@prev`, `@next`, `@last`), `switchPanel()`
+  (panneau repliable) et `setValue()` / `getValue()` / `enable()` / `disable()` (barre de progression) ; les
+  autres méthodes de l'API RichFaces n'existent pas.
+- `rich:inputNumberSlider` et `rich:inputNumberSpinner` sans `label` : même remarque que pour
+  `rich:autocomplete` ci-dessous.
+- `itemChangeListener` de `rich:panelMenu` attend un `org.richfaces.event.ItemChangeEvent` : à remplacer par
+  `activeItem` lié au bean, ou par l'`action` des éléments.
 - `rich:autocomplete` sans `label` : son `h:outputLabel for="…"` vise l'identifiant du composant, porté par
   le groupe DSFR et non par le champ lui-même. Ajouter `label="…"` au composant.
-- `rich:hashParam` (paramètre objet de `rich:componentControl`) n'est pas pris en charge.
+- `rich:hashParam` (paramètre objet de `rich:componentControl`), `rich:graphValidator` et
+  `rich:contextMenu` ne sont pas pris en charge.
 - Toutes les autres balises `rich:` et `a4j:` (voir les tableaux ci-dessous).
 
 ## Migration facultative : groupes DSFR avec `dsfr:field`
@@ -310,7 +327,7 @@ commentaires XML sont ignorés, ainsi que les dossiers `target`, `build`, `node_
 | Section | Contenu |
 |---|---|
 | **Bloquant** | Ce qui empêche une page de se charger, ou le code de compiler sans les jars RichFaces : balises `rich:` / `a4j:` non prises en charge (avec un remplacement suggéré pour les balises RichFaces 3.3), fonctions EL inconnues (`#{rich:…()}`), autres bibliothèques RichFaces (bac à sable, ancien URI Ajax4jsf), classes Java `org.richfaces.*` et `org.ajax4jsf.*`. |
-| **À vérifier** | Ce qui ne bloque pas, mais peut changer le comportement ou le rendu : API `RichFaces.*` non fournie, méthodes appelées sur `#{rich:component('…')}` autres que `show`, `hide`, `switchToItem` et `switchPanel`, jQuery (fourni par RichFaces, absent après migration), classes CSS `rf-*` / `rich-*`, skins (`richSkin`, `a4jSkin`, `org.richfaces.skin`, fichiers `.ecss`), paramètres `org.richfaces.*` de `web.xml` et `faces-config.xml`, dépendances du pom ou de Gradle, attributs non déclarés par la couche de compatibilité. |
+| **À vérifier** | Ce qui ne bloque pas, mais peut changer le comportement ou le rendu : API `RichFaces.*` non fournie, méthodes appelées sur `#{rich:component('…')}` autres que `show`, `hide`, `switchToItem`, `switchPanel`, `setValue`, `getValue`, `enable`, `disable` et `isEnabled`, jQuery (fourni par RichFaces, absent après migration), classes CSS `rf-*` / `rich-*`, skins (`richSkin`, `a4jSkin`, `org.richfaces.skin`, fichiers `.ecss`), paramètres `org.richfaces.*` de `web.xml` et `faces-config.xml`, dépendances du pom ou de Gradle, attributs non déclarés par la couche de compatibilité. |
 | **Pris en charge** | Balises et fonctions EL couvertes, par fréquence. |
 | **Résumé** | Pages migrables par le `sed` seul et pages bloquées. Puis les **priorités** : pour chaque élément bloquant, le nombre de pages bloquées et, entre parenthèses, celles où il est la seule cause (les pages qu'il débloquerait à lui seul). |
 
@@ -365,23 +382,23 @@ Légende de priorité :
 | `rich:autocomplete` | Champ + `datalist` | P2 | ✅ `dsfr:autocomplete`, rendu dégradé (pas d'équivalent DSFR), suggestions par ajax ou avec la page |
 | `rich:extendedDataTable` | Tableau (`fr-table`) | P2 | ✅ `dsfr:dataTable`, sans colonnes figées, redimensionnement ni sélection |
 | `rich:fileUpload` | Ajout de fichier (`fr-upload`) | P2 | |
-| `rich:tooltip` | Infobulle (`fr-tooltip`) | P2 | |
-| `rich:toolbar`, `rich:toolbarGroup` | Groupe de boutons (`fr-btns-group`) | P2 | |
-| `rich:dropDownMenu`, `rich:menuItem`, `rich:menuGroup`, `rich:menuSeparator` | Navigation principale (`fr-nav`, `fr-menu`) | P2 | |
-| `rich:panelMenu` et ses enfants | Menu latéral (`fr-sidemenu`) | P2 | profondeur limitée |
-| `rich:inputNumberSpinner` | Champ `type="number"` | P2 | |
-| `rich:inputNumberSlider` | Curseur (`fr-range`) | P2 | |
-| `rich:validator`, `rich:graphValidator` | aucun (validation serveur Bean Validation) | P2 | pas de validation côté client |
+| `rich:tooltip` | Infobulle (`fr-tooltip`) | P2 | ✅ `dsfr:tooltip`, parent ou `target`, contenu rendu avec la page |
+| `rich:toolbar`, `rich:toolbarGroup` | aucun | P2 | ✅ `dsfr:toolbar`, barre flexible (`dsfr-faces.css`) |
+| `rich:dropDownMenu`, `rich:menuItem`, `rich:menuGroup`, `rich:menuSeparator` | Menu déroulant (bêta, maquette seule) | P2 | ✅ `dsfr:dropDownMenu`, d'après la maquette DSFR ; groupes sans sous-menu |
+| `rich:panelMenu` et ses enfants | Menu latéral (`fr-sidemenu`) | P2 | ✅ `dsfr:panelMenu`, `activeItem`, trois niveaux au plus |
+| `rich:inputNumberSpinner` | Champ `type="number"` | P2 | ✅ `dsfr:inputNumberSpinner` |
+| `rich:inputNumberSlider` | Curseur (`fr-range`) | P2 | ✅ `dsfr:inputNumberSlider` |
+| `rich:validator`, `rich:graphValidator` | aucun (validation serveur Bean Validation) | P2 | ✅ `rich:validator` en ajax, sans validation côté client ; `graphValidator` à faire |
 | `rich:componentControl` | appel de l'API JS | P2 | ✅ `show`, `hide`, `switchToItem`, `switchPanel`, paramètres `a4j:param` |
 | `rich:placeholder` | attribut `placeholder` | P2 | ✅ champ parent |
 | `rich:focus` | script | P2 | ✅ premier champ invalide (connu du serveur), sinon premier champ ; `preserve` |
 | `rich:hotKey` | script | P3 | |
-| `rich:dataGrid`, `rich:list` | grille DSFR + tuiles ou cartes, listes | P3 | |
+| `rich:dataGrid`, `rich:list` | grille DSFR + tuiles ou cartes, listes | P3 | ✅ `dsfr:dataGrid`, `dsfr:list` |
 | `rich:collapsibleSubTable`, `rich:columnGroup` | `fr-table` (en-têtes groupés) | P3 | |
 | `rich:togglePanel`, `rich:togglePanelItem`, `rich:toggleControl` | aucun | P3 | ✅ `dsfr:togglePanel`, changement côté client, `activeItem` gardé ; `toggleControl` aussi sur onglets et accordéons |
-| `rich:notify*` | Bandeau (`fr-notice`) ou alerte | P3 | |
+| `rich:notify*` | Alerte (`fr-alert`) en pile fixée | P3 | ✅ `dsfr:notify`, `dsfr:notifyMessages`, `dsfr:notifyStack` |
 | `rich:inplaceInput`, `rich:inplaceSelect` | champ classique | P3 | dégradé |
-| `rich:progressBar` | aucun (`<progress>` natif) | P3 | |
+| `rich:progressBar` | aucun (`<progress>` natif) | P3 | ✅ `dsfr:progressBar`, modes ajax et client |
 | `rich:tree`, `rich:treeNode` | aucun (`fr-sidemenu` imbriqué) | P3 | dégradé |
 | `rich:pickList`, `rich:orderingList` | aucun (cases à cocher / select multiple) | P3 | dégradé |
 | `rich:hashParam`, `rich:jQuery` | — | P3 | pas de jQuery dans le DSFR |

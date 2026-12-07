@@ -1,0 +1,144 @@
+/*
+ * dsfr-faces : styles des composants sans équivalent DSFR (chargés par dsfr:head, après le DSFR).
+ * Uniquement de la mise en page, avec les variables de couleur et d'espacement du DSFR.
+ */
+
+/* dsfr:dataGrid : columns cellules par ligne à partir du point de rupture md */
+@media (min-width: 48em) {
+  .dsfr-faces-data-grid > .fr-grid-row > .dsfr-faces-data-grid__cell {
+    flex: 0 0 calc(100% / var(--dsfr-faces-columns, 1));
+    max-width: calc(100% / var(--dsfr-faces-columns, 1));
+  }
+}
+
+/* dsfr:progressBar */
+.dsfr-faces-progress-bar progress {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--background-action-high-blue-france);
+}
+
+/* dsfr:notify, dsfr:notifyMessages, dsfr:notifyStack */
+.dsfr-faces-notify-stack {
+  position: fixed;
+  z-index: 1000;
+  max-width: min(30rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.dsfr-faces-notify-stack__items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.dsfr-faces-notify-stack--horizontal,
+.dsfr-faces-notify-stack--horizontal .dsfr-faces-notify-stack__items {
+  max-width: calc(100vw - 2rem);
+  flex-direction: row;
+}
+.dsfr-faces-notify-stack--top-right { top: 1rem; right: 1rem; }
+.dsfr-faces-notify-stack--top-left { top: 1rem; left: 1rem; }
+.dsfr-faces-notify-stack--bottom-right { bottom: 1rem; right: 1rem; }
+.dsfr-faces-notify-stack--bottom-left { bottom: 1rem; left: 1rem; }
+.dsfr-faces-notify-stack .fr-alert {
+  pointer-events: auto;
+  background-color: var(--background-default-grey);
+  box-shadow: 0 6px 18px 0 rgba(0, 0, 18, 0.16);
+}
+
+/* dsfr:toolbar, dsfr:toolbarGroup */
+.dsfr-faces-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border-default-grey);
+}
+.dsfr-faces-toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dsfr-faces-toolbar__group--right {
+  margin-left: auto;
+}
+.dsfr-faces-toolbar .fr-btn,
+.dsfr-faces-toolbar .fr-input-group,
+.dsfr-faces-toolbar .fr-nav {
+  margin: 0;
+}
+
+/*
+ * dsfr:dropDownMenu : menu déroulant du DSFR (composant bêta, maquette sans code DSFR).
+ * Déclencheur : bouton tertiaire sans bordure, chevron, fond « open » une fois ouvert.
+ * Panneau : par-dessus la page, fond, ombre, éléments pleine largeur séparés par un filet.
+ */
+.dsfr-faces-dropdown {
+  display: inline-block;
+  position: relative;
+}
+.dsfr-faces-dropdown__btn::after {
+  content: "";
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-left: 0.5rem;
+  margin-right: -0.25rem;
+  background-color: currentColor;
+  -webkit-mask: url("../dsfr/icons/arrows/arrow-down-s-line.svg") center / contain no-repeat;
+  mask: url("../dsfr/icons/arrows/arrow-down-s-line.svg") center / contain no-repeat;
+  transition: transform 0.3s;
+}
+.dsfr-faces-dropdown__btn[aria-expanded="true"] {
+  background-color: var(--background-open-blue-france);
+}
+.dsfr-faces-dropdown__btn[aria-expanded="true"]::after {
+  transform: rotate(-180deg);
+}
+.dsfr-faces-dropdown__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 900;
+  min-width: max(100%, 15rem);
+  margin: 0;
+  padding: 0;
+}
+.dsfr-faces-dropdown__menu > .dsfr-faces-dropdown__list {
+  background-color: var(--background-overlap-grey, var(--background-default-grey));
+  box-shadow: 0 6px 18px 0 rgba(0, 0, 18, 0.16);
+}
+.dsfr-faces-dropdown__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dsfr-faces-dropdown__list > li {
+  padding: 0;
+  border-bottom: 1px solid var(--border-default-grey);
+}
+.dsfr-faces-dropdown__list > li:last-child {
+  border-bottom: 0;
+}
+.dsfr-faces-dropdown__item.fr-btn {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  justify-content: flex-start;
+  margin: 0;
+}
+.dsfr-faces-dropdown__group-label {
+  display: block;
+  padding: 0.5rem 0.75rem 0.25rem;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--text-mention-grey);
+}
+.dsfr-faces-dropdown__group > .dsfr-faces-dropdown__list > li {
+  border-bottom: 0;
+}
+.dsfr-faces-dropdown__separator {
+  border-bottom-width: 2px !important;
+}

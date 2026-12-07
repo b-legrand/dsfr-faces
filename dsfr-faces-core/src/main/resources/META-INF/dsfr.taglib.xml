@@ -825,4 +825,321 @@
         <attribute><description>Request variable of the item, for fetchValue.</description><name>var</name><type>java.lang.String</type></attribute>
         <attribute><description>Suggestion text, evaluated with var (default: converter or toString of the item).</description><name>fetchValue</name><type>java.lang.Object</type></attribute>
     </tag>
+
+    <!-- ================================================================ phase 3, lot 2 -->
+    <tag>
+        <description>DSFR range slider (fr-range).</description>
+        <tag-name>inputNumberSlider</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.InputNumberSlider</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Label text (accessibility). Also used in validation messages.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>required</name><type>boolean</type></attribute>
+        <attribute><name>requiredMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converterMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>validatorMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converter</name><type>jakarta.faces.convert.Converter</type></attribute>
+        <attribute><name>validator</name><method-signature>void validate(jakarta.faces.context.FacesContext, jakarta.faces.component.UIComponent, java.lang.Object)</method-signature></attribute>
+        <attribute><name>valueChangeListener</name><method-signature>void valueChange(jakarta.faces.event.ValueChangeEvent)</method-signature></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><description>Minimum (default 0).</description><name>minValue</name><type>java.lang.String</type></attribute>
+        <attribute><description>Maximum (default 100).</description><name>maxValue</name><type>java.lang.String</type></attribute>
+        <attribute><description>Step (default 1).</description><name>step</name><type>java.lang.String</type></attribute>
+        <attribute><description>Min and max under the slider (default true).</description><name>showBoundaryValues</name><type>boolean</type></attribute>
+        <attribute><description>sm.</description><name>size</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>DSFR number field (input type=number).</description>
+        <tag-name>inputNumberSpinner</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.InputNumberSpinner</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Label text (accessibility). Also used in validation messages.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>required</name><type>boolean</type></attribute>
+        <attribute><name>requiredMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converterMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>validatorMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converter</name><type>jakarta.faces.convert.Converter</type></attribute>
+        <attribute><name>validator</name><method-signature>void validate(jakarta.faces.context.FacesContext, jakarta.faces.component.UIComponent, java.lang.Object)</method-signature></attribute>
+        <attribute><name>valueChangeListener</name><method-signature>void valueChange(jakarta.faces.event.ValueChangeEvent)</method-signature></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><description>Minimum (default 0).</description><name>minValue</name><type>java.lang.String</type></attribute>
+        <attribute><description>Maximum (default 100).</description><name>maxValue</name><type>java.lang.String</type></attribute>
+        <attribute><description>Step (default 1).</description><name>step</name><type>java.lang.String</type></attribute>
+        <attribute><name>placeholder</name><type>java.lang.String</type></attribute>
+        <attribute><name>readonly</name><type>boolean</type></attribute>
+    </tag>
+    <tag>
+        <description>HTML list of the rows (ul, ol or dl).</description>
+        <tag-name>list</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.List</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><name>var</name><type>java.lang.String</type></attribute>
+        <attribute><description>Rows per page (with dataScroller).</description><name>rows</name><type>int</type></attribute>
+        <attribute><name>first</name><type>int</type></attribute>
+        <attribute><description>Request variable holding the row index.</description><name>rowKeyVar</name><type>java.lang.String</type></attribute>
+        <attribute><name>rowStatePreserved</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>unordered (default), ordered, definitions (facet term: dt).</description><name>type</name><type>java.lang.String</type></attribute>
+        <attribute><description>Comma separated, cycled.</description><name>rowClasses</name><type>java.lang.String</type></attribute>
+        <attribute><name>rowClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Rows on the DSFR grid, columns cells per line.</description>
+        <tag-name>dataGrid</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.DataGrid</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><name>var</name><type>java.lang.String</type></attribute>
+        <attribute><description>Rows per page (with dataScroller).</description><name>rows</name><type>int</type></attribute>
+        <attribute><name>first</name><type>int</type></attribute>
+        <attribute><description>Request variable holding the row index.</description><name>rowKeyVar</name><type>java.lang.String</type></attribute>
+        <attribute><name>rowStatePreserved</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Cells per line (default 1).</description><name>columns</name><type>int</type></attribute>
+        <attribute><description>Page size (RichFaces name of rows).</description><name>elements</name><type>int</type></attribute>
+        <attribute><name>caption</name><type>java.lang.String</type></attribute>
+        <attribute><name>cellClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>noDataLabel</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Progress bar (HTML progress), ajax polling or client API.</description>
+        <tag-name>progressBar</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.ProgressBar</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Default 0.</description><name>minValue</name><type>java.lang.String</type></attribute>
+        <attribute><description>Default 100.</description><name>maxValue</name><type>java.lang.String</type></attribute>
+        <attribute><description>ajax (default) or client.</description><name>mode</name><type>java.lang.String</type></attribute>
+        <attribute><description>Polling interval in ms, ajax mode (default 1000).</description><name>interval</name><type>int</type></attribute>
+        <attribute><description>Polling active (default true).</description><name>enabled</name><type>boolean</type></attribute>
+        <attribute><description>Label; {value}, {minValue}, {maxValue} replaced in client mode.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Notification shown each time the component is rendered.</description>
+        <tag-name>notify</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Notify</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>summary</name><type>java.lang.String</type></attribute>
+        <attribute><name>detail</name><type>java.lang.String</type></attribute>
+        <attribute><description>info (default), success, warning, error.</description><name>severity</name><type>java.lang.String</type></attribute>
+        <attribute><description>Display time in ms (default 8000).</description><name>stayTime</name><type>int</type></attribute>
+        <attribute><description>No automatic close.</description><name>sticky</name><type>boolean</type></attribute>
+        <attribute><description>Default true.</description><name>showCloseButton</name><type>boolean</type></attribute>
+        <attribute><description>Default true; false: HTML text.</description><name>escape</name><type>boolean</type></attribute>
+        <attribute><description>Id of the notifyStack (default: top right).</description><name>stack</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Faces messages as notifications. ajaxRendered by default.</description>
+        <tag-name>notifyMessages</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.NotifyMessages</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>globalOnly</name><type>boolean</type></attribute>
+        <attribute><name>for</name><type>java.lang.String</type></attribute>
+        <attribute><name>showSummary</name><type>boolean</type></attribute>
+        <attribute><name>showDetail</name><type>boolean</type></attribute>
+        <attribute><name>redisplay</name><type>boolean</type></attribute>
+        <attribute><description>Default true.</description><name>ajaxRendered</name><type>boolean</type></attribute>
+        <attribute><description>Display time in ms (default 8000).</description><name>stayTime</name><type>int</type></attribute>
+        <attribute><description>No automatic close.</description><name>sticky</name><type>boolean</type></attribute>
+        <attribute><description>Default true.</description><name>showCloseButton</name><type>boolean</type></attribute>
+        <attribute><description>Default true; false: HTML text.</description><name>escape</name><type>boolean</type></attribute>
+        <attribute><description>Id of the notifyStack (default: top right).</description><name>stack</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Where the notifications are shown.</description>
+        <tag-name>notifyStack</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.NotifyStack</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>topRight (default), topLeft, bottomRight, bottomLeft.</description><name>position</name><type>java.lang.String</type></attribute>
+        <attribute><description>vertical (default) or horizontal.</description><name>direction</name><type>java.lang.String</type></attribute>
+        <attribute><description>first (default: new on top) or last.</description><name>method</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>DSFR tooltip of the enclosing element (or target).</description>
+        <tag-name>tooltip</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Tooltip</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Text, when there are no children.</description><name>value</name><type>java.lang.String</type></attribute>
+        <attribute><description>Id of the target component (default: enclosing element).</description><name>target</name><type>java.lang.String</type></attribute>
+        <attribute><description>inline (default) or block.</description><name>layout</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted; content always rendered with the page.</description><name>mode</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Horizontal bar of buttons, links, menus.</description>
+        <tag-name>toolbar</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Toolbar</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Group of a toolbar.</description>
+        <tag-name>toolbarGroup</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.ToolbarGroup</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>left (default) or right.</description><name>location</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Button opening a DSFR menu.</description>
+        <tag-name>dropDownMenu</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.DropDownMenu</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Button text (or facet label).</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><description>server (default), ajax or client: default of the items.</description><name>mode</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Item of a dropDownMenu (dsfr:commandLink).</description>
+        <tag-name>menuItem</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.MenuItem</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Text of the item.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>action</name><method-signature>java.lang.Object action()</method-signature></attribute>
+        <attribute><name>actionListener</name><method-signature>void actionListener(jakarta.faces.event.ActionEvent)</method-signature></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><description>server (default), ajax or client; default: mode of the menu.</description><name>mode</name><type>java.lang.String</type></attribute>
+        <attribute><description>DSFR icon class (fr-icon-…); image paths are ignored.</description><name>icon</name><type>java.lang.String</type></attribute>
+        <attribute><name>title</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><description>Run before the action; returning false cancels it.</description><name>onclick</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Group of items (label then indented items).</description>
+        <tag-name>menuGroup</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.MenuGroup</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>label</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Separator line of a dropDownMenu.</description>
+        <tag-name>menuSeparator</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.MenuSeparator</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+    </tag>
+    <tag>
+        <description>DSFR side menu (fr-sidemenu).</description>
+        <tag-name>panelMenu</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.PanelMenu</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Name of the active item (written back to its expression).</description><name>activeItem</name><type>java.lang.String</type></attribute>
+        <attribute><description>Title of the menu.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><description>server (default), ajax or client: default of the items.</description><name>mode</name><type>java.lang.String</type></attribute>
+        <attribute><description>Same, takes precedence over mode.</description><name>itemMode</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Collapsible group of a panelMenu.</description>
+        <tag-name>panelMenuGroup</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.PanelMenuGroup</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><description>Expanded on load (also when it contains the active item).</description><name>expanded</name><type>boolean</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+    </tag>
+    <tag>
+        <description>Item of a panelMenu; becomes its activeItem when activated.</description>
+        <tag-name>panelMenuItem</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.PanelMenuItem</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Text of the item.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>action</name><method-signature>java.lang.Object action()</method-signature></attribute>
+        <attribute><name>actionListener</name><method-signature>void actionListener(jakarta.faces.event.ActionEvent)</method-signature></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><description>server (default), ajax or client; default: mode of the menu.</description><name>mode</name><type>java.lang.String</type></attribute>
+        <attribute><description>DSFR icon class (fr-icon-…); image paths are ignored.</description><name>icon</name><type>java.lang.String</type></attribute>
+        <attribute><name>title</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><description>Run before the action; returning false cancels it.</description><name>onclick</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Item name (default: id).</description><name>name</name><type>java.lang.String</type></attribute>
+    </tag>
 </facelet-taglib>

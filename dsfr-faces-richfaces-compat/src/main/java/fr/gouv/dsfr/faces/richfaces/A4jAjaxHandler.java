@@ -102,9 +102,14 @@ public class A4jAjaxHandler extends TagHandler {
 
     private String eventName(FaceletContext ctx) {
         if (event == null) {
-            return null;
+            return defaultEvent();
         }
         String value = event.getValue(ctx);
-        return value == null || value.isBlank() ? null : value;
+        return value == null || value.isBlank() ? defaultEvent() : value;
+    }
+
+    /** Event when the attribute is absent; {@code null}: the default event of each component. */
+    protected String defaultEvent() {
+        return null;
     }
 }

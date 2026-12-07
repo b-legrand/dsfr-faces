@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+    Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
+    Phase 3, deuxième lot : rich:toolbar, rich:toolbarGroup, rich:dropDownMenu, rich:menuItem,
+    rich:menuGroup, rich:menuSeparator, rich:panelMenu, rich:panelMenuGroup, rich:panelMenuItem,
+    rich:tooltip. Publiée sous /richfaces/menus.xhtml.
+-->
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:rich="http://richfaces.org/rich"
+      xmlns:a4j="http://richfaces.org/a4j">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Menus RichFaces migrés</title>
+</h:head>
+<h:body>
+    <main class="fr-container fr-my-6w" id="content" role="main">
+        <h1>Menus RichFaces</h1>
+
+        <h:form id="menus">
+            <!-- ======================================================== toolbar, dropDownMenu -->
+            <h2>Barre d'outils</h2>
+            <rich:toolbar id="bar" height="26" itemSeparator="grid">
+                <rich:toolbarGroup>
+                    <rich:dropDownMenu id="file" label="Fichier" mode="ajax" jointPoint="topRight"
+                                       direction="bottomRight">
+                        <rich:menuItem id="new" label="Nouveau" action="#{menusDemo.select('Nouveau')}"
+                                       render="selection" icon="fr-icon-add-line"/>
+                        <rich:menuItem id="open" label="Ouvrir" action="#{menusDemo.select('Ouvrir')}"
+                                       render="selection" icon="/images/icons/open.gif"/>
+                        <rich:menuGroup label="Enregistrer sous…">
+                            <rich:menuItem id="saveOdt" label="Format ODT" action="#{menusDemo.select('ODT')}"
+                                           render="selection"/>
+                            <rich:menuItem id="savePdf" label="Format PDF" action="#{menusDemo.select('PDF')}"
+                                           render="selection"/>
+                        </rich:menuGroup>
+                        <rich:menuSeparator/>
+                        <rich:menuItem id="close" label="Fermer" mode="server" action="#{menusDemo.select('Fermer')}"/>
+                    </rich:dropDownMenu>
+                    <rich:dropDownMenu id="help" label="Aide" mode="client">
+                        <rich:menuItem id="about" label="À propos"
+                                       onclick="document.getElementById('aboutText').hidden = false"/>
+                    </rich:dropDownMenu>
+                </rich:toolbarGroup>
+                <rich:toolbarGroup id="status" location="right">
+                    <h:outputText id="selection" value="Choix : #{menusDemo.selection}"/>
+                </rich:toolbarGroup>
+            </rich:toolbar>
+            <p id="aboutText" hidden="hidden">dsfr-faces, composants Jakarta Faces pour le DSFR</p>
+
+            <!-- ======================================================== panelMenu -->
+            <h2>Menu latéral</h2>
+            <div class="fr-grid-row fr-grid-row--gutters">
+                <div class="fr-col-12 fr-col-md-4">
+                    <rich:panelMenu id="pm" activeItem="#{menusDemo.current}" itemMode="ajax" groupMode="ajax"
+                                    groupExpandedLeftIcon="triangleUp" groupCollapsedLeftIcon="triangleDown"
+                                    itemLeftIcon="disc">
+                        <rich:panelMenuGroup id="g1" label="Groupe 1">
+                            <rich:panelMenuItem id="i11" label="Élément 1.1" name="Item_1_1"/>
+                            <rich:panelMenuItem id="i12" label="Élément 1.2" name="Item_1_2"/>
+                        </rich:panelMenuGroup>
+                        <rich:panelMenuGroup id="g2" label="Groupe 2">
+                            <rich:panelMenuItem id="i21" label="Élément 2.1" name="Item_2_1"/>
+                            <rich:panelMenuGroup id="g24" label="Groupe 2.4">
+                                <rich:panelMenuItem id="i241" label="Élément 2.4.1" name="Item_2_4_1"/>
+                                <rich:panelMenuItem id="i242" label="Élément 2.4.2" name="Item_2_4_2"/>
+                            </rich:panelMenuGroup>
+                        </rich:panelMenuGroup>
+                    </rich:panelMenu>
+                </div>
+                <div class="fr-col-12 fr-col-md-8">
+                    <a4j:outputPanel id="currentPanel" ajaxRendered="true">
+                        <h:outputText id="current" value="#{menusDemo.current} sélectionné"
+                                      rendered="#{not empty menusDemo.current}"/>
+                    </a4j:outputPanel>
+                </div>
+            </div>
+
+            <!-- ======================================================== tooltip -->
+            <h2>Infobulles</h2>
+            <rich:panel id="tipPanel" header="Panneau avec infobulle">
+                <p id="tipText">Survolez ce texte.</p>
+                <rich:tooltip id="tip" layout="block" followMouse="false" showDelay="500">
+                    Contenu <strong>pré-rendu</strong> de l'infobulle
+                </rich:tooltip>
+            </rich:panel>
+            <h:outputText id="targetText" value="Texte décrit par une infobulle désignée par target"/>
+            <rich:tooltip id="tip2" target="targetText" value="Infobulle désignée par target" mode="ajax"/>
+        </h:form>
+    </main>
+</h:body>
+</html>

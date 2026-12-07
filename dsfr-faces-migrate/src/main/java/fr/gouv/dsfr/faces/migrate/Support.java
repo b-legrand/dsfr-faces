@@ -28,7 +28,8 @@ final class Support {
     private static final Set<String> COMPONENT_ATTRIBUTES = Set.of("id", "binding", "rendered");
 
     /** Methods of RichFaces.component(id) / #{rich:component('id')} provided by richfaces.js. */
-    static final Set<String> COMPONENT_METHODS = Set.of("show", "hide", "switchToItem", "switchPanel");
+    static final Set<String> COMPONENT_METHODS = Set.of("show", "hide", "switchToItem", "switchPanel",
+            "setValue", "getValue", "enable", "disable", "isEnabled");
 
     /** RichFaces.* JavaScript API provided by richfaces.js. */
     static final Set<String> RICHFACES_API = Set.of("component", "$");

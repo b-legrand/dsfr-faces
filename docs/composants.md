@@ -30,6 +30,16 @@ Les exemples de HTML généré supposent `jakarta.faces.SEPARATOR_CHAR` = `-` et
 | [`dsfr:popupPanel`](#dsfrpopuppanel) | Modale | `rich:popupPanel` |
 | [`dsfr:autocomplete`](#dsfrautocomplete) | Champ avec suggestions (`datalist`) | `rich:autocomplete` (rendu dégradé) |
 | [`dsfr:togglePanel`, `dsfr:togglePanelItem`](#dsfrtogglepanel-et-dsfrtogglepanelitem) | Panneau à bascule (sans style DSFR) | `rich:togglePanel`, `rich:togglePanelItem` |
+| [`dsfr:inputNumberSlider`](#dsfrinputnumberslider-et-dsfrinputnumberspinner) | Curseur | `rich:inputNumberSlider` |
+| [`dsfr:inputNumberSpinner`](#dsfrinputnumberslider-et-dsfrinputnumberspinner) | Champ nombre | `rich:inputNumberSpinner` |
+| [`dsfr:list`](#dsfrlist-et-dsfrdatagrid) | Liste HTML des lignes | `rich:list` |
+| [`dsfr:dataGrid`](#dsfrlist-et-dsfrdatagrid) | Grille DSFR des lignes | `rich:dataGrid` |
+| [`dsfr:progressBar`](#dsfrprogressbar) | Barre de progression (sans équivalent DSFR) | `rich:progressBar` |
+| [`dsfr:notify`, `dsfr:notifyMessages`, `dsfr:notifyStack`](#notifications--dsfrnotify-dsfrnotifymessages-dsfrnotifystack) | Alertes en notifications (sans équivalent DSFR) | `rich:notify`, `rich:notifyMessages`, `rich:notifyStack` |
+| [`dsfr:tooltip`](#dsfrtooltip) | Infobulle | `rich:tooltip` |
+| [`dsfr:toolbar`, `dsfr:toolbarGroup`](#dsfrtoolbar-et-dsfrtoolbargroup) | Barre d'outils (sans équivalent DSFR) | `rich:toolbar`, `rich:toolbarGroup` |
+| [`dsfr:dropDownMenu`, `dsfr:menuItem`, `dsfr:menuGroup`, `dsfr:menuSeparator`](#dsfrdropdownmenu-menu-déroulant-bêta) | Menu déroulant (DSFR **bêta**) | `rich:dropDownMenu`, `rich:menuItem`, `rich:menuGroup`, `rich:menuSeparator` |
+| [`dsfr:panelMenu`, `dsfr:panelMenuGroup`, `dsfr:panelMenuItem`](#dsfrpanelmenu) | Menu latéral | `rich:panelMenu`, `rich:panelMenuGroup`, `rich:panelMenuItem` |
 | [`dsfr:skiplinks`](#dsfrskiplinks) | Liens d'évitement | — |
 | [`dsfr:header`, `dsfr:navigation`](#dsfrheader) | En-tête, navigation principale (sous-menus) | — |
 | [`dsfr:breadcrumb`](#dsfrbreadcrumb) | Fil d'Ariane | — |
@@ -378,7 +388,8 @@ sans tri.
 ## `dsfr:dataScroller`
 
 Pagination DSFR (`fr-pagination`) du tableau désigné par `for`. Le tableau peut se trouver ailleurs dans la
-vue : il est recherché comme dans RichFaces.
+vue : il est recherché comme dans RichFaces. Sans `for`, c'est le tableau, la liste ou la grille qui contient
+la pagination (par exemple dans la facette `footer` d'un `dsfr:dataGrid`).
 
 - Les liens « Première page », « Page précédente », numéros, « Page suivante » et « Dernière page » envoient
   une requête ajax qui rafraîchit le tableau et la pagination.
@@ -479,6 +490,121 @@ navigateur : avec `rich:toggleControl` dans une page migrée, ou avec
 | `activeItem` | Nom de l'élément affiché, le premier par défaut. Envoyé avec la requête suivante (champ caché `{id}-active`) et réécrit dans son expression |
 | `cycledSwitching` | `@next` sur le dernier élément revient au premier, et `@prev` sur le premier va au dernier |
 | `name` (élément) | Nom de l'élément, son `id` par défaut |
+
+## `dsfr:inputNumberSlider` et `dsfr:inputNumberSpinner`
+
+`dsfr:inputNumberSlider` rend le curseur du DSFR (`fr-range-group`, `input type="range"`), avec la valeur
+au-dessus et les bornes en dessous ; `dsfr:inputNumberSpinner` rend un champ DSFR de type `number` (le
+navigateur fournit les flèches). La valeur est convertie selon le type de l'expression (`Integer`, `Double`…).
+
+| Attribut | Rôle |
+|---|---|
+| `label`, `hint` | Libellé et aide, comme les autres champs |
+| `minValue`, `maxValue`, `step` | Bornes et pas : 0, 100 et 1 par défaut |
+| `showBoundaryValues` (curseur) | Bornes sous le curseur, `true` par défaut |
+| `size` (curseur) | `sm` : petit curseur |
+
+Les attributs RichFaces `showInput`, `showArrows`, `showTooltip`, `enableManualInput` et `cycled` sont
+acceptés et ignorés : le curseur DSFR affiche toujours sa valeur.
+
+## `dsfr:list` et `dsfr:dataGrid`
+
+Composants d'itération (`UIData`) dont les enfants forment le contenu de chaque ligne, comme `rich:list` et
+`rich:dataGrid`. Chaque enfant reçoit un identifiant par ligne, et les champs ou liens placés dans une ligne
+fonctionnent (décodage, validation et exécution partielle ligne par ligne).
+
+- `dsfr:list` : `type="unordered"` (par défaut, `ul`), `ordered` (`ol`) ou `definitions` (`dl`, la facette
+  `term` donnant le `dt`). `rows` / `first` pour paginer, `rowClasses`.
+- `dsfr:dataGrid` : les lignes sont posées sur la grille DSFR (`fr-grid-row--gutters`), `columns` cellules par
+  ligne à partir du point de rupture md, une par ligne en dessous. `elements` (ou `rows`) est la taille de la
+  page ; facettes `header`, `footer` (où un `dsfr:dataScroller` sans `for` pagine la grille) et `noData`.
+- `rowKeyVar` : variable de requête qui contient l'index de la ligne.
+
+## `dsfr:progressBar`
+
+Barre de progression (élément HTML `progress`), sans équivalent DSFR. Sous `minValue`, la facette `initial`
+est affichée ; à partir de `maxValue`, la facette `finish` (ou `complete`) ; entre les deux, la barre et son
+libellé (les enfants, ou l'attribut `label`).
+
+- `mode="ajax"` (par défaut) : tant que `enabled` vaut `true` et que la barre n'est pas terminée, elle se
+  rafraîchit toutes les `interval` ms (1000 par défaut) par une requête ajax, qui déclenche l'événement de
+  comportement `begin` : `<a4j:ajax event="begin" listener="…"/>` dans la barre fait avancer le traitement.
+  La barre doit se trouver dans un formulaire.
+- `mode="client"` : la valeur change dans le navigateur, avec `DsfrFaces.component(id).setValue(v)` (aussi
+  `getValue()`, `enable()`, `disable()`). Dans `label`, `{value}`, `{minValue}` et `{maxValue}` sont
+  remplacés.
+
+## Notifications : `dsfr:notify`, `dsfr:notifyMessages`, `dsfr:notifyStack`
+
+Alertes DSFR affichées par-dessus la page, dans une pile fixée à l'écran (en haut à droite par défaut). Le
+DSFR n'a pas de notification : la pile est mise en forme par `dsfr-faces.css`.
+
+- `dsfr:notify` : une notification (`summary`, `detail`, `severity`) à chaque rendu du composant, au
+  chargement de la page et à chaque requête ajax qui le rafraîchit.
+- `dsfr:notifyMessages` : une notification par message Faces, de la sévérité du message. `ajaxRendered` par
+  défaut ; `globalOnly`, `for`, `showSummary`, `showDetail` comme `h:messages`.
+- `dsfr:notifyStack` : `position` (`topRight`, `topLeft`, `bottomRight`, `bottomLeft`), `direction`
+  (`vertical`, `horizontal`), `method` (`first` : les nouvelles en tête ; `last`). Les notifications la
+  désignent par `stack="id"`, ou y sont imbriquées.
+
+Attributs communs : `stayTime` (ms, 8000 par défaut), `sticky` (pas de fermeture automatique),
+`showCloseButton` (`true` par défaut), `escape` (`false` : textes écrits en HTML). `nonblocking`,
+`nonblockingOpacity` et `showShadow` sont acceptés et ignorés. La pile est une région `aria-live="polite"`.
+
+## `dsfr:tooltip`
+
+Infobulle DSFR (`fr-tooltip`) de l'élément qui la contient dans la page, ou du composant `target`. Elle
+s'affiche au survol et au focus : `dsfr-faces.js` ajoute `aria-describedby` à la cible, le JavaScript du
+DSFR fait le reste. Contenu : les enfants, ou `value`. `layout="block"` rend un `div` au lieu d'un `span`.
+`mode="ajax"` est rendu comme `client` (contenu écrit avec la page) ; `showEvent`, `followMouse`,
+`showDelay`… sont acceptés et ignorés.
+
+## `dsfr:toolbar` et `dsfr:toolbarGroup`
+
+Barre horizontale de boutons, liens, menus ou champs, sans équivalent DSFR (mise en forme par
+`dsfr-faces.css`). `location="right"` pousse un groupe à droite. `height` et `itemSeparator` sont acceptés
+et ignorés.
+
+## `dsfr:dropDownMenu` (menu déroulant, bêta)
+
+Le menu déroulant est un composant **bêta** du DSFR : sa maquette est publiée (Figma), mais le DSFR ne
+fournit pas encore de code. Le balisage et les styles sont donc ceux de dsfr-faces, d'après la maquette :
+bouton tertiaire sans bordure avec chevron (fond bleu clair une fois ouvert), liste par-dessus la page,
+éléments en petits boutons tertiaires séparés par un filet. Ils seront remplacés par ceux du DSFR à sa
+sortie.
+
+```xml
+<dsfr:dropDownMenu label="Fichier" icon="fr-icon-file-line" mode="ajax">
+    <dsfr:menuItem label="Nouveau" icon="fr-icon-add-line" action="#{doc.nouveau}"/>
+    <dsfr:menuGroup label="Enregistrer sous…">
+        <dsfr:menuItem label="Format PDF" action="#{doc.pdf}"/>
+    </dsfr:menuGroup>
+    <dsfr:menuSeparator/>
+    <dsfr:menuItem label="Fermer" mode="server" action="#{doc.fermer}"/>
+</dsfr:dropDownMenu>
+```
+
+- Le menu s'ouvre et se ferme avec le bouton (repli DSFR) ; Échap le ferme et rend le focus au bouton, un
+  clic à l'extérieur ou sur un élément le ferme aussi.
+- `dsfr:menuItem` est un `dsfr:commandLink` (`action`, `actionListener`, `f:param`, `onclick`, `disabled`).
+  `mode` (de l'élément, sinon du menu) : `server` (par défaut) envoie le formulaire, `ajax` envoie une
+  requête ajax (attributs RichFaces `render`, `execute`… dans une page migrée), `client` exécute seulement
+  `onclick`. `icon` : seules les classes d'icônes DSFR (`fr-icon-…`) sont rendues.
+- Le DSFR n'imbrique pas les menus : `dsfr:menuGroup` est rendu comme un libellé suivi de ses éléments.
+- Recommandations du DSFR : moins de 8 éléments, pas de menu déroulant dans un formulaire de saisie
+  (préférer une liste déroulante).
+
+## `dsfr:panelMenu`
+
+Menu latéral DSFR (`fr-sidemenu`) : `dsfr:panelMenuGroup` (groupes repliables, imbriqués sur trois niveaux
+au plus) et `dsfr:panelMenuItem` (mêmes attributs que `dsfr:menuItem`, plus `name`, l'`id` par défaut).
+
+- `activeItem` : nom de l'élément actif, marqué `aria-current="page"` ; ses groupes sont dépliés. Activer un
+  élément (modes `server` et `ajax`) en fait l'élément actif, réécrit dans l'expression ; en ajax, le menu
+  est rafraîchi.
+- `label` : titre du menu. `mode` / `itemMode` : mode par défaut des éléments.
+- Les groupes s'ouvrent et se ferment dans le navigateur (`groupMode` ignoré) ; `expanded="true"` déplie
+  un groupe au chargement. Les attributs d'icônes RichFaces sont ignorés.
 
 ## Mise en page : `dsfr:skiplinks`, `dsfr:header`, `dsfr:navigation`, `dsfr:breadcrumb`, `dsfr:footer`
 
@@ -623,6 +749,7 @@ Le bas du pied de page n'est pas rendu s'il n'a ni lien ni mention.
 | `DsfrFaces.component(id).show()` / `.hide()` | `dsfr:popupPanel` |
 | `DsfrFaces.component(id).switchToItem(nom)` | `dsfr:tabPanel`, `dsfr:accordion`, `dsfr:togglePanel` ; `nom` peut aussi valoir `@first`, `@prev`, `@next` ou `@last` |
 | `DsfrFaces.component(id).switchPanel()` | `dsfr:collapsiblePanel` |
+| `DsfrFaces.component(id).setValue(v)` / `.getValue()` / `.enable()` / `.disable()` | `dsfr:progressBar` |
 
 La couche de compatibilité ajoute `RichFaces.component(id)`, qui délègue à `DsfrFaces.component(id)`.
 

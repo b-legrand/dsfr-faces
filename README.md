@@ -26,12 +26,15 @@ Les balises gardent leurs noms et leurs attributs RichFaces (`dsfr:dataTable`, `
 `dsfr:tabPanel`…), mais produisent du HTML DSFR accessible. Voir
 [docs/migration-richfaces.md](docs/migration-richfaces.md).
 
-> **État : v0.1.** 35 composants `dsfr:` (champs, saisie assistée, listes, cases, interrupteur, mot de passe, date, tableau
-> triable et pagination, modale, onglets, accordéons, panneau à bascule, panneau, fieldset, liens et boutons, mise en page :
-> en-tête, navigation, fil d'Ariane, liens d'évitement, pied de page), la compatibilité
+> **État : v0.1.** 53 composants `dsfr:` (champs, curseur, saisie assistée, listes, cases, interrupteur, mot de passe, date,
+> tableau triable et pagination, liste et grille de données, modale, onglets, accordéons, panneau à bascule, panneau,
+> fieldset, liens et boutons, menus, infobulle, notifications, barre de progression, mise en page : en-tête, navigation,
+> fil d'Ariane, liens d'évitement, pied de page), la compatibilité
 > RichFaces pour les balises P1 (`rich:dataTable`, `rich:popupPanel`, `rich:tabPanel`…, fonctions EL,
-> `RichFaces.component`), un premier lot de la phase 3 (`rich:autocomplete`, `rich:extendedDataTable`,
-> `rich:togglePanel`, `rich:toggleControl`, `rich:componentControl`, `rich:focus`, `rich:placeholder`…)
+> `RichFaces.component`), deux lots de la phase 3 (`rich:autocomplete`, `rich:extendedDataTable`,
+> `rich:togglePanel`, `rich:toggleControl`, `rich:componentControl`, `rich:focus`, `rich:placeholder`,
+> `rich:dataGrid`, `rich:list`, `rich:inputNumberSlider`, `rich:progressBar`, `rich:notify`, `rich:tooltip`,
+> `rich:dropDownMenu`, `rich:panelMenu`, `rich:validator`…)
 > et pour les balises `a4j:` courantes (`ajax`, `commandButton`, `outputPanel`,
 > `status`, `region`, `param`, `jsFunction`, `poll`, `repeat`…), ainsi que le style DSFR des balises `h:`
 > standard. Le showcase contient des pages RichFaces d'origine, migrées par ce `sed` au build et vérifiées

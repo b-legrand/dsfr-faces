@@ -46,19 +46,14 @@ public class DsfrCommandLinkRenderer extends DsfrRendererBase {
     public void encodeEnd(FacesContext context, UIComponent component) throws IOException {
         DsfrCommandLink link = (DsfrCommandLink) component;
         String id = link.getClientId(context);
-        String icon = str(link, "icon");
-        String size = str(link, "size");
         boolean disabled = bool(link, "disabled");
         ResponseWriter w = context.getResponseWriter();
 
         w.startElement("a", link);
         w.writeAttribute("id", id, null);
-        w.writeAttribute("class", classes("fr-link",
-                "sm".equals(size) || "lg".equals(size) ? "fr-link--" + size : null,
-                icon,
-                isBlank(icon) ? null : "fr-link--icon-" + ("right".equals(str(link, "iconPosition")) ? "right" : "left"),
-                str(link, "styleClass")), null);
+        w.writeAttribute("class", linkClass(link), null);
         attr(w, "title", str(link, "title"));
+        writeLinkAttributes(context, link);
         if (disabled) {
             w.writeAttribute("aria-disabled", "true", null);
             w.writeAttribute("role", "link", null);
@@ -66,12 +61,17 @@ public class DsfrCommandLinkRenderer extends DsfrRendererBase {
             w.writeAttribute("href", "#", null);
             Map<String, String> user = new LinkedHashMap<>();
             String onclick = str(link, "onclick");
-            String submit = hasActionBehavior(link) ? null : submitScript(context, link, id);
+            boolean behaviors = useBehaviors(link);
+            String submit = behaviors && hasActionBehavior(link) ? null : clickScript(context, link, id);
             String click = joinScripts(onclick, submit);
-            if (click != null) {
-                user.put("click", click);
+            if (behaviors) {
+                if (click != null) {
+                    user.put("click", click);
+                }
+                renderBehaviors(context, link, id, DOM_EVENTS, true, user);
+            } else if (click != null) {
+                w.writeAttribute("onclick", click, null);
             }
-            renderBehaviors(context, link, id, DOM_EVENTS, true, user);
         }
 
         Object value = link.getValue();
@@ -85,6 +85,31 @@ public class DsfrCommandLinkRenderer extends DsfrRendererBase {
             }
         }
         w.endElement("a");
+    }
+
+    /** CSS classes of the link (extension point: menu items). */
+    protected String linkClass(DsfrCommandLink link) {
+        String icon = str(link, "icon");
+        String size = str(link, "size");
+        return classes("fr-link",
+                "sm".equals(size) || "lg".equals(size) ? "fr-link--" + size : null,
+                icon,
+                isBlank(icon) ? null : "fr-link--icon-" + ("right".equals(str(link, "iconPosition")) ? "right" : "left"),
+                str(link, "styleClass"));
+    }
+
+    /** Extension point: more attributes on the link (aria-current of a menu item). */
+    protected void writeLinkAttributes(FacesContext context, DsfrCommandLink link) throws IOException {
+    }
+
+    /** Whether the client behaviors are rendered (extension point: menu items outside ajax mode). */
+    protected boolean useBehaviors(DsfrCommandLink link) {
+        return true;
+    }
+
+    /** Click handler without ajax behavior: submits the form (extension point: client menu items). */
+    protected String clickScript(FacesContext context, DsfrCommandLink link, String id) {
+        return submitScript(context, link, id);
     }
 
     private static boolean hasActionBehavior(DsfrCommandLink link) {

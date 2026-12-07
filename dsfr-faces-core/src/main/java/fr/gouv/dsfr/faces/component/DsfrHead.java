@@ -108,6 +108,11 @@ public class DsfrHead extends UIComponentBase {
         if (isIcons()) {
             link(context, w, "stylesheet", "utility/icons/icons.min.css", null);
         }
+        // layout of the dsfr-faces components without DSFR equivalent (data grid, notifications, toolbar...)
+        w.startElement("link", null);
+        w.writeAttribute("rel", "stylesheet", null);
+        w.writeURIAttribute("href", Dsfr.libraryUrl(context, "dsfr-faces.css"), null);
+        w.endElement("link");
 
         script(context, w, "dsfr.module.min.js", true);
         script(context, w, "legacy/legacy.nomodule.min.js", false);

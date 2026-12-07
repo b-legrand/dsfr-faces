@@ -6,6 +6,7 @@
  *   DsfrFaces.component('form-tabs').switchToItem('b')  // dsfr:tabPanel, dsfr:accordion, dsfr:togglePanel
  *                                                      // ('@first', '@prev', '@next', '@last' aussi)
  *   DsfrFaces.component('form-panel').switchPanel()     // dsfr:collapsiblePanel
+ *   DsfrFaces.component('form-pb').setValue(40)         // dsfr:progressBar (getValue, enable, disable aussi)
  *
  *   DsfrFaces.params(element, {nom: valeur})          // paramètres calculés dans le navigateur
  *                                                      // (a4j:param noEscape="true"), ajoutés au
@@ -103,6 +104,12 @@
       api.switchToItem = function (name) { clickItem(element, name); };
     } else if (element.hasAttribute('data-dsfr-faces-toggle-panel')) {
       api.switchToItem = function (name) { toggleItem(element, name); };
+    } else if (element.hasAttribute('data-dsfr-faces-progress-bar')) {
+      api.setValue = function (value) { setProgress(element, value); };
+      api.getValue = function () { return parseFloat(element.getAttribute('data-value')); };
+      api.enable = function () { element.setAttribute('data-enabled', 'true'); startProgressBars(); };
+      api.disable = function () { element.setAttribute('data-enabled', 'false'); };
+      api.isEnabled = function () { return element.getAttribute('data-enabled') === 'true'; };
     } else if (element.classList.contains('fr-accordion')) {
       api.switchPanel = function () {
         var button = element.querySelector('.fr-accordion__btn');
@@ -145,6 +152,7 @@
       });
       openBeforeAjax = [];
       openShown();
+      refresh();
     }
   }
 
@@ -208,10 +216,196 @@
 
   document.addEventListener('input', onAutocompleteInput);
 
+  // ------------------------------------------------------------------ dsfr:progressBar
+
+  /** Shows the part of the value (initial facet, bar, finish facet) and updates the bar and its label. */
+  function setProgress(element, value) {
+    var min = parseFloat(element.getAttribute('data-min'));
+    var max = parseFloat(element.getAttribute('data-max'));
+    value = parseFloat(value);
+    if (isNaN(value)) {
+      return;
+    }
+    element.setAttribute('data-value', String(value));
+    var initial = element.querySelector(':scope > .dsfr-faces-progress-bar__initial');
+    var finish = element.querySelector(':scope > .dsfr-faces-progress-bar__finish');
+    var state = value < min ? 'initial' : (value >= max ? 'finish' : 'progress');
+    var shown = (state === 'initial' && !initial) || (state === 'finish' && !finish) ? 'progress' : state;
+    if (initial) {
+      initial.hidden = shown !== 'initial';
+    }
+    if (finish) {
+      finish.hidden = shown !== 'finish';
+    }
+    var part = element.querySelector(':scope > .dsfr-faces-progress-bar__progress');
+    part.hidden = shown !== 'progress';
+    var bar = part.querySelector('progress');
+    var position = Math.min(Math.max(value, min), max) - min;
+    bar.value = position;
+    bar.textContent = position + ' / ' + (max - min);
+    var template = element.getAttribute('data-label');
+    if (template) {
+      var label = part.querySelector('.dsfr-faces-progress-bar__label');
+      label.textContent = template.replace(/\{value\}/g, String(value))
+        .replace(/\{minValue\}/g, String(min)).replace(/\{maxValue\}/g, String(max));
+    }
+  }
+
+  /**
+   * Ajax progress bars: while enabled and not finished, re-renders the bar every interval ms (ajax request
+   * with the bar as source, execute and render; behavior event "begin" for a4j:ajax event="begin"). The
+   * re-rendered bar is a new element: the next request is scheduled by the scan after the update.
+   */
+  function startProgressBars() {
+    var bars = document.querySelectorAll('[data-dsfr-faces-progress-bar="ajax"]');
+    for (var i = 0; i < bars.length; i++) {
+      (function (bar) {
+        if (bar.dsfrProgressTimer || !window.faces) {
+          return;
+        }
+        var interval = parseInt(bar.getAttribute('data-interval'), 10) || 1000;
+        bar.dsfrProgressTimer = setTimeout(function () {
+          bar.dsfrProgressTimer = null;
+          var finished = parseFloat(bar.getAttribute('data-value')) >= parseFloat(bar.getAttribute('data-max'));
+          if (!document.body.contains(bar) || bar.getAttribute('data-enabled') !== 'true' || finished) {
+            return;
+          }
+          window.faces.ajax.request(bar, null, {
+            execute: bar.id, render: bar.id, params: { 'jakarta.faces.behavior.event': 'begin' }
+          });
+        }, interval);
+        if (bar.getAttribute('data-enabled') !== 'true') {
+          clearTimeout(bar.dsfrProgressTimer);
+          bar.dsfrProgressTimer = null;
+        }
+      })(bars[i]);
+    }
+  }
+
+  // ------------------------------------------------------------------ dsfr:notify, dsfr:notifyMessages
+
+  /** Container of the notifications of a stack (dsfr:notifyStack), or of the default stack (top right). */
+  function notifyStack(id) {
+    var stack = id ? document.getElementById(id) : null;
+    if (!stack) {
+      stack = document.getElementById('dsfr-faces-notify-stack');
+      if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'dsfr-faces-notify-stack';
+        stack.className = 'dsfr-faces-notify-stack dsfr-faces-notify-stack--top-right';
+        stack.setAttribute('data-method', 'first');
+        var items = document.createElement('div');
+        items.className = 'dsfr-faces-notify-stack__items';
+        items.setAttribute('aria-live', 'polite');
+        stack.appendChild(items);
+        document.body.appendChild(stack);
+      }
+    }
+    return stack;
+  }
+
+  /** Copies the alerts of the placeholders not shown yet (new page, ajax update) into their stack. */
+  function showNotifications() {
+    var placeholders = document.querySelectorAll('[data-dsfr-faces-notify]');
+    for (var i = 0; i < placeholders.length; i++) {
+      var placeholder = placeholders[i];
+      if (placeholder.dsfrShown) {
+        continue;
+      }
+      placeholder.dsfrShown = true;
+      var stack = notifyStack(placeholder.getAttribute('data-stack'));
+      var items = stack.querySelector('.dsfr-faces-notify-stack__items');
+      var first = stack.getAttribute('data-method') !== 'last';
+      var stay = parseInt(placeholder.getAttribute('data-stay-time'), 10);
+      var sticky = placeholder.getAttribute('data-sticky') === 'true';
+      var alerts = placeholder.querySelectorAll('.fr-alert');
+      for (var j = 0; j < alerts.length; j++) {
+        var alert = alerts[j].cloneNode(true);
+        alert.classList.add('dsfr-faces-notification');
+        if (first) {
+          items.insertBefore(alert, items.firstChild);
+        } else {
+          items.appendChild(alert);
+        }
+        if (!sticky) {
+          (function (a) {
+            setTimeout(function () { a.remove(); }, isNaN(stay) ? 8000 : stay);
+          })(alert);
+        }
+      }
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest
+      ? event.target.closest('.dsfr-faces-notification .fr-btn--close') : null;
+    if (button) {
+      button.closest('.dsfr-faces-notification').remove();
+    }
+  });
+
+  // ------------------------------------------------------------------ dsfr:dropDownMenu
+
+  /** Closes the open dropdown menus, except the one containing `keep`. */
+  function closeDropdowns(keep, focusButton) {
+    var open = document.querySelectorAll('.dsfr-faces-dropdown__btn[aria-expanded="true"]');
+    for (var i = 0; i < open.length; i++) {
+      var button = open[i];
+      if (keep && button.parentElement.contains(keep)) {
+        continue;
+      }
+      var menu = document.getElementById(button.getAttribute('aria-controls'));
+      whenDsfr(menu, 'collapse', function (c) { c.conceal(); });
+      if (focusButton) {
+        button.focus();
+      }
+    }
+  }
+
+  // a click outside closes the menus; a click on an item closes its menu too (after its own handler)
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    var item = target && target.closest ? target.closest('.dsfr-faces-dropdown__item') : null;
+    closeDropdowns(item ? null : target, false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && event.target && event.target.closest && event.target.closest('.dsfr-faces-dropdown')) {
+      closeDropdowns(null, true);
+    }
+  });
+
+  // ------------------------------------------------------------------ dsfr:tooltip
+
+  /** Links each tooltip to its target (aria-describedby); the DSFR JavaScript observes the attribute. */
+  function linkTooltips() {
+    var tooltips = document.querySelectorAll('[data-dsfr-faces-tooltip]');
+    for (var i = 0; i < tooltips.length; i++) {
+      var tooltip = tooltips[i];
+      var targetId = tooltip.getAttribute('data-dsfr-faces-tooltip');
+      var target = targetId ? document.getElementById(targetId) : tooltip.parentElement;
+      if (!target || !tooltip.id) {
+        continue;
+      }
+      var ids = (target.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      if (ids.indexOf(tooltip.id) < 0) {
+        ids.push(tooltip.id);
+        target.setAttribute('aria-describedby', ids.join(' '));
+      }
+    }
+  }
+
+  /** After the page load and each ajax update. */
+  function refresh() {
+    linkTooltips();
+    showNotifications();
+    startProgressBars();
+  }
+
   window.DsfrFaces = { component: component, params: params };
 
   function start() {
     openShown();
+    refresh();
     if (window.faces && window.faces.ajax) {
       window.faces.ajax.addOnEvent(onAjaxEvent);
     }

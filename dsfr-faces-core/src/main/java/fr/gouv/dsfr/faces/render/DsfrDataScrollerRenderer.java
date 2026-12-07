@@ -13,7 +13,7 @@ import jakarta.faces.render.FacesRenderer;
 import java.io.IOException;
 
 /**
- * DSFR pagination of the {@code for} table:
+ * DSFR pagination of the {@code for} table (without {@code for}: the enclosing table / grid):
  * <pre>{@code
  * <nav id="form-scroller" role="navigation" class="fr-pagination" aria-label="Pagination">
  *   <ul class="fr-pagination__list">
@@ -35,7 +35,8 @@ public class DsfrDataScrollerRenderer extends DsfrRendererBase {
     }
 
     private static Paging paging(FacesContext context, UIComponent scroller) {
-        UIComponent target = Components.find(context, scroller, str(scroller, "for"));
+        String forId = str(scroller, "for");
+        UIComponent target = isBlank(forId) ? enclosingData(scroller) : Components.find(context, scroller, forId);
         if (!(target instanceof UIData table) || table.getRows() <= 0) {
             return null;
         }
@@ -44,6 +45,16 @@ public class DsfrDataScrollerRenderer extends DsfrRendererBase {
         int pages = Math.max(1, (count + rows - 1) / rows);
         int current = Math.min(pages, table.getFirst() / rows + 1);
         return new Paging(table, rows, pages, current);
+    }
+
+    /** Without {@code for}: the enclosing table or grid (scroller in its footer facet, as with RichFaces). */
+    private static UIComponent enclosingData(UIComponent scroller) {
+        for (UIComponent parent = scroller.getParent(); parent != null; parent = parent.getParent()) {
+            if (parent instanceof UIData) {
+                return parent;
+            }
+        }
+        return null;
     }
 
     @Override

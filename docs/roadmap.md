@@ -33,10 +33,21 @@ Premier lot (✅), choisi d'après l'inventaire du showcase RichFaces 4.5 : `ric
 Page `richfaces/controles.xhtml`, testée par `richfaces-controls.spec.ts`. Sur le showcase RichFaces,
 les pages migrables par le `sed` seul passent de 56 à 81 sur 131.
 
-Lot suivant proposé, d'après ce même inventaire : `rich:inputNumberSlider` / `inputNumberSpinner` (curseur
-DSFR, champ nombre), `rich:list` / `rich:dataGrid`, `rich:progressBar`, `rich:notify`, `rich:tooltip`,
-`rich:toolbar`, menus (`rich:dropDownMenu`, `rich:panelMenu`), `rich:fileUpload` ; `rich:validator` (sans
-validation côté client) ; `a4j:push` (`f:websocket`).
+Deuxième lot (✅) : `rich:inputNumberSlider` (curseur DSFR), `rich:inputNumberSpinner` (champ nombre),
+`rich:list`, `rich:dataGrid` (grille DSFR, `dataScroller` dans le pied), `rich:progressBar` (ajax et client),
+`rich:notify` / `notifyMessages` / `notifyStack`, `rich:tooltip` (infobulle DSFR), `rich:toolbar` /
+`toolbarGroup`, `rich:dropDownMenu` / `menuItem` / `menuGroup` / `menuSeparator` (menu déroulant du DSFR,
+composant **bêta** : maquette publiée, pas encore de code DSFR ; balisage et styles dsfr-faces d'après la
+maquette, à reprendre quand le DSFR le livrera), `rich:panelMenu` / `panelMenuGroup` / `panelMenuItem` (menu
+latéral DSFR), `rich:validator` (validation serveur en ajax, sans validation côté client). Pages
+`richfaces/affichage.xhtml` et `richfaces/menus.xhtml`, testées par `richfaces-display.spec.ts` et
+`richfaces-menus.spec.ts`. Sur le showcase RichFaces, les pages migrables par le `sed` seul passent de 81 à
+101 sur 131.
+
+Lot suivant proposé, d'après ce même inventaire (pages encore bloquées) : `a4j:push` (`f:websocket`),
+`rich:editor`, `rich:contextMenu` (même rendu que le menu déroulant), `rich:hashParam`, `a4j:mediaOutput`,
+`rich:pickList` / `orderingList`, `rich:graphValidator` (`f:validateWholeBean`), `rich:inplaceInput` /
+`inplaceSelect`, `rich:fileUpload` (ajout de fichier DSFR).
 
 ## Phase 0 : fondations (v0.1)
 
@@ -139,16 +150,18 @@ Limites connues de la phase 2 :
 
 ## Phase 3 : composants P2 / P3
 - 🟡 Composants P2 : ✅ `autocomplete` (dégradé), `extendedDataTable` (dégradé), `componentControl`,
-  `placeholder`, `focus` ; ⬜ `fileUpload`, `tooltip`, `toolbar`, `dropDownMenu` / menus, `panelMenu` → menu
-  latéral, `inputNumberSpinner`, `inputNumberSlider`.
+  `placeholder`, `focus`, `tooltip`, `toolbar`, `dropDownMenu` / menus (menu déroulant DSFR bêta),
+  `panelMenu` → menu latéral, `inputNumberSpinner`, `inputNumberSlider`, `validator` (côté serveur) ;
+  ⬜ `fileUpload`, `contextMenu`, `graphValidator`.
 - 🟡 `a4j:` P3 : ✅ `queue` / `attachQueue` / `log` (ignorées avec un avertissement) ; ⬜ `push`
   (→ `f:websocket`), `mediaOutput`.
 - ⬜ `a4j:status` limité au formulaire ou à la région qui le contient (aujourd'hui : global ou nommé) ;
   `rich:dataScroller` sur un `a4j:repeat`.
 - ⬜ Tableaux : filtres (`filterValue`, `filterExpression`), tri multiple, `rich:columnGroup`,
-  `rich:collapsibleSubTable`, `rowKeyVar`.
-- 🟡 Composants P3 en rendu dégradé : ✅ `togglePanel` / `togglePanelItem` / `toggleControl` ; ⬜ `dataGrid`,
-  `list`, `notify`, `inplace*`, `progressBar`, `tree`, `pickList`, `orderingList`.
+  `rich:collapsibleSubTable`, `rowKeyVar` sur `rich:dataTable` (✅ sur `rich:list` et `rich:dataGrid`).
+- 🟡 Composants P3 en rendu dégradé : ✅ `togglePanel` / `togglePanelItem` / `toggleControl`, `dataGrid`,
+  `list`, `notify` / `notifyMessages` / `notifyStack`, `progressBar` ; ⬜ `inplace*`, `tree`, `pickList`,
+  `orderingList`.
 
 Composants DSFR sans équivalent RichFaces :
 
@@ -162,7 +175,7 @@ Composants DSFR sans équivalent RichFaces :
   `stepper` (formulaires en plusieurs étapes), `summary`.
 - ⬜ Autres composants DSFR, selon les besoins :
   - barre de recherche, groupe de boutons, contrôle segmenté ;
-  - curseur (pourra servir à `rich:inputNumberSlider`) ;
+  - ✅ curseur (`dsfr:inputNumberSlider`) ;
   - gestionnaire de consentement ;
   - lien de téléchargement, citation, transcription ;
   - bouton FranceConnect.
