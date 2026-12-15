@@ -106,7 +106,8 @@ RichFaces 4.5 cible JSF 2.x (`javax.faces`), alors que dsfr-faces cible Jakarta 
 | **Retirer les jars RichFaces** et ajouter `dsfr-faces-richfaces-compat` (qui tire `dsfr-faces-core`) | `pom.xml` | voir [pourquoi](#pourquoi-retirer-richfaces) |
 | Remplacer les managed beans JSF (`@ManagedBean`, supprimés dans Faces 4.0) | CDI `@Named` + scopes CDI | OpenRewrite propose une recette |
 | Retirer les paramètres `org.richfaces.*` du `web.xml` | à la main | skin, `enableControlSkinning`, push… |
-| Adapter le code Java qui utilise l'API RichFaces | à la main | `org.richfaces.model.*` (`SortOrder`, `ExtendedDataModel`, `Filter`), `UIDataTable`, `ExtendedDataTableState`… |
+| Adapter le code Java qui utilise l'API RichFaces | à la main | `org.richfaces.model.*` (`SortOrder`, `ExtendedDataModel`, `Filter`), `UIDataTable`, `ExtendedDataTableState`… ; `org.richfaces.event.FileUploadEvent` et `org.richfaces.model.UploadedFile` deviennent `fr.gouv.dsfr.faces.event.FileUploadEvent` et `fr.gouv.dsfr.faces.model.UploadedFile` (mêmes méthodes principales) ; l'envoi `a4j:push` (`TopicsContext`, `TopicKey`) devient `@Inject @Push(channel = "…") PushContext` (API Faces) |
+| Activer le websocket Faces si les pages utilisent `a4j:push` | `web.xml` | `jakarta.faces.ENABLE_WEBSOCKET_ENDPOINT` = `true` |
 | Remplacer les usages de skin dans les pages ou CSS (`#{richSkin.*}`, `#{a4jSkin.*}`) | à la main | variables CSS du DSFR |
 | Remplacer le CSS spécifique (`.rf-*`, `.rich-*`) | à la main | ne s'applique plus |
 
@@ -174,6 +175,15 @@ On ne peut pas garder RichFaces pour `a4j:` (ni pour le reste) sous Jakarta Face
 | `rich:validator` | Pas de validation côté client : une requête ajax (`execute="@this"`) sur `change` (par défaut) ou `event`, imbriquée dans un champ ou autour de plusieurs. Les validateurs sont ceux des champs ; les messages sont mis à jour par `rich:message` / `rich:messages` (`ajaxRendered`). |
 | `a4j:queue`, `a4j:attachQueue`, `a4j:log` | Acceptées et ignorées, avec un avertissement par balise en mode Development : les requêtes ne sont ni mises en file ni retardées (l'implémentation Faces n'envoie déjà qu'une requête ajax à la fois), et il n'y a pas de journal ajax. |
 | `a4j:outputPanel` (comportements) | Accepte des comportements client sur les événements souris et clavier (`rich:toggleControl`, `rich:componentControl`, `a4j:ajax`), le clic par défaut. |
+| `rich:contextMenu` | `dsfr:contextMenu` : même rendu que le menu déroulant (DSFR **bêta**), ouvert au pointeur sur `showEvent` (`contextmenu` par défaut : clic droit, touche Menu, Maj+F10) dans `target` (par défaut le parent). Focus sur le premier élément, fermeture par Échap, clic extérieur ou sur un élément. `mode` et `rich:menuItem` comme pour `rich:dropDownMenu`. `#{rich:component('menu')}.show(event)` / `.hide()`. `attached`, `direction`, `jointPoint`… ignorés. |
+| `rich:hashParam` | Dans `rich:componentControl` : ses `a4j:param` / `f:param` (`name`, `value`, `noEscape`) forment un objet JavaScript passé comme argument suivant de l'opération (`show(event, {top: …, left: …})`). La modale DSFR décide de sa taille et de sa position : l'objet est transmis mais ignoré par `show`. |
+| `rich:editor` | `dsfr:editor` (rendu dégradé) : zone de texte DSFR (10 lignes) où la valeur HTML est modifiée telle quelle ; le DSFR n'a pas d'éditeur riche. Événement `dirty` envoyé à chaque saisie ; facette `config`, `toolbar`, `skin`, `lang` ignorés. |
+| `rich:inplaceInput`, `rich:inplaceSelect` | `dsfr:inplaceInput` (champ DSFR) et `dsfr:inplaceSelect` (liste déroulante DSFR) toujours modifiables : pas d'édition sur place, ni visible ni accessible au clavier. `defaultLabel` : texte indicatif, ou première option vide ; nom accessible sans `label`. `editEvent`, `showControls`, `saveOnBlur`… ignorés. |
+| `rich:pickList`, `rich:orderingList` | `dsfr:pickList` / `dsfr:orderingList` : listes `select multiple` natives (`fr-select`) et boutons DSFR (Ajouter, Tout ajouter, Retirer, Tout retirer ; Premier, Monter, Descendre, Dernier avec `orderable`), double clic dans une liste de choix. Valeur envoyée dans l'ordre ; `orderingList` réécrit la valeur dans le nouvel ordre. Avec `var` et `rich:column`, texte des colonnes (sans images). `a4j:ajax` à chaque déplacement. `listWidth`, `listHeight`… ignorés. |
+| `rich:fileUpload` | `dsfr:fileUpload` : ajout de fichiers DSFR ; les fichiers partent aussitôt choisis par une requête ajax multipart, `fileUploadListener` est appelé par fichier (avec `fr.gouv.dsfr.faces.event.FileUploadEvent`), puis `a4j:ajax event="uploadcomplete"`. `acceptedTypes` (navigateur et serveur, `ontyperejected`), `maxFilesQuantity` (navigateur), `maxFileSize` (serveur). Pas de liste de fichiers ni de bouton d'envoi : l'application affiche les fichiers reçus. |
+| `rich:graphValidator` | `dsfr:graphValidator` : validation Bean Validation de l'objet `value` (contraintes sur plusieurs champs), sur une copie qui reçoit les nouvelles valeurs des champs, avant la mise à jour du modèle (après, si l'objet ne peut pas être copié). Messages pour l'identifiant du composant (`rich:messages for="gv"`), `summary`, `groups`. |
+| `a4j:push` | Websocket Faces standard (`f:websocket`, créé dans le composant) : canal = `address` (caractères autres que lettres, chiffres, `-`, `_` et `.` remplacés par `_`), portée application. `ondataavailable` (`event.rf.data` : le message) puis `a4j:ajax event="dataavailable"` ; `onsubscribed`, `onerror`. Côté serveur, `@Inject @Push(channel = "…") PushContext` remplace `TopicsContext` ; `web.xml` : `jakarta.faces.ENABLE_WEBSOCKET_ENDPOINT=true`. |
+| `a4j:mediaOutput` | Contenu produit par `createContent` (`void m(OutputStream, Object data)`) avec `value` comme `data`, servi à une URL de ressource (selon le mapping de la `FacesServlet`) ; `element` (`a` par défaut, `img`, `object`…), `mimeType`, `cacheable`, `uriAttribute`, `f:param` ajoutés à l'URL. `value` est gardée en session (sérialisable). Comme avec RichFaces, la méthode est appelée hors de la vue : son bean ne doit pas être `@ViewScoped`. |
 | Fonctions EL | `clientId`, `component`, `element`, `findComponent`, `isUserInRole` et `jQuerySelector` |
 | En-tête | Les ressources DSFR (`dsfr:head`) sont ajoutées automatiquement au `h:head` des vues qui n'ont pas de `dsfr:head`, comme RichFaces injectait les siennes |
 
@@ -224,18 +234,29 @@ s'ajoutent donc directement au gabarit d'une page migrée, sans nouvel espace de
 - `a4j:repeat` ne peut pas être piloté par `rich:dataScroller` ; `rowKeyVar` est ignoré.
 - `a4j:status`, `a4j:poll` et `a4j:jsFunction` utilisent des scripts en ligne (et `new Function` pour les
   callbacks d'`a4j:status`) : incompatibles avec une CSP stricte.
-- `#{rich:component('x')}` renvoie un objet avec `show()` / `hide()` (modale), `switchToItem(nom)`
-  (onglets, accordéons, panneau à bascule ; aussi `@first`, `@prev`, `@next`, `@last`), `switchPanel()`
-  (panneau repliable) et `setValue()` / `getValue()` / `enable()` / `disable()` (barre de progression) ; les
-  autres méthodes de l'API RichFaces n'existent pas.
+- `#{rich:component('x')}` renvoie un objet avec `show()` / `hide()` (modale, menu contextuel),
+  `switchToItem(nom)` (onglets, accordéons, panneau à bascule ; aussi `@first`, `@prev`, `@next`, `@last`),
+  `switchPanel()` (panneau repliable) et `setValue()` / `getValue()` / `enable()` / `disable()` (barre de
+  progression) ; les autres méthodes de l'API RichFaces n'existent pas.
 - `rich:inputNumberSlider` et `rich:inputNumberSpinner` sans `label` : même remarque que pour
   `rich:autocomplete` ci-dessous.
 - `itemChangeListener` de `rich:panelMenu` attend un `org.richfaces.event.ItemChangeEvent` : à remplacer par
   `activeItem` lié au bean, ou par l'`action` des éléments.
 - `rich:autocomplete` sans `label` : son `h:outputLabel for="…"` vise l'identifiant du composant, porté par
   le groupe DSFR et non par le champ lui-même. Ajouter `label="…"` au composant.
-- `rich:hashParam` (paramètre objet de `rich:componentControl`), `rich:graphValidator` et
-  `rich:contextMenu` ne sont pas pris en charge.
+- `rich:editor` sans `label` : comme les autres champs sans libellé, la zone de texte porte l'identifiant
+  du composant, donc un `h:outputLabel for="…"` existant fonctionne ; sinon ajouter `label="…"`.
+- `rich:fileUpload` : les fichiers sont lus en mémoire ; pas de liste des fichiers en attente, de bouton
+  d'envoi, ni de barre de progression (ils partent dès qu'ils sont choisis). `maxFilesQuantity` compte les
+  envois depuis le dernier rendu du composant, dans le navigateur.
+- `a4j:push` : les sous-sujets RichFaces (`sujet@sous-sujet`) deviennent un canal à part (`sujet_sous-sujet`) ;
+  le format JSON des messages RichFaces n'est pas reproduit (le message envoyé par `PushContext.send` est
+  passé tel quel dans `event.rf.data`).
+- `a4j:mediaOutput` : `createContent` est appelé par une requête de ressource, hors de la vue (bean de
+  portée requête, session ou application) ; 500 contenus au plus par session (les plus anciens sont
+  oubliés).
+- `rich:graphValidator` : les champs d'un tableau (lignes) ne sont pas recopiés sur la copie de l'objet ;
+  l'attribut `type` (validateur RichFaces) est ignoré.
 - Toutes les autres balises `rich:` et `a4j:` (voir les tableaux ci-dessous).
 
 ## Migration facultative : groupes DSFR avec `dsfr:field`
@@ -381,14 +402,14 @@ Légende de priorité :
 | `rich:select` | Liste déroulante (`fr-select`) | P1 | ✅ `defaultLabel` → première option ; sans saisie filtrante |
 | `rich:autocomplete` | Champ + `datalist` | P2 | ✅ `dsfr:autocomplete`, rendu dégradé (pas d'équivalent DSFR), suggestions par ajax ou avec la page |
 | `rich:extendedDataTable` | Tableau (`fr-table`) | P2 | ✅ `dsfr:dataTable`, sans colonnes figées, redimensionnement ni sélection |
-| `rich:fileUpload` | Ajout de fichier (`fr-upload`) | P2 | |
+| `rich:fileUpload` | Ajout de fichier (`fr-upload`) | P2 | ✅ `dsfr:fileUpload`, envoi ajax dès le choix, `FileUploadEvent` dsfr-faces |
 | `rich:tooltip` | Infobulle (`fr-tooltip`) | P2 | ✅ `dsfr:tooltip`, parent ou `target`, contenu rendu avec la page |
 | `rich:toolbar`, `rich:toolbarGroup` | aucun | P2 | ✅ `dsfr:toolbar`, barre flexible (`dsfr-faces.css`) |
 | `rich:dropDownMenu`, `rich:menuItem`, `rich:menuGroup`, `rich:menuSeparator` | Menu déroulant (bêta, maquette seule) | P2 | ✅ `dsfr:dropDownMenu`, d'après la maquette DSFR ; groupes sans sous-menu |
 | `rich:panelMenu` et ses enfants | Menu latéral (`fr-sidemenu`) | P2 | ✅ `dsfr:panelMenu`, `activeItem`, trois niveaux au plus |
 | `rich:inputNumberSpinner` | Champ `type="number"` | P2 | ✅ `dsfr:inputNumberSpinner` |
 | `rich:inputNumberSlider` | Curseur (`fr-range`) | P2 | ✅ `dsfr:inputNumberSlider` |
-| `rich:validator`, `rich:graphValidator` | aucun (validation serveur Bean Validation) | P2 | ✅ `rich:validator` en ajax, sans validation côté client ; `graphValidator` à faire |
+| `rich:validator`, `rich:graphValidator` | aucun (validation serveur Bean Validation) | P2 | ✅ `rich:validator` en ajax, sans validation côté client ; `dsfr:graphValidator` sur une copie de l'objet |
 | `rich:componentControl` | appel de l'API JS | P2 | ✅ `show`, `hide`, `switchToItem`, `switchPanel`, paramètres `a4j:param` |
 | `rich:placeholder` | attribut `placeholder` | P2 | ✅ champ parent |
 | `rich:focus` | script | P2 | ✅ premier champ invalide (connu du serveur), sinon premier champ ; `preserve` |
@@ -397,13 +418,15 @@ Légende de priorité :
 | `rich:collapsibleSubTable`, `rich:columnGroup` | `fr-table` (en-têtes groupés) | P3 | |
 | `rich:togglePanel`, `rich:togglePanelItem`, `rich:toggleControl` | aucun | P3 | ✅ `dsfr:togglePanel`, changement côté client, `activeItem` gardé ; `toggleControl` aussi sur onglets et accordéons |
 | `rich:notify*` | Alerte (`fr-alert`) en pile fixée | P3 | ✅ `dsfr:notify`, `dsfr:notifyMessages`, `dsfr:notifyStack` |
-| `rich:inplaceInput`, `rich:inplaceSelect` | champ classique | P3 | dégradé |
+| `rich:inplaceInput`, `rich:inplaceSelect` | champ classique | P3 | ✅ `dsfr:inplaceInput`, `dsfr:inplaceSelect`, toujours modifiables (dégradé) |
 | `rich:progressBar` | aucun (`<progress>` natif) | P3 | ✅ `dsfr:progressBar`, modes ajax et client |
 | `rich:tree`, `rich:treeNode` | aucun (`fr-sidemenu` imbriqué) | P3 | dégradé |
-| `rich:pickList`, `rich:orderingList` | aucun (cases à cocher / select multiple) | P3 | dégradé |
-| `rich:hashParam`, `rich:jQuery` | — | P3 | pas de jQuery dans le DSFR |
-| `rich:editor` | — | HP | éditeur riche tiers (CKEditor) à intégrer à part |
-| `rich:contextMenu`, `rich:dragSource`, `rich:dropTarget`, `rich:dragIndicator`, `rich:chart` | — | HP | |
+| `rich:pickList`, `rich:orderingList` | aucun (select multiple) | P3 | ✅ `dsfr:pickList`, `dsfr:orderingList`, `select multiple` natifs et boutons DSFR |
+| `rich:hashParam` | — | P3 | ✅ objet passé à l'opération de `rich:componentControl` |
+| `rich:jQuery` | — | P3 | pas de jQuery dans le DSFR |
+| `rich:editor` | Zone de texte (`fr-input`) | HP | ✅ `dsfr:editor`, rendu dégradé (HTML modifié comme texte) ; un éditeur riche tiers reste à intégrer à part si besoin |
+| `rich:contextMenu` | Menu déroulant (bêta, maquette seule) | HP | ✅ `dsfr:contextMenu`, au pointeur, sans sous-menu |
+| `rich:dragSource`, `rich:dropTarget`, `rich:dragIndicator`, `rich:chart` | — | HP | |
 
 ## Correspondances `a4j:` (espace de noms conservé)
 
@@ -420,9 +443,9 @@ Légende de priorité :
 | `a4j:param` | ✅ paramètre de requête + `assignTo` converti, `noEscape` | P2 |
 | `a4j:poll` | ✅ minuterie + `faces.ajax.request` | P2 |
 | `a4j:actionListener` | ✅ `listener`, `type`, `binding` | P2 |
-| `a4j:push` | `f:websocket` | P3 |
+| `a4j:push` | ✅ `f:websocket` standard, `PushContext` côté serveur | P3 |
 | `a4j:queue`, `a4j:attachQueue`, `a4j:log` | ✅ ignorés (avertissement en mode Development) | P3 |
-| `a4j:mediaOutput` | — | HP |
+| `a4j:mediaOutput` | ✅ URL de ressource, `createContent` hors de la vue | HP |
 
 ## Les composants `h:` standard
 

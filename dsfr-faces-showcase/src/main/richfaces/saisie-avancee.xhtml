@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!--
+    Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
+    Phase 3, troisième lot : rich:editor, rich:inplaceInput, rich:inplaceSelect, rich:pickList,
+    rich:orderingList, rich:graphValidator. Publiée sous /richfaces/saisie-avancee.xhtml.
+-->
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:rich="http://richfaces.org/rich"
+      xmlns:a4j="http://richfaces.org/a4j">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Saisie avancée RichFaces migrée</title>
+</h:head>
+<h:body>
+    <main class="fr-container fr-my-6w" id="content" role="main">
+        <h1>Saisie avancée RichFaces</h1>
+
+        <h:form id="advanced">
+            <!-- ======================================================== editor -->
+            <h2>Éditeur</h2>
+            <h:outputLabel for="editor" value="Contenu de la page"/>
+            <rich:editor id="editor" toolbar="full" value="#{advancedDemo.html}" style="margin-bottom: 1em">
+                <a4j:ajax event="change" render="panel"/>
+                <f:facet name="config">
+                    startupFocus: true
+                </f:facet>
+            </rich:editor>
+            <rich:panel id="panel">
+                <f:facet name="header">
+                    Aperçu de l'éditeur
+                </f:facet>
+                <h:outputText id="preview" escape="false" value="#{advancedDemo.html}"/>
+            </rich:panel>
+
+            <!-- ======================================================== inplaceInput, inplaceSelect -->
+            <h2>Édition sur place</h2>
+            <h:panelGrid columns="2">
+                <h:outputText value="Nom :"/>
+                <rich:inplaceInput id="name" value="#{advancedDemo.name}" defaultLabel="cliquez pour saisir votre nom"
+                                   styleClass="iinput"/>
+                <h:outputText value="Courriel :"/>
+                <rich:inplaceInput id="email" value="#{advancedDemo.email}"
+                                   defaultLabel="cliquez pour saisir votre courriel"/>
+                <h:outputText value="Couleur :"/>
+                <rich:inplaceSelect id="color" value="#{advancedDemo.color}" editEvent="dblclick" showControls="true"
+                                    saveOnSelect="false" saveOnBlur="false" defaultLabel="Double-cliquez pour choisir">
+                    <f:selectItem itemValue="bleu" itemLabel="Bleu"/>
+                    <f:selectItem itemValue="blanc" itemLabel="Blanc"/>
+                    <f:selectItem itemValue="rouge" itemLabel="Rouge"/>
+                </rich:inplaceSelect>
+            </h:panelGrid>
+
+            <!-- ======================================================== pickList -->
+            <h2>Listes de choix</h2>
+            <rich:pickList id="cities" value="#{advancedDemo.chosen}" sourceCaption="Villes disponibles"
+                           targetCaption="Villes choisies" listWidth="165px" listHeight="100px" orderable="true">
+                <f:selectItems value="#{communes.all}" var="commune" itemValue="#{commune}"
+                               itemLabel="#{commune.name}"/>
+                <f:converter converterId="communeConverter"/>
+            </rich:pickList>
+
+            <rich:pickList id="team" value="#{advancedDemo.team}" var="c" listHeight="200px"
+                           sourceCaption="Communes" targetCaption="Équipe">
+                <f:selectItems value="#{communes.all}"/>
+                <f:converter converterId="communeConverter"/>
+                <rich:column>
+                    <f:facet name="header">Nom</f:facet>
+                    #{c.name}
+                </rich:column>
+                <rich:column>
+                    <f:facet name="header">Département</f:facet>
+                    <h:outputText value="#{c.department}"/>
+                </rich:column>
+                <a4j:ajax listener="#{advancedDemo.chosenChanged}" render="changes"/>
+            </rich:pickList>
+            <h:outputText id="changes" value="Modifications : #{advancedDemo.changes}"/>
+
+            <!-- ======================================================== orderingList -->
+            <h2>Listes ordonnées</h2>
+            <rich:orderingList id="order" value="#{advancedDemo.cities}" var="city" itemValue="#{city}"
+                               itemLabel="Ville de #{city}"/>
+
+            <rich:orderingList id="ranking" value="#{advancedDemo.ranking}" var="c" listWidth="300px">
+                <f:converter converterId="communeConverter"/>
+                <rich:column>
+                    <f:facet name="header">Nom</f:facet>
+                    #{c.name}
+                </rich:column>
+                <rich:column>
+                    <f:facet name="header">Population</f:facet>
+                    #{c.population}
+                </rich:column>
+            </rich:orderingList>
+
+            <a4j:commandButton id="apply" value="Appliquer" action="#{advancedDemo.apply}" render="summary"/>
+            <h:outputText id="summary" value="#{advancedDemo.summary}"/>
+        </h:form>
+
+        <!-- ============================================================ graphValidator -->
+        <h:form id="password">
+            <rich:graphValidator value="#{passwordDemo}" id="gv">
+                <rich:panel header="Changer de mot de passe">
+                    <rich:messages for="gv"/>
+                    <rich:messages globalOnly="true"/>
+                    <h:panelGrid columns="3">
+                        <h:outputLabel for="pass" value="Nouveau mot de passe :"/>
+                        <h:inputSecret value="#{passwordDemo.password}" id="pass"/>
+                        <rich:message for="pass"/>
+                        <h:outputLabel for="conf" value="Confirmez le mot de passe :"/>
+                        <h:inputSecret value="#{passwordDemo.confirm}" id="conf"/>
+                        <rich:message for="conf"/>
+                    </h:panelGrid>
+                    <a4j:commandButton id="store" value="Enregistrer" action="#{passwordDemo.store}"/>
+                </rich:panel>
+            </rich:graphValidator>
+        </h:form>
+    </main>
+</h:body>
+</html>

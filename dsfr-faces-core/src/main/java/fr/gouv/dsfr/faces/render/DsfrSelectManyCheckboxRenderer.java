@@ -52,11 +52,21 @@ public class DsfrSelectManyCheckboxRenderer extends DsfrChoicesRendererBase {
     public Object getConvertedValue(FacesContext context, UIComponent component, Object submittedValue)
             throws ConverterException {
         UIInput input = (UIInput) component;
-        String[] values = (String[]) submittedValue;
+        return convertValues(context, input, (String[]) submittedValue, itemType(context, input));
+    }
+
+    /**
+     * Converts submitted strings, in order, to the type of the value expression: array, {@code List},
+     * {@code Set}, {@code SortedSet} (also used by dsfr:pickList and dsfr:orderingList). Elements: explicit
+     * converter, or by type (array elements, else {@code itemType}).
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static Object convertValues(FacesContext context, UIInput input, String[] values, Class<?> itemType) {
+        UIComponent component = input;
         ValueExpression ve = input.getValueExpression("value");
         Class<?> type = ve == null ? null : ve.getType(context.getELContext());
 
-        Class<?> elementType = type != null && type.isArray() ? type.getComponentType() : itemType(context, input);
+        Class<?> elementType = type != null && type.isArray() ? type.getComponentType() : itemType;
         Converter converter = input.getConverter();
         if (converter == null && elementType != null && elementType != String.class && elementType != Object.class) {
             converter = context.getApplication().createConverter(elementType);

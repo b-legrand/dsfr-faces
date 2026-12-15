@@ -148,9 +148,12 @@ docker compose down
 
 - Le même WAR est déployé sur deux serveurs, un par implémentation de Faces :
   - `showcase` : GlassFish 8.0.5 et Mojarra 4.1, sur le port 8080 ;
-  - `showcase-myfaces` : Tomcat 11, MyFaces 4.1 et Weld 6, sur le port 8081. Tomcat ne fournit ni Faces ni
-    CDI : l'image ajoute leurs jars au `WEB-INF/lib` du WAR. Leurs versions sont fixées dans
-    `e2e/myfaces/pom.xml`.
+  - `showcase-myfaces` : Tomcat 11, MyFaces 4.1, Weld 6 et Hibernate Validator 9, sur le port 8081. Tomcat
+    ne fournit ni Faces, ni CDI, ni Bean Validation : l'image ajoute leurs jars au `WEB-INF/lib` du WAR. Leurs
+    versions sont fixées dans `e2e/myfaces/pom.xml`.
+- Le showcase active le websocket Faces (`jakarta.faces.ENABLE_WEBSOCKET_ENDPOINT`) pour `a4j:push`. Avec ce
+  paramètre, Tomcat signale à l'arrêt de l'application deux `SEVERE … checkThreadLocalMapForLeaks` sur un
+  `StartupFacesContextImpl` de MyFaces : avertissement interne à MyFaces, sans effet sur les tests.
 - Le service `e2e` attend que les deux serveurs répondent (healthcheck), puis lance `npm ci` et `npm test`
   dans l'image `mcr.microsoft.com/playwright`. Chaque test tourne quatre fois : projets `chromium` et
   `firefox` (Mojarra), `chromium-myfaces` et `firefox-myfaces` (MyFaces). Pour une seule implémentation :
@@ -175,6 +178,8 @@ Tests couverts :
 | `tests/richfaces-controls.spec.ts` | page RichFaces « contrôles » migrée par `sed` (phase 3) : `rich:focus` (premier champ, champ invalide après ajax), `rich:placeholder`, `rich:componentControl` (modale), `rich:togglePanel` + `rich:toggleControl` (`@next`, `@prev`, élément nommé, sur un `a4j:outputPanel`, état gardé côté serveur ; aussi sur des onglets), `rich:autocomplete` (`cachedAjax` : une requête par préfixe, modèle inchangé ; `client`), `rich:extendedDataTable` paginé, `a4j:queue` / `attachQueue` / `log` ignorées |
 | `tests/richfaces-display.spec.ts` | page RichFaces « affichage et saisie » migrée par `sed` (phase 3, lot 2) : `rich:list` (ordonnée, définitions paginée), `rich:dataGrid` (grille DSFR, un id par ligne, `rowKeyVar`, `dataScroller` du pied), `rich:inputNumberSlider` / `inputNumberSpinner`, `rich:validator` (imbriqué au changement, englobant à la sortie du champ), `rich:progressBar` ajax (`a4j:ajax event="begin"`, facettes) et client (`setValue`), `rich:notify` / `notifyStack` / `notifyMessages` |
 | `tests/richfaces-menus.spec.ts` | page RichFaces « menus » migrée par `sed` (phase 3, lot 2) : `rich:toolbar`, `rich:dropDownMenu` (modes ajax, server, client, groupe, fermeture par Échap et clic extérieur), `rich:panelMenu` (menu latéral DSFR, élément actif en ajax), `rich:tooltip` (parent et `target`) |
+| `tests/richfaces-advanced.spec.ts` | page RichFaces « saisie avancée » migrée par `sed` (phase 3, lot 3) : `rich:editor` (zone de texte, `a4j:ajax` sur `change`), `rich:inplaceInput` / `inplaceSelect`, `rich:pickList` (déplacement, ordre, colonnes, ajax, double clic), `rich:orderingList` (`itemLabel`, colonnes, nouvel ordre), `rich:graphValidator` (contrainte sur l'objet après celles des champs) |
+| `tests/richfaces-media.spec.ts` | page RichFaces « fichiers et médias » migrée par `sed` (phase 3, lot 3) : `rich:fileUpload` (envoi ajax multipart, `uploadcomplete`, format et nombre vérifiés), `a4j:mediaOutput` (image et lien générés), `a4j:push` (websocket, `ondataavailable`, `a4j:ajax`), `rich:contextMenu` (clic droit, clic, Échap, élément ajax), `rich:hashParam` |
 | `tests/richfaces-fields.spec.ts` | migration facultative, sur une page distincte (`sed` puis `dsfr-faces-migrate`) : groupes `dsfr:field`, mention obligatoire et ARIA, état d'erreur rafraîchi en ajax sans `render`, saisie `keyup` non interrompue, `h:panelGrid` laissé tel quel |
 | `tests/richfaces-migration.spec.ts` | page RichFaces migrée par `sed` : en-tête DSFR injecté, classes DSFR sur les `h:` visibles, `rich:clientId`, `a4j:ajax` et `rich:message` (`ajaxRendered`), `a4j:commandButton` avec `render` hors du formulaire et `oncomplete` |
 

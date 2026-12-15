@@ -30,6 +30,12 @@
                 <exclusion><groupId>jakarta.annotation</groupId><artifactId>*</artifactId></exclusion>
             </exclusions>
         </dependency>
+        <!-- Bean Validation (rich:graphValidator, f:validateBean), provided by GlassFish but not by Tomcat -->
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>9.0.1.Final</version>
+        </dependency>
         <dependency>
             <groupId>org.jboss.weld.servlet</groupId>
             <artifactId>weld-servlet-shaded</artifactId>

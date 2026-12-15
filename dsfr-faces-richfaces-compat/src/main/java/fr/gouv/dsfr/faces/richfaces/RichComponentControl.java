@@ -20,8 +20,16 @@ import java.util.StringJoiner;
  */
 public class RichComponentControl extends RichControlBehavior {
 
-    /** A parameter: literal or expression value, or JavaScript code (noEscape). */
+    /** A parameter: literal or expression value, or JavaScript code (noEscape), or a {@link Hash}. */
     record Param(Object value, boolean noEscape) implements Serializable {
+    }
+
+    /** rich:hashParam: a JavaScript object of named values. */
+    record Hash(List<Entry> entries) implements Serializable {
+    }
+
+    /** A property of a rich:hashParam. */
+    record Entry(String name, Object value, boolean noEscape) implements Serializable {
     }
 
     record Settings(String target, String selector, String operation, String onbeforeoperation,
@@ -59,9 +67,15 @@ public class RichComponentControl extends RichControlBehavior {
         }
         StringJoiner params = new StringJoiner(",", "[", "]");
         for (Param param : settings.params()) {
-            Object value = param.value() instanceof ValueExpression ve ? ve.getValue(context.getELContext()) : param.value();
-            String text = value == null ? "" : value.toString();
-            params.add(param.noEscape() ? "(" + (text.isBlank() ? "undefined" : text) + ")" : js(text));
+            if (param.value() instanceof Hash hash) {
+                StringJoiner object = new StringJoiner(",", "{", "}");
+                for (Entry entry : hash.entries()) {
+                    object.add(js(entry.name()) + ":" + jsValue(context, entry.value(), entry.noEscape()));
+                }
+                params.add(object.toString());
+            } else {
+                params.add(jsValue(context, param.value(), param.noEscape()));
+            }
         }
         StringBuilder script = new StringBuilder("RichFaces.ui.ComponentControl.execute(event,{target:")
                 .append(targets)
@@ -74,5 +88,12 @@ public class RichComponentControl extends RichControlBehavior {
             script.append(",onbeforeoperation:function(event){").append(settings.onbeforeoperation()).append('}');
         }
         return script.append("});return false;").toString();
+    }
+
+    /** JavaScript of a value: string literal, or the code itself in parentheses (noEscape). */
+    private static String jsValue(FacesContext context, Object raw, boolean noEscape) {
+        Object value = raw instanceof ValueExpression ve ? ve.getValue(context.getELContext()) : raw;
+        String text = value == null ? "" : value.toString();
+        return noEscape ? "(" + (text.isBlank() ? "undefined" : text) + ")" : js(text);
     }
 }

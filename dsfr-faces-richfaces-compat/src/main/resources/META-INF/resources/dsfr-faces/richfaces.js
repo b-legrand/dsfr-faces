@@ -8,6 +8,7 @@
  * - a4j:status : bascule start / stop / error sur les événements faces.ajax.
  * - rich:componentControl : RichFaces.ui.ComponentControl.execute.
  * - rich:focus : focus au chargement et après chaque mise à jour ajax du marqueur.
+ * - a4j:push : RichFaces.push.event, appelé par le websocket standard (f:websocket).
  */
 (function () {
   'use strict';
@@ -76,6 +77,22 @@
   }
 
   RichFaces.ajax = { send: send, poll: poll };
+
+  // ------------------------------------------------------------------ a4j:push
+
+  /**
+   * Event of the websocket of an a4j:push (dataavailable, subscribed, error): runs the code of its data
+   * attribute with the element as `this` and `event.rf.data` (the message, or the close code).
+   */
+  function pushEvent(id, name, data) {
+    var element = document.getElementById(id);
+    var code = element && element.getAttribute('data-on' + name);
+    if (code) {
+      new Function('event', code).call(element, { type: name, rf: { data: data }, data: data });
+    }
+  }
+
+  RichFaces.push = { event: pushEvent };
 
   // ------------------------------------------------------------------ rich:componentControl
 

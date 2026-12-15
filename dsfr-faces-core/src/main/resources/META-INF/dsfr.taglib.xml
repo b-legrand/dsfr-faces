@@ -1142,4 +1142,268 @@
         <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
         <attribute><description>Item name (default: id).</description><name>name</name><type>java.lang.String</type></attribute>
     </tag>
+
+    <!-- ================================================================ phase 3, lot 3 -->
+    <tag>
+        <description>Rich text editor replaced by a DSFR multi-line field (the HTML value is edited as text). Events: field events and dirty.</description>
+        <tag-name>editor</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Editor</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Label text (accessibility). Also used in validation messages.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>required</name><type>boolean</type></attribute>
+        <attribute><name>requiredMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converterMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>validatorMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converter</name><type>jakarta.faces.convert.Converter</type></attribute>
+        <attribute><name>validator</name><method-signature>void validate(jakarta.faces.context.FacesContext, jakarta.faces.component.UIComponent, java.lang.Object)</method-signature></attribute>
+        <attribute><name>valueChangeListener</name><method-signature>void valueChange(jakarta.faces.event.ValueChangeEvent)</method-signature></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><description>Lines (default 10).</description><name>rows</name><type>int</type></attribute>
+        <attribute><name>placeholder</name><type>java.lang.String</type></attribute>
+        <attribute><name>maxlength</name><type>int</type></attribute>
+        <attribute><name>readonly</name><type>boolean</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>toolbar</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>skin</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>lang</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>width</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>height</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onchange</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>oninit</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onfocus</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onblur</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>ondirty</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Menu opened at the pointer on an event of its target (DSFR dropdown menu, beta).</description>
+        <tag-name>contextMenu</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.ContextMenu</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Id of the target (default: parent component).</description><name>target</name><type>java.lang.String</type></attribute>
+        <attribute><description>Event opening the menu (default contextmenu).</description><name>showEvent</name><type>java.lang.String</type></attribute>
+        <attribute><description>server (default), ajax or client: default of the items.</description><name>mode</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>attached</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>direction</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>jointPoint</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>hideDelay</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>showDelay</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>horizontalOffset</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>verticalOffset</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>popupWidth</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Two DSFR lists (available, chosen) with buttons moving the items; value: the chosen items, in order.</description>
+        <tag-name>pickList</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.PickList</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Label text (accessibility). Also used in validation messages.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>required</name><type>boolean</type></attribute>
+        <attribute><name>requiredMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converterMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>validatorMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converter</name><type>jakarta.faces.convert.Converter</type></attribute>
+        <attribute><name>validator</name><method-signature>void validate(jakarta.faces.context.FacesContext, jakarta.faces.component.UIComponent, java.lang.Object)</method-signature></attribute>
+        <attribute><name>valueChangeListener</name><method-signature>void valueChange(jakarta.faces.event.ValueChangeEvent)</method-signature></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><description>Item variable for rich:column children.</description><name>var</name><type>java.lang.String</type></attribute>
+        <attribute><name>sourceCaption</name><type>java.lang.String</type></attribute>
+        <attribute><name>targetCaption</name><type>java.lang.String</type></attribute>
+        <attribute><description>Buttons reordering the chosen items.</description><name>orderable</name><type>boolean</type></attribute>
+        <attribute><description>Lines of the lists (default 8).</description><name>size</name><type>int</type></attribute>
+        <attribute><description>Text of the button (default: Ajouter).</description><name>addText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Tout ajouter).</description><name>addAllText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Retirer).</description><name>removeText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Tout retirer).</description><name>removeAllText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Premier).</description><name>upTopText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Monter).</description><name>upText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Descendre).</description><name>downText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Dernier).</description><name>downBottomText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>listWidth</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>listHeight</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>minListHeight</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>maxListHeight</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>switchByClick</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>switchByDblClick</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>collectionType</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>sourceHeader</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>targetHeader</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>DSFR list of the items of the value, with buttons reordering them; value written back in the new order.</description>
+        <tag-name>orderingList</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.OrderingList</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Label text (accessibility). Also used in validation messages.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>required</name><type>boolean</type></attribute>
+        <attribute><name>requiredMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converterMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>validatorMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converter</name><type>jakarta.faces.convert.Converter</type></attribute>
+        <attribute><name>validator</name><method-signature>void validate(jakarta.faces.context.FacesContext, jakarta.faces.component.UIComponent, java.lang.Object)</method-signature></attribute>
+        <attribute><name>valueChangeListener</name><method-signature>void valueChange(jakarta.faces.event.ValueChangeEvent)</method-signature></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><name>var</name><type>java.lang.String</type></attribute>
+        <attribute><description>Value of the item (with var).</description><name>itemValue</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Text of the item (with var).</description><name>itemLabel</name><type>java.lang.String</type></attribute>
+        <attribute><name>caption</name><type>java.lang.String</type></attribute>
+        <attribute><description>Lines (default 8).</description><name>size</name><type>int</type></attribute>
+        <attribute><description>Text of the button (default: Premier).</description><name>upTopText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Monter).</description><name>upText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Descendre).</description><name>downText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Text of the button (default: Dernier).</description><name>downBottomText</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>listWidth</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>listHeight</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>minListHeight</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>maxListHeight</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>collectionType</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>DSFR text field always editable (no in-place editing). defaultLabel: placeholder and, without label, accessible name.</description>
+        <tag-name>inplaceInput</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.InplaceInput</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Label text (accessibility). Also used in validation messages.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>required</name><type>boolean</type></attribute>
+        <attribute><name>requiredMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converterMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>validatorMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converter</name><type>jakarta.faces.convert.Converter</type></attribute>
+        <attribute><name>validator</name><method-signature>void validate(jakarta.faces.context.FacesContext, jakarta.faces.component.UIComponent, java.lang.Object)</method-signature></attribute>
+        <attribute><name>valueChangeListener</name><method-signature>void valueChange(jakarta.faces.event.ValueChangeEvent)</method-signature></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><name>defaultLabel</name><type>java.lang.String</type></attribute>
+        <attribute><name>placeholder</name><type>java.lang.String</type></attribute>
+        <attribute><name>maxlength</name><type>int</type></attribute>
+        <attribute><name>readonly</name><type>boolean</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>editEvent</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>showControls</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>saveOnBlur</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>inputWidth</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>tabindex</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>DSFR select always editable (no in-place editing). defaultLabel: first empty option.</description>
+        <tag-name>inplaceSelect</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.InplaceSelect</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Label text (accessibility). Also used in validation messages.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><name>required</name><type>boolean</type></attribute>
+        <attribute><name>requiredMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converterMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>validatorMessage</name><type>java.lang.String</type></attribute>
+        <attribute><name>converter</name><type>jakarta.faces.convert.Converter</type></attribute>
+        <attribute><name>validator</name><method-signature>void validate(jakarta.faces.context.FacesContext, jakarta.faces.component.UIComponent, java.lang.Object)</method-signature></attribute>
+        <attribute><name>valueChangeListener</name><method-signature>void valueChange(jakarta.faces.event.ValueChangeEvent)</method-signature></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><name>defaultLabel</name><type>java.lang.String</type></attribute>
+        <attribute><name>placeholder</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>editEvent</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>showControls</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>saveOnSelect</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>saveOnBlur</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>openOnEdit</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>inputWidth</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>listWidth</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>listHeight</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Bean Validation of a whole object (copy with the new values of the enclosed fields), after the fields. Messages for its client id.</description>
+        <tag-name>graphValidator</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.GraphValidator</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Object to validate.</description><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Validation groups: classes, or names separated by commas.</description><name>groups</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Summary of the messages.</description><name>summary</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>type</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>DSFR file upload: files sent by ajax once chosen, fileUploadListener called per file, then uploadcomplete behaviors.</description>
+        <tag-name>fileUpload</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.FileUpload</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrFileUploadHandler</handler-class>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>fileUploadListener</name><method-signature>void listener(fr.gouv.dsfr.faces.event.FileUploadEvent)</method-signature></attribute>
+        <attribute><description>Default: addLabel, else "Ajouter des fichiers".</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>addLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Default: the accepted formats.</description><name>hint</name><type>java.lang.String</type></attribute>
+        <attribute><description>Extensions or MIME types, separated by commas.</description><name>acceptedTypes</name><type>java.lang.String</type></attribute>
+        <attribute><name>maxFilesQuantity</name><type>int</type></attribute>
+        <attribute><description>Bytes, checked on the server.</description><name>maxFileSize</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>JavaScript run when a file has another format.</description><name>ontyperejected</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>listHeight</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>immediateUpload</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>noDuplicate</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>uploadLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>clearLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>clearAllLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>deleteLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>doneLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>sizeExceededLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>serverErrorLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onfilesubmit</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onuploadcomplete</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onclear</name><type>java.lang.String</type></attribute>
+    </tag>
 </facelet-taglib>

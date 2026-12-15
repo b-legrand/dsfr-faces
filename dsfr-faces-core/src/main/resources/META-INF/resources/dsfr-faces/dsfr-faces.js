@@ -7,6 +7,7 @@
  *                                                      // ('@first', '@prev', '@next', '@last' aussi)
  *   DsfrFaces.component('form-panel').switchPanel()     // dsfr:collapsiblePanel
  *   DsfrFaces.component('form-pb').setValue(40)         // dsfr:progressBar (getValue, enable, disable aussi)
+ *   DsfrFaces.component('form-menu').show(event)        // dsfr:contextMenu (hide aussi)
  *
  *   DsfrFaces.params(element, {nom: valeur})          // paramètres calculés dans le navigateur
  *                                                      // (a4j:param noEscape="true"), ajoutés au
@@ -110,6 +111,9 @@
       api.enable = function () { element.setAttribute('data-enabled', 'true'); startProgressBars(); };
       api.disable = function () { element.setAttribute('data-enabled', 'false'); };
       api.isEnabled = function () { return element.getAttribute('data-enabled') === 'true'; };
+    } else if (element.hasAttribute('data-dsfr-faces-context-menu')) {
+      api.show = function (event) { showContextMenu(element, event); };
+      api.hide = function () { element.hidden = true; };
     } else if (element.classList.contains('fr-accordion')) {
       api.switchPanel = function () {
         var button = element.querySelector('.fr-accordion__btn');
@@ -367,12 +371,273 @@
     var target = event.target;
     var item = target && target.closest ? target.closest('.dsfr-faces-dropdown__item') : null;
     closeDropdowns(item ? null : target, false);
+    closeContextMenus(item || !target || !target.closest ? null : target.closest('[data-dsfr-faces-context-menu]'),
+      false);
   });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && event.target && event.target.closest && event.target.closest('.dsfr-faces-dropdown')) {
+    if (event.key !== 'Escape' || !event.target || !event.target.closest) {
+      return;
+    }
+    if (event.target.closest('.dsfr-faces-dropdown')) {
       closeDropdowns(null, true);
     }
+    if (event.target.closest('[data-dsfr-faces-context-menu]')) {
+      closeContextMenus(null, true);
+    }
   });
+
+  // ------------------------------------------------------------------ dsfr:contextMenu
+
+  /** Target of a context menu: element of its data attribute, else its parent element. */
+  function contextTarget(menu) {
+    var id = menu.getAttribute('data-dsfr-faces-context-menu');
+    return (id && document.getElementById(id)) || menu.parentElement;
+  }
+
+  /** Hides the open context menus but `keep`; focusBack: focus back where it was before opening. */
+  function closeContextMenus(keep, focusBack) {
+    var open = document.querySelectorAll('[data-dsfr-faces-context-menu]:not([hidden])');
+    for (var i = 0; i < open.length; i++) {
+      if (open[i] === keep) {
+        continue;
+      }
+      open[i].hidden = true;
+      var back = open[i].dsfrReturnFocus;
+      if (focusBack && back && document.body.contains(back)) {
+        back.focus();
+      }
+    }
+  }
+
+  /** Opens the menu at the pointer (or under its target, from the keyboard), focus on the first item. */
+  function showContextMenu(menu, event) {
+    if (menu.getAttribute('data-disabled') === 'true') {
+      return;
+    }
+    closeDropdowns(null, false);
+    closeContextMenus(menu, false);
+    menu.dsfrReturnFocus = document.activeElement;
+    menu.hidden = false;
+    var x;
+    var y;
+    if (event && (event.clientX || event.clientY)) {
+      x = event.clientX;
+      y = event.clientY;
+    } else {
+      var rect = contextTarget(menu).getBoundingClientRect();
+      x = rect.left;
+      y = rect.bottom;
+    }
+    menu.style.left = Math.max(0, Math.min(x, window.innerWidth - menu.offsetWidth - 4)) + 'px';
+    menu.style.top = Math.max(0, Math.min(y, window.innerHeight - menu.offsetHeight - 4)) + 'px';
+    var first = menu.querySelector('a[href], button:not([disabled])');
+    if (first) {
+      first.focus();
+    }
+  }
+
+  function onContextEvent(event) {
+    var menus = document.querySelectorAll('[data-dsfr-faces-context-menu]');
+    for (var i = 0; i < menus.length; i++) {
+      var menu = menus[i];
+      var target = contextTarget(menu);
+      if (menu.getAttribute('data-show-event') === event.type && target && target.contains(event.target)
+        && !menu.contains(event.target)) {
+        event.preventDefault();
+        showContextMenu(menu, event);
+        return;
+      }
+    }
+  }
+
+  var contextEvents = {};
+
+  /** One document listener per show event used by the context menus of the page. */
+  function listenContextMenus() {
+    var menus = document.querySelectorAll('[data-dsfr-faces-context-menu]');
+    for (var i = 0; i < menus.length; i++) {
+      var type = menus[i].getAttribute('data-show-event') || 'contextmenu';
+      if (!contextEvents[type]) {
+        contextEvents[type] = true;
+        document.addEventListener(type, onContextEvent);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ dsfr:pickList, dsfr:orderingList
+
+  function selectedOptions(select) {
+    return Array.prototype.filter.call(select.options, function (o) { return o.selected; });
+  }
+
+  function moveOptions(options, to) {
+    options.forEach(function (o) { to.appendChild(o); });
+  }
+
+  /** Moves the selected options: top, up, down or bottom. */
+  function reorder(select, action) {
+    var selected = selectedOptions(select);
+    if (action === 'top') {
+      for (var i = selected.length - 1; i >= 0; i--) {
+        select.insertBefore(selected[i], select.firstChild);
+      }
+    } else if (action === 'bottom') {
+      moveOptions(selected, select);
+    } else if (action === 'up') {
+      selected.forEach(function (o) {
+        var previous = o.previousElementSibling;
+        if (previous && !previous.selected) {
+          select.insertBefore(o, previous);
+        }
+      });
+    } else if (action === 'down') {
+      selected.slice().reverse().forEach(function (o) {
+        var next = o.nextElementSibling;
+        if (next && !next.selected) {
+          select.insertBefore(next, o);
+        }
+      });
+    }
+  }
+
+  /** Hidden fields of the value from the chosen list, then change on the marker (client behaviors). */
+  function syncPickList(root) {
+    var target = root.querySelector('[data-list="target"]');
+    var values = root.querySelector('.dsfr-faces-pick-list__values');
+    var name = values.getAttribute('data-name');
+    values.textContent = '';
+    Array.prototype.forEach.call(target.options, function (o) {
+      var input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = o.value;
+      values.appendChild(input);
+    });
+    var marker = root.querySelector('[data-dsfr-faces-list-marker]');
+    if (marker) {
+      marker.dispatchEvent(new Event('change'));
+    }
+  }
+
+  function pickListAction(root, action) {
+    var source = root.querySelector('[data-list="source"]');
+    var target = root.querySelector('[data-list="target"]');
+    if (action === 'add') {
+      moveOptions(selectedOptions(source), target);
+    } else if (action === 'addAll') {
+      moveOptions(Array.prototype.slice.call(source.options), target);
+    } else if (action === 'remove') {
+      moveOptions(selectedOptions(target), source);
+    } else if (action === 'removeAll') {
+      moveOptions(Array.prototype.slice.call(target.options), source);
+    } else {
+      reorder(target, action);
+    }
+    syncPickList(root);
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest ? event.target.closest('[data-dsfr-faces-list-action]') : null;
+    var root = button ? button.closest('[data-dsfr-faces-pick-list]') : null;
+    if (root && root.getAttribute('data-disabled') !== 'true') {
+      pickListAction(root, button.getAttribute('data-dsfr-faces-list-action'));
+    }
+  });
+  // double click on an item of a pick list: moves it to the other list
+  document.addEventListener('dblclick', function (event) {
+    var option = event.target && event.target.closest ? event.target.closest('option') : null;
+    var select = option ? option.closest('select[data-list]') : null;
+    var root = select ? select.closest('[data-dsfr-faces-pick-list]') : null;
+    if (!root || !root.querySelector('[data-list="source"]') || root.getAttribute('data-disabled') === 'true') {
+      return;
+    }
+    option.selected = true;
+    pickListAction(root, select.getAttribute('data-list') === 'source' ? 'add' : 'remove');
+  });
+
+  // ------------------------------------------------------------------ dsfr:fileUpload
+
+  var uploadCounts = {};
+
+  /** Error of the browser checks in the messages of the group (empty text: clears them). */
+  function uploadMessage(group, text) {
+    var messages = document.getElementById(group.id + '-messages');
+    if (!messages) {
+      return;
+    }
+    messages.textContent = '';
+    if (text) {
+      var p = document.createElement('p');
+      p.className = 'fr-message fr-message--error';
+      p.textContent = text;
+      messages.appendChild(p);
+    }
+  }
+
+  function accepts(accepted, file) {
+    var name = file.name.toLowerCase();
+    var type = (file.type || '').toLowerCase();
+    return !accepted.length || accepted.some(function (t) {
+      if (t.charAt(0) === '.') {
+        return name.slice(-t.length) === t;
+      }
+      return t.slice(-2) === '/*' ? type.indexOf(t.slice(0, -1)) === 0 : type === t;
+    });
+  }
+
+  /**
+   * Files chosen: checks the formats and the number, then sends them by an ajax request (multipart form,
+   * execute and render the group), then runs the uploadcomplete behaviors.
+   */
+  function onUploadChange(event) {
+    var input = event.target;
+    var group = input && input.closest ? input.closest('[data-dsfr-faces-file-upload]') : null;
+    if (!group || input.type !== 'file' || !input.files || !input.files.length || !window.faces || !input.form) {
+      return;
+    }
+    var id = group.id;
+    var files = Array.prototype.slice.call(input.files);
+    var accepted = (group.getAttribute('data-accepted') || '').split(',').filter(Boolean);
+    var rejected = files.filter(function (f) { return !accepts(accepted, f); });
+    if (rejected.length) {
+      var onrejected = group.getAttribute('data-ontyperejected');
+      if (onrejected) {
+        new Function('event', onrejected).call(group, event);
+      }
+      uploadMessage(group, 'Format de fichier non accepté : '
+        + rejected.map(function (f) { return f.name; }).join(', '));
+      input.value = '';
+      return;
+    }
+    var max = parseInt(group.getAttribute('data-max-files'), 10);
+    var count = uploadCounts[id] || 0;
+    if (max > 0 && count + files.length > max) {
+      uploadMessage(group, max === 1 ? 'Un seul fichier peut être ajouté.'
+        : 'Au plus ' + max + ' fichiers peuvent être ajoutés.');
+      input.value = '';
+      return;
+    }
+    uploadMessage(group, null);
+    input.form.enctype = 'multipart/form-data';
+    input.form.encoding = 'multipart/form-data';
+    window.faces.ajax.request(input, event, {
+      execute: id,
+      render: id,
+      onevent: function (data) {
+        if (data.status !== 'success') {
+          return;
+        }
+        uploadCounts[id] = count + files.length;
+        var current = document.getElementById(id);
+        var code = current && current.getAttribute('data-onuploadcomplete');
+        if (code) {
+          new Function('event', code).call(current, { type: 'uploadcomplete' });
+        }
+      }
+    });
+  }
+
+  document.addEventListener('change', onUploadChange);
 
   // ------------------------------------------------------------------ dsfr:tooltip
 
@@ -396,6 +661,7 @@
 
   /** After the page load and each ajax update. */
   function refresh() {
+    listenContextMenus();
     linkTooltips();
     showNotifications();
     startProgressBars();

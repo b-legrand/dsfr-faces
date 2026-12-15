@@ -24,7 +24,7 @@ import java.util.Map;
  */
 public abstract class DsfrFieldRendererBase extends DsfrInputRendererBase {
 
-    protected static final Map<String, String> DOM_EVENTS = Map.of("valueChange", "change");
+    protected static final Map<String, String> DOM_EVENTS = Map.of("valueChange", "change", "dirty", "input");
 
     /** Group kind: input (fr-input-group) or select (fr-select-group). */
     protected abstract String groupKind();

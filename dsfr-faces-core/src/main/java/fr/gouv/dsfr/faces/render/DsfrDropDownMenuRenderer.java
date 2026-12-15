@@ -65,7 +65,8 @@ public class DsfrDropDownMenuRenderer extends DsfrRendererBase {
         w.endElement("div");
     }
 
-    private static void writeList(FacesContext context, ResponseWriter w, UIComponent parent) throws IOException {
+    /** List of the items, groups and separators of a menu (also used by dsfr:contextMenu). */
+    static void writeList(FacesContext context, ResponseWriter w, UIComponent parent) throws IOException {
         w.startElement("ul", null);
         w.writeAttribute("class", "dsfr-faces-dropdown__list", null);
         for (UIComponent child : parent.getChildren()) {

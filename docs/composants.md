@@ -40,6 +40,12 @@ Les exemples de HTML généré supposent `jakarta.faces.SEPARATOR_CHAR` = `-` et
 | [`dsfr:toolbar`, `dsfr:toolbarGroup`](#dsfrtoolbar-et-dsfrtoolbargroup) | Barre d'outils (sans équivalent DSFR) | `rich:toolbar`, `rich:toolbarGroup` |
 | [`dsfr:dropDownMenu`, `dsfr:menuItem`, `dsfr:menuGroup`, `dsfr:menuSeparator`](#dsfrdropdownmenu-menu-déroulant-bêta) | Menu déroulant (DSFR **bêta**) | `rich:dropDownMenu`, `rich:menuItem`, `rich:menuGroup`, `rich:menuSeparator` |
 | [`dsfr:panelMenu`, `dsfr:panelMenuGroup`, `dsfr:panelMenuItem`](#dsfrpanelmenu) | Menu latéral | `rich:panelMenu`, `rich:panelMenuGroup`, `rich:panelMenuItem` |
+| [`dsfr:contextMenu`](#dsfrcontextmenu) | Menu contextuel (menu déroulant DSFR **bêta**) | `rich:contextMenu` |
+| [`dsfr:editor`](#dsfreditor) | Zone de texte (rendu dégradé) | `rich:editor` |
+| [`dsfr:inplaceInput`, `dsfr:inplaceSelect`](#dsfrinplaceinput-et-dsfrinplaceselect) | Champ, liste déroulante (toujours modifiables) | `rich:inplaceInput`, `rich:inplaceSelect` |
+| [`dsfr:pickList`, `dsfr:orderingList`](#dsfrpicklist-et-dsfrorderinglist) | Listes de choix et liste ordonnée (sans équivalent DSFR) | `rich:pickList`, `rich:orderingList` |
+| [`dsfr:fileUpload`](#dsfrfileupload) | Ajout de fichiers | `rich:fileUpload` |
+| [`dsfr:graphValidator`](#dsfrgraphvalidator) | Validation d'un objet entier (Bean Validation) | `rich:graphValidator` |
 | [`dsfr:skiplinks`](#dsfrskiplinks) | Liens d'évitement | — |
 | [`dsfr:header`, `dsfr:navigation`](#dsfrheader) | En-tête, navigation principale (sous-menus) | — |
 | [`dsfr:breadcrumb`](#dsfrbreadcrumb) | Fil d'Ariane | — |
@@ -606,6 +612,96 @@ au plus) et `dsfr:panelMenuItem` (mêmes attributs que `dsfr:menuItem`, plus `na
 - Les groupes s'ouvrent et se ferment dans le navigateur (`groupMode` ignoré) ; `expanded="true"` déplie
   un groupe au chargement. Les attributs d'icônes RichFaces sont ignorés.
 
+## `dsfr:contextMenu`
+
+Menu ouvert par-dessus la page, au pointeur, sur un événement de sa cible : `target` (identifiant, recherche à
+la RichFaces), le composant parent par défaut. `showEvent` vaut `contextmenu` par défaut : clic droit, touche
+Menu ou Maj+F10. Mêmes éléments et même rendu que [`dsfr:dropDownMenu`](#dsfrdropdownmenu-menu-déroulant-bêta)
+(composant **bêta** du DSFR), sans bouton déclencheur.
+
+- À l'ouverture, le focus va sur le premier élément. Échap ferme le menu et rend le focus à l'élément qui
+  l'avait ; un clic à l'extérieur ou sur un élément le ferme aussi.
+- `mode` : mode par défaut des éléments (`server`, `ajax`, `client`).
+- API JavaScript : `DsfrFaces.component(id).show(event)` (au pointeur de l'événement, sinon sous la cible) et
+  `.hide()`.
+- `attached`, `direction`, `jointPoint`, `hideDelay`… sont acceptés et ignorés.
+
+## `dsfr:editor`
+
+Le DSFR n'a pas d'éditeur de texte riche : `dsfr:editor` (`rich:editor`, CKEditor) est une zone de texte DSFR
+(`textarea.fr-input`, 10 lignes par défaut), où la valeur HTML est modifiée telle quelle. Mêmes attributs que
+`dsfr:inputTextarea` (`label`, `hint`, `rows`…). Événements de comportement : ceux des champs, plus `dirty`
+(contenu modifié), envoyé à chaque saisie. La facette `config`, `toolbar`, `skin`, `lang`, `width` et
+`height` sont acceptés et ignorés.
+
+À vérifier après migration : la valeur reste du HTML saisi par l'utilisateur, à assainir côté serveur avant de
+l'afficher avec `escape="false"`.
+
+## `dsfr:inplaceInput` et `dsfr:inplaceSelect`
+
+Le DSFR n'a pas d'édition sur place : un texte qui devient un champ au clic n'est ni visible comme champ ni
+atteignable au clavier. `dsfr:inplaceInput` est donc un `dsfr:inputText` et `dsfr:inplaceSelect` un
+`dsfr:selectOneMenu`, toujours modifiables. `defaultLabel` devient le texte indicatif (`placeholder`) du champ,
+ou la première option vide de la liste ; sans `label`, il sert aussi de nom accessible au champ
+(`aria-label`). `editEvent`, `showControls`, `saveOnBlur`, `saveOnSelect`, `openOnEdit`… sont acceptés et
+ignorés.
+
+## `dsfr:pickList` et `dsfr:orderingList`
+
+Sans équivalent DSFR. Les listes sont des `select multiple` natifs (`fr-select`, accessibles au clavier et aux
+lecteurs d'écran) avec des boutons DSFR secondaires ; `dsfr-faces.js` déplace les options et tient à jour la
+valeur envoyée (champs cachés, dans l'ordre).
+
+- `dsfr:pickList` (`UISelectMany`) : liste des éléments disponibles (`sourceCaption`), boutons Ajouter, Tout
+  ajouter, Retirer, Tout retirer, liste des éléments choisis (`targetCaption`). Un double clic déplace aussi un
+  élément. `orderable="true"` ajoute Premier, Monter, Descendre, Dernier. Éléments : `f:selectItems`. Valeur :
+  les éléments choisis, dans l'ordre de la seconde liste (tableau, `List`, `Set`…, convertis comme
+  `dsfr:selectManyCheckbox`).
+- `dsfr:orderingList` : une liste des éléments de la valeur elle-même (`var`, `itemValue`, `itemLabel`), ou de
+  `f:selectItems`, avec les boutons d'ordre ; la valeur est réécrite dans le nouvel ordre.
+- Avec `var` et des enfants `rich:column`, le texte d'un élément est celui de ses colonnes, séparées par « – »
+  (les images et la mise en forme des colonnes sont perdues).
+- `label`, `hint` : titre du groupe ; `size` : nombre de lignes des listes (8 par défaut) ; textes des boutons :
+  `addText`, `addAllText`, `removeText`, `removeAllText`, `upTopText`, `upText`, `downText`, `downBottomText`.
+- `f:ajax` / `a4j:ajax` : l'événement par défaut (`valueChange`) part à chaque déplacement.
+- `listWidth`, `listHeight`, `switchByClick`… sont acceptés et ignorés.
+
+## `dsfr:fileUpload`
+
+Ajout de fichiers du DSFR (`fr-upload-group`). Les fichiers choisis partent aussitôt par une requête ajax
+multipart (`dsfr-faces.js` donne au formulaire l'encodage `multipart/form-data`) ; `fileUploadListener` est
+appelé une fois par fichier, avec un `fr.gouv.dsfr.faces.event.FileUploadEvent`
+(`getUploadedFile()` : `getName()`, `getContentType()`, `getSize()`, `getData()`, `getInputStream()`). Puis
+les comportements de l'événement `uploadcomplete` s'exécutent (`<f:ajax event="uploadcomplete" render="…"/>`).
+
+| Attribut | Rôle |
+|---|---|
+| `label` (ou `addLabel`), `hint` | « Ajouter des fichiers » et les formats acceptés par défaut |
+| `acceptedTypes` | Extensions (`jpg` ou `.jpg`) ou types MIME, séparés par des virgules ; vérifiés dans le navigateur (attribut `accept`, `ontyperejected`) et sur le serveur |
+| `maxFilesQuantity` | Nombre de fichiers, vérifié dans le navigateur |
+| `maxFileSize` | Taille maximale en octets, vérifiée sur le serveur |
+| `ontyperejected` | JavaScript exécuté quand un fichier a un autre format |
+
+La servlet doit accepter les requêtes multipart : la `FacesServlet` standard porte `@MultipartConfig`. Le
+contenu est lu en mémoire. `listHeight`, `immediateUpload`, `noDuplicate` et les libellés des boutons
+RichFaces sont acceptés et ignorés.
+
+## `dsfr:graphValidator`
+
+Validation Bean Validation d'un objet entier (`value`), après celle des champs qu'il contient : contraintes
+qui portent sur plusieurs champs (contrainte de classe, `@AssertTrue` sur un getter qui compare deux champs).
+
+Une fois les champs valides, une copie de l'objet reçoit leurs nouvelles valeurs, puis elle est validée : le
+modèle n'est mis à jour que si la copie est valide. La copie se fait par `clone()` public, sinon par une
+nouvelle instance de la classe (constructeur sans argument) dont les propriétés lisibles et modifiables sont
+recopiées ; pour un bean CDI, c'est la classe du bean, pas celle du proxy. Sans copie possible, l'objet est
+validé après la mise à jour du modèle, comme le fait RichFaces.
+
+Chaque violation est un message d'erreur pour l'identifiant client du composant (`dsfr:messages for="gv"`) ;
+`summary` remplace son résumé. `groups` : classes de groupes, ou leurs noms séparés par des virgules. Il faut
+une implémentation de Bean Validation (fournie par les serveurs Jakarta EE ; sur Tomcat, ajouter Hibernate
+Validator) ; sans elle, un avertissement est journalisé et rien n'est validé.
+
 ## Mise en page : `dsfr:skiplinks`, `dsfr:header`, `dsfr:navigation`, `dsfr:breadcrumb`, `dsfr:footer`
 
 Ce sont les composants de mise en page du DSFR, sans équivalent RichFaces. Les liens d'évitement, l'en-tête
@@ -750,6 +846,7 @@ Le bas du pied de page n'est pas rendu s'il n'a ni lien ni mention.
 | `DsfrFaces.component(id).switchToItem(nom)` | `dsfr:tabPanel`, `dsfr:accordion`, `dsfr:togglePanel` ; `nom` peut aussi valoir `@first`, `@prev`, `@next` ou `@last` |
 | `DsfrFaces.component(id).switchPanel()` | `dsfr:collapsiblePanel` |
 | `DsfrFaces.component(id).setValue(v)` / `.getValue()` / `.enable()` / `.disable()` | `dsfr:progressBar` |
+| `DsfrFaces.component(id).show(event)` / `.hide()` | `dsfr:contextMenu` |
 
 La couche de compatibilité ajoute `RichFaces.component(id)`, qui délègue à `DsfrFaces.component(id)`.
 

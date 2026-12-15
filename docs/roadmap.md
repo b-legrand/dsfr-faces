@@ -44,10 +44,23 @@ latéral DSFR), `rich:validator` (validation serveur en ajax, sans validation c�
 `richfaces-menus.spec.ts`. Sur le showcase RichFaces, les pages migrables par le `sed` seul passent de 81 à
 101 sur 131.
 
-Lot suivant proposé, d'après ce même inventaire (pages encore bloquées) : `a4j:push` (`f:websocket`),
-`rich:editor`, `rich:contextMenu` (même rendu que le menu déroulant), `rich:hashParam`, `a4j:mediaOutput`,
-`rich:pickList` / `orderingList`, `rich:graphValidator` (`f:validateWholeBean`), `rich:inplaceInput` /
-`inplaceSelect`, `rich:fileUpload` (ajout de fichier DSFR).
+Troisième lot (✅) : `rich:editor` (zone de texte DSFR, rendu dégradé), `rich:inplaceInput` /
+`inplaceSelect` (champs toujours modifiables), `rich:pickList` / `orderingList` (`select multiple` natifs et
+boutons DSFR), `rich:graphValidator` (Bean Validation sur une copie de l'objet), `rich:fileUpload` (ajout de
+fichiers DSFR, envoi ajax multipart), `rich:contextMenu` (rendu du menu déroulant bêta, au pointeur),
+`rich:hashParam`, `a4j:push` (websocket Faces standard, `PushContext` côté serveur) et `a4j:mediaOutput`
+(URL de ressource, `createContent` hors de la vue). Pages `richfaces/saisie-avancee.xhtml` et
+`richfaces/medias.xhtml`, testées par `richfaces-advanced.spec.ts` et `richfaces-media.spec.ts`. Le runtime de
+test Tomcat / MyFaces reçoit Hibernate Validator (Bean Validation, fourni par GlassFish). Sur le showcase
+RichFaces, les pages migrables par le `sed` seul passent de 101 à 118 sur 131.
+
+Lot suivant proposé, d'après ce même inventaire (13 pages encore bloquées) : `rich:tree` / `treeNode` /
+`treeModelAdaptor` / `treeModelRecursiveAdaptor` (4 pages : arbre accessible, `fr-sidemenu` imbriqué ou
+`details`), `rich:columnGroup` / `collapsibleSubTable` / `collapsibleSubTableToggler` (2 pages : en-têtes
+groupés de `fr-table`), `rich:dragSource` / `dropTarget` / `dragIndicator` (2 pages : glisser-déposer, avec
+une alternative au clavier), `rich:chart*` (2 pages : pas de graphique DSFR, bibliothèque tierce ou tableau
+de données), `rich:hotKey` (raccourcis clavier), `rich:jQuery` (JavaScript à réécrire, probablement pas pris
+en charge).
 
 ## Phase 0 : fondations (v0.1)
 

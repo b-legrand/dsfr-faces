@@ -265,6 +265,33 @@ public abstract class DsfrRendererBase extends Renderer {
     }
 
     /**
+     * Scripts of the client behaviors attached to {@code event}, joined, or {@code null}: for events fired by
+     * dsfr-faces.js rather than by a DOM attribute (rendered in a data attribute, run with the element as
+     * {@code this} and an {@code event} object).
+     *
+     * @param sourceId id of the element sent as {@code jakarta.faces.source} (the component client id)
+     */
+    public static String behaviorScript(FacesContext context, UIComponent component, String event, String sourceId) {
+        if (!(component instanceof ClientBehaviorHolder holder)) {
+            return null;
+        }
+        List<ClientBehavior> behaviors = holder.getClientBehaviors().get(event);
+        if (behaviors == null || behaviors.isEmpty()) {
+            return null;
+        }
+        ClientBehaviorContext bc = ClientBehaviorContext.createClientBehaviorContext(
+                context, component, event, sourceId, Collections.emptyList());
+        StringBuilder js = new StringBuilder();
+        for (ClientBehavior behavior : behaviors) {
+            String script = behavior.getScript(bc);
+            if (!isBlank(script)) {
+                js.append(js.isEmpty() ? "" : ";").append(script);
+            }
+        }
+        return js.isEmpty() ? null : js.toString();
+    }
+
+    /**
      * Request parameters of a command's ajax action: its {@code UIParameter} children ({@code f:param},
      * {@code a4j:param}), sent with the request by the Faces implementation.
      * <p>

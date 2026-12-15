@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--
+    Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
+    Phase 3, troisième lot : rich:fileUpload, a4j:mediaOutput, a4j:push, rich:contextMenu, rich:hashParam.
+    Publiée sous /richfaces/medias.xhtml.
+-->
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:rich="http://richfaces.org/rich"
+      xmlns:a4j="http://richfaces.org/a4j">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Fichiers, médias et menus contextuels RichFaces migrés</title>
+</h:head>
+<h:body>
+    <main class="fr-container fr-my-6w" id="content" role="main">
+        <h1>Fichiers, médias et menus contextuels RichFaces</h1>
+
+        <!-- ============================================================ fileUpload, mediaOutput -->
+        <h:form id="files">
+            <h2>Ajout de fichiers</h2>
+            <rich:fileUpload fileUploadListener="#{mediaDemo.listener}" id="upload"
+                             acceptedTypes=".jpg, .gif, .png, .bmp" maxFilesQuantity="3"
+                             ontyperejected="document.getElementById('rejected').hidden = false;">
+                <a4j:ajax event="uploadcomplete" execute="@none" render="info"/>
+            </rich:fileUpload>
+            <p id="rejected" hidden="hidden">Seuls les fichiers JPG, GIF, PNG et BMP sont acceptés.</p>
+            <h:panelGroup id="info" layout="block">
+                <rich:panel>
+                    <f:facet name="header">
+                        <h:outputText value="Fichiers reçus"/>
+                    </f:facet>
+                    <h:outputText id="noFiles" value="Aucun fichier reçu" rendered="#{mediaDemo.size == 0}"/>
+                    <rich:dataGrid id="received" columns="2" value="#{mediaDemo.files}" var="file" rowKeyVar="row">
+                        <rich:panel>
+                            <h:panelGrid columns="2">
+                                <a4j:mediaOutput id="thumb" element="img" mimeType="image/png"
+                                                 createContent="#{mediaPainter.paint}" value="#{file}"
+                                                 style="width:100px; height:100px;" cacheable="false">
+                                    <f:param value="#{mediaDemo.timeStamp}" name="time"/>
+                                </a4j:mediaOutput>
+                                <h:panelGrid columns="2">
+                                    <h:outputText value="Nom :"/>
+                                    <h:outputText id="fileName" value="#{file.name}"/>
+                                    <h:outputText value="Taille (octets) :"/>
+                                    <h:outputText id="fileSize" value="#{file.size}"/>
+                                </h:panelGrid>
+                            </h:panelGrid>
+                        </rich:panel>
+                    </rich:dataGrid>
+                </rich:panel>
+                <a4j:commandButton id="clear" action="#{mediaDemo.clear}" render="info, upload"
+                                   value="Effacer les fichiers" rendered="#{mediaDemo.size > 0}"/>
+            </h:panelGroup>
+        </h:form>
+
+        <h:form id="media">
+            <h2>Image générée</h2>
+            <h:panelGrid columns="3">
+                <h:outputLabel for="color" value="Couleur"/>
+                <h:selectOneMenu id="color" value="#{mediaDemo.color}">
+                    <f:selectItem itemLabel="Bleu France" itemValue="#000091"/>
+                    <f:selectItem itemLabel="Rouge Marianne" itemValue="#e1000f"/>
+                </h:selectOneMenu>
+                <a4j:commandButton id="process" value="Générer l'image" render="square" execute="@form"/>
+            </h:panelGrid>
+            <a4j:mediaOutput element="img" cacheable="false" id="square" createContent="#{mediaPainter.drawSquare}"
+                             value="#{mediaDemo.color}" mimeType="image/svg+xml" alt="Carré de la couleur choisie"/>
+            <a4j:mediaOutput id="download" createContent="#{mediaPainter.drawSquare}" value="#{mediaDemo.color}"
+                             mimeType="image/svg+xml">Télécharger le carré</a4j:mediaOutput>
+        </h:form>
+
+        <!-- ============================================================ push -->
+        <h:form id="push">
+            <h2>Messages du serveur</h2>
+            <a4j:push id="news" address="dsfrNews"
+                      onsubscribed="document.getElementById('pushState').textContent = 'connecté'"
+                      ondataavailable="var li = document.createElement('li'); li.textContent = event.rf.data; document.getElementById('messages').prepend(li);">
+                <a4j:ajax event="dataavailable" render="last"/>
+            </a4j:push>
+            <p>État : <span id="pushState">déconnecté</span></p>
+            <ul id="messages"></ul>
+            <a4j:outputPanel id="last" layout="block">Dernier message : #{pushDemo.last}</a4j:outputPanel>
+            <a4j:commandButton id="publish" value="Publier un message" action="#{pushDemo.publish}"/>
+        </h:form>
+
+        <!-- ============================================================ contextMenu, hashParam -->
+        <h:form id="ctx">
+            <h2>Menus contextuels</h2>
+            <rich:panel id="zone" header="Zone avec menu contextuel">
+                <p id="zoneText">Clic droit, touche Menu ou Maj+F10 dans cette zone.</p>
+            </rich:panel>
+            <rich:contextMenu id="menu" target="zone" mode="ajax">
+                <rich:menuItem id="copy" label="Copier" action="#{mediaDemo.act('Copier')}" render="action"/>
+                <rich:menuItem id="paste" label="Coller" action="#{mediaDemo.act('Coller')}" render="action"
+                               icon="fr-icon-clipboard-line"/>
+                <rich:menuSeparator/>
+                <rich:menuItem id="bold" label="Mettre en gras" mode="client"
+                               onclick="document.getElementById('zoneText').classList.add('fr-text--bold')"/>
+            </rich:contextMenu>
+            <h:outputText id="action" value="Action : #{mediaDemo.action}"/>
+
+            <p><h:outputText id="clickTarget" value="Cliquez sur ce texte pour ouvrir un autre menu."/></p>
+            <rich:contextMenu id="clickMenu" target="clickTarget" mode="client" showEvent="click">
+                <rich:menuItem id="about" label="À propos"
+                               onclick="document.getElementById('aboutText').hidden = false"/>
+            </rich:contextMenu>
+            <p id="aboutText" hidden="hidden">Menu ouvert par un clic.</p>
+
+            <h2>Fenêtre positionnée</h2>
+            <h:commandButton id="showPopup" value="Afficher la fenêtre">
+                <rich:componentControl target="pp" operation="show">
+                    <a4j:param noEscape="true" value="event"/>
+                    <rich:hashParam>
+                        <f:param name="width" value="500"/>
+                        <f:param name="height" value="300"/>
+                        <a4j:param noEscape="true" name="left" value="(window.innerWidth/2)-250"/>
+                    </rich:hashParam>
+                </rich:componentControl>
+            </h:commandButton>
+        </h:form>
+        <rich:popupPanel id="pp" header="Fenêtre ouverte par rich:componentControl et rich:hashParam">
+            <p>Taille et position sont décidées par le DSFR.</p>
+            <h:outputLink value="#" onclick="#{rich:component('pp')}.hide(); return false;">Fermer</h:outputLink>
+        </rich:popupPanel>
+    </main>
+</h:body>
+</html>

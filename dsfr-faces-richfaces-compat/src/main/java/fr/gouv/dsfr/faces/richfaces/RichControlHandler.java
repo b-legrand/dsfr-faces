@@ -82,16 +82,44 @@ public class RichControlHandler extends TagHandler {
             for (FaceletHandler child : composite.getHandlers()) {
                 params.addAll(params(ctx, child));
             }
+        } else if (handler instanceof RichHashParamHandler hash) {
+            List<RichComponentControl.Entry> entries = new ArrayList<>();
+            hashEntries(ctx, hash.children(), entries);
+            params.add(new RichComponentControl.Param(new RichComponentControl.Hash(entries), true));
         } else if (handler instanceof DelegatingMetaTagHandler meta && "param".equals(meta.getTag().getLocalName())) {
             Tag param = meta.getTag();
-            TagAttribute value = param.getAttributes().get("value");
-            TagAttribute noEscape = param.getAttributes().get("noEscape");
-            Object v = value == null ? null
-                    : value.isLiteral() ? value.getValue() : value.getValueExpression(ctx, Object.class);
+            Object v = value(ctx, param);
             if (v != null) {
-                params.add(new RichComponentControl.Param(v, noEscape != null && noEscape.getBoolean(ctx)));
+                params.add(new RichComponentControl.Param(v, noEscape(ctx, param)));
             }
         }
         return params;
+    }
+
+    /** Named a4j:param / f:param children of a rich:hashParam. */
+    private static void hashEntries(FaceletContext ctx, FaceletHandler handler, List<RichComponentControl.Entry> entries) {
+        if (handler instanceof CompositeFaceletHandler composite) {
+            for (FaceletHandler child : composite.getHandlers()) {
+                hashEntries(ctx, child, entries);
+            }
+        } else if (handler instanceof DelegatingMetaTagHandler meta && "param".equals(meta.getTag().getLocalName())) {
+            Tag param = meta.getTag();
+            TagAttribute name = param.getAttributes().get("name");
+            Object v = value(ctx, param);
+            if (name != null && v != null) {
+                entries.add(new RichComponentControl.Entry(name.getValue(ctx), v, noEscape(ctx, param)));
+            }
+        }
+    }
+
+    private static Object value(FaceletContext ctx, Tag param) {
+        TagAttribute value = param.getAttributes().get("value");
+        return value == null ? null
+                : value.isLiteral() ? value.getValue() : value.getValueExpression(ctx, Object.class);
+    }
+
+    private static boolean noEscape(FaceletContext ctx, Tag param) {
+        TagAttribute noEscape = param.getAttributes().get("noEscape");
+        return noEscape != null && noEscape.getBoolean(ctx);
     }
 }

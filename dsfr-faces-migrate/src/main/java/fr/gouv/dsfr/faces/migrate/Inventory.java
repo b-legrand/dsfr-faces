@@ -96,7 +96,9 @@ final class Inventory {
             Map.entry("a4j:queue", "file d'attente : à ignorer (feuille de route)"),
             Map.entry("a4j:attachQueue", "file d'attente : à ignorer (feuille de route)"),
             Map.entry("a4j:log", "à supprimer"),
-            Map.entry("a4j:push", "f:websocket (feuille de route)"));
+            // Java classes with a dsfr-faces equivalent (rich:fileUpload)
+            Map.entry("org.richfaces.event.FileUploadEvent", "fr.gouv.dsfr.faces.event.FileUploadEvent"),
+            Map.entry("org.richfaces.model.UploadedFile", "fr.gouv.dsfr.faces.model.UploadedFile"));
 
     private static final Set<String> SKIPPED_DIRECTORIES = Set.of(".git", "target", "build", "node_modules",
             ".idea", ".gradle", ".svn");
