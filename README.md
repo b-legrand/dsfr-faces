@@ -26,7 +26,7 @@ Les balises gardent leurs noms et leurs attributs RichFaces (`dsfr:dataTable`, `
 `dsfr:tabPanel`…), mais produisent du HTML DSFR accessible. Voir
 [docs/migration-richfaces.md](docs/migration-richfaces.md).
 
-> **État : v0.1.** 78 composants `dsfr:` (champs, curseur, saisie assistée, listes, cases, interrupteur, mot de passe, date,
+> **État : v0.2.** 78 composants `dsfr:` (champs, curseur, saisie assistée, listes, cases, interrupteur, mot de passe, date,
 > zone d'édition, listes de choix et ordonnées, ajout de fichiers, validation d'objet, arbre, glisser-déposer,
 > raccourcis clavier, tableau triable (en-têtes groupés, sous-tableaux) et pagination, données de graphique,
 > liste et grille de données, modale, onglets, accordéons, panneau à bascule, panneau,

@@ -24,8 +24,8 @@ fixe la version publiée.
 
 ```sh
 git switch main && git pull
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 Le workflow :
@@ -50,7 +50,7 @@ Aucun secret à configurer : le workflow utilise le `GITHUB_TOKEN` (permissions 
 Après la release, passer `main` à la version suivante :
 
 ```sh
-mvn versions:set -DnewVersion=0.2.0-SNAPSHOT -DgenerateBackupPoms=false -DprocessAllModules=true
+mvn versions:set -DnewVersion=0.3.0-SNAPSHOT -DgenerateBackupPoms=false -DprocessAllModules=true
 ```
 
 GitHub Packages refuse de republier une version existante. Pour refaire une version ratée, supprimer la
@@ -97,7 +97,7 @@ GitHub (*personal access token* classique) avec la permission `read:packages`.
   <dependency>
     <groupId>fr.gouv.dsfr</groupId>
     <artifactId>dsfr-faces-richfaces-compat</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
   </dependency>
 </dependencies>
 ```

@@ -6,6 +6,15 @@ But final : migrer une application RichFaces vers le DSFR avec une seule command
 
 Légende : ✅ fait · 🟡 partiel · ⬜ à faire
 
+## Versions
+
+| Version | Contenu |
+|---|---|
+| **0.1.0** (publiée) | Fondations, composants DSFR de la phase 2, kit de rendu `h:`, compatibilité RichFaces P1, migration facultative `dsfr:field`. |
+| **0.2.0** (prochaine) | Balises `a4j:` P2, inventaire avant migration, mise en page DSFR, MyFaces dans la matrice e2e, phase 3 (quatre lots, écouteurs, saisie dans les sous-tableaux, colonnes groupées dans le corps) : 130 pages sur 131 du showcase RichFaces 4.5 migrables par le `sed` seul. Voir [CHANGELOG.md](../CHANGELOG.md). |
+| **0.3.0** | Graphiques DSFR pour `rich:chart` (paquet DSFR Chart, module facultatif) : voir [plan-graphiques.md](plan-graphiques.md). |
+| 1.0.0 | Après la migration d'une ou deux applications métier réelles, quand l'API publique (classes Java, attributs, extensions) a tenu. |
+
 ## Prochaines priorités (après la 0.1.0)
 
 Une page migrée par le `sed` qui contient une balise `rich:` ou `a4j:` non couverte ne se charge pas du
@@ -25,7 +34,7 @@ tout. L'ordre proposé suit donc ce qui casse le plus de pages :
    bibliothèque. Seul le message « champ obligatoire » par défaut diffère entre les implémentations : le
    showcase le fixe dans son `message-bundle`.
 
-## Phase 3 en cours
+## Phase 3 (0.2.0)
 
 Premier lot (✅), choisi d'après l'inventaire du showcase RichFaces 4.5 : `rich:focus`, `rich:placeholder`,
 `rich:componentControl`, `rich:togglePanel` / `togglePanelItem` / `toggleControl`, `rich:autocomplete`
@@ -82,7 +91,7 @@ Suite proposée :
 
 - Lancer l'inventaire sur une application métier réelle et traiter ce qu'il remonte (attributs non déclarés,
   JavaScript `RichFaces.*`, classes Java `org.richfaces`).
-- Graphiques DSFR (paquet DSFR Chart) pour `rich:chart`, en plus du tableau de données (bonus) : voir
+- **0.3.0 :** graphiques DSFR (paquet DSFR Chart) pour `rich:chart`, en plus du tableau de données : voir
   [plan-graphiques.md](plan-graphiques.md).
 
 ## Phase 0 : fondations (v0.1)

@@ -133,7 +133,7 @@ On ne peut pas garder RichFaces pour `a4j:` (ni pour le reste) sous Jakarta Face
 <dependency>
   <groupId>fr.gouv.dsfr</groupId>
   <artifactId>dsfr-faces-richfaces-compat</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 

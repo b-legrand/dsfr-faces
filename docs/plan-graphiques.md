@@ -1,6 +1,6 @@
 # Plan : vrais graphiques pour `rich:chart` (bonus)
 
-> État : **plan, non commencé.** Aujourd'hui, `dsfr:chart` (et `rich:chart` après le `sed`) produit un
+> État : **plan, non commencé.** Version visée : **0.3.0**. Aujourd'hui, `dsfr:chart` (et `rich:chart` après le `sed`) produit un
 > tableau DSFR des données. Ce plan ajoute un graphique DSFR Chart **en plus** de ce tableau, de façon
 > facultative.
 
