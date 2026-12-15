@@ -735,7 +735,41 @@ les groupes du menu latéral DSFR. Les nœuds dépliés sont envoyés avec chaqu
   rafraîchit l'arbre, ou les comportements de l'événement `selectionchange`), `server` (envoi du formulaire),
   `none`. Le nœud sélectionné est un lien marqué `aria-current="true"` ; `selectionChangeListener` reçoit un
   `fr.gouv.dsfr.faces.event.TreeSelectionChangeEvent` (`getOldSelection()`, `getNewSelection()` : clés).
-- `toggleType` est ignoré (tout est rendu, dépliage dans le navigateur), comme les icônes RichFaces.
+- Tout est rendu et le dépliage se fait dans le navigateur. Avec des écouteurs d'ouverture (`toggleListener`
+  de l'arbre ou d'un `dsfr:treeNode`, `dsfr:treeToggleListener`), chaque ouverture ou fermeture les prévient
+  aussitôt par une requête ajax, sauf `toggleType="client"` (voir [Écouteurs](#écouteurs)). Icônes RichFaces
+  ignorées.
+
+## Écouteurs
+
+Comme dans RichFaces, les changements d'état des panneaux et des arbres peuvent être suivis côté serveur, par
+un attribut (expression de méthode, avec l'événement ou sans argument) ou par une balise enfant :
+
+| Composant | Attribut | Balise | Événement (`fr.gouv.dsfr.faces.event`) |
+|---|---|---|---|
+| `dsfr:tabPanel`, `dsfr:togglePanel`, `dsfr:accordion` | `itemChangeListener` | `dsfr:itemChangeListener` | `ItemChangeEvent` : `getOldItemName()`, `getNewItemName()`, `getOldItem()`, `getNewItem()` |
+| `dsfr:collapsiblePanel` | `toggleListener` | `dsfr:panelToggleListener` | `PanelToggleEvent` : `getExpanded()` |
+| `dsfr:tree`, `dsfr:treeNode` | `toggleListener` | `dsfr:treeToggleListener` | `TreeToggleEvent` : `getRowKey()`, `isExpanded()`, `isCollapsed()` ; la ligne du nœud est courante (`getRowData()`) |
+| `dsfr:tree` | `selectionChangeListener` | `dsfr:treeSelectionChangeListener` | `TreeSelectionChangeEvent` |
+
+```xml
+<dsfr:accordion id="faq" itemChangeListener="#{bean.questionChanged}">
+    <dsfr:itemChangeListener type="fr.exemple.QuestionLogger"/>  <!-- implémente ItemChangeListener -->
+    …
+</dsfr:accordion>
+```
+
+- Balises : `listener` (expression de méthode), `type` (classe qui implémente `ItemChangeListener`,
+  `PanelToggleListener`, `TreeToggleListener` ou `TreeSelectionChangeListener`, instanciée une fois) ou
+  `binding` (instance ; reçoit celle créée par `type` si elle vaut `null`).
+- Moment : après la mise à jour du modèle, ou après Apply Request Values si le composant est `immediate`.
+- Les onglets en mode `ajax` ou `server` envoient déjà une requête à chaque changement. Le panneau à bascule,
+  l'accordéon, le panneau repliable et l'arbre changent dans le navigateur. Quand ils ont des écouteurs, une
+  requête ajax de **notification** les prévient aussitôt, comme le `switchType` / `toggleType` ajax par
+  défaut de RichFaces. Elle ne fait que décoder le composant : ses champs ne sont ni validés ni recopiés dans
+  le modèle. Elle rafraîchit `render` (identifiants) et les composants `ajaxRendered` (messages,
+  `a4j:outputPanel ajaxRendered="true"`). Avec `switchType="client"` (ou `toggleType="client"`), pas de
+  notification : les événements partent avec la requête suivante.
 
 ## En-têtes groupés et sous-tableaux
 
@@ -933,6 +967,7 @@ Le bas du pied de page n'est pas rendu s'il n'a ni lien ni mention.
 | `DsfrFaces.component(id).setValue(v)` / `.getValue()` / `.enable()` / `.disable()` | `dsfr:progressBar` |
 | `DsfrFaces.component(id).show(event)` / `.hide()` | `dsfr:contextMenu` |
 | `DsfrFaces.component(id).add()` / `.addAll()` / `.remove()` / `.removeAll()` / `.up()` / `.down()` / `.upTop()` / `.downBottom()` | `dsfr:pickList` (les quatre derniers : aussi `dsfr:orderingList`) |
+| `DsfrFaces.notify(id, render)` | Requête de notification d'un changement fait dans le navigateur (appelée par les composants qui ont des [écouteurs](#écouteurs)) |
 
 La couche de compatibilité ajoute `RichFaces.component(id)`, qui délègue à `DsfrFaces.component(id)`.
 

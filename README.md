@@ -38,7 +38,8 @@ Les balises gardent leurs noms et leurs attributs RichFaces (`dsfr:dataTable`, `
 > `rich:dataGrid`, `rich:list`, `rich:inputNumberSlider`, `rich:progressBar`, `rich:notify`, `rich:tooltip`,
 > `rich:dropDownMenu`, `rich:panelMenu`, `rich:validator`, `rich:pickList`, `rich:fileUpload`,
 > `rich:graphValidator`, `rich:contextMenu`, `rich:editor`, `rich:tree`, `rich:columnGroup`,
-> `rich:collapsibleSubTable`, `rich:dragSource`, `rich:dropTarget`, `rich:chart`, `rich:hotKey`…)
+> `rich:collapsibleSubTable`, `rich:dragSource`, `rich:dropTarget`, `rich:chart`, `rich:hotKey`, les écouteurs
+> `rich:itemChangeListener`, `rich:panelToggleListener`, `rich:treeToggleListener`…)
 > et pour les balises `a4j:` courantes (`ajax`, `commandButton`, `outputPanel`,
 > `status`, `region`, `param`, `jsFunction`, `poll`, `repeat`, `push`, `mediaOutput`…), ainsi que le style DSFR des balises `h:`
 > standard. Le showcase contient des pages RichFaces d'origine, migrées par ce `sed` au build et vérifiées

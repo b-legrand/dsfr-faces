@@ -2,6 +2,7 @@ package fr.gouv.dsfr.faces.render;
 
 import fr.gouv.dsfr.faces.Dsfr;
 import fr.gouv.dsfr.faces.component.DsfrTogglePanel;
+import fr.gouv.dsfr.faces.event.ItemChangeListener;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.context.ResponseWriter;
@@ -32,8 +33,10 @@ public class DsfrTogglePanelRenderer extends DsfrRendererBase {
     public void decode(FacesContext context, UIComponent component) {
         String active = context.getExternalContext().getRequestParameterMap().get(hiddenId(context, component));
         DsfrTogglePanel panel = (DsfrTogglePanel) component;
-        if (active != null && !active.isEmpty() && !Objects.equals(active, panel.getActiveItem())) {
+        String old = panel.getActiveItem();
+        if (active != null && !active.isEmpty() && !Objects.equals(active, old)) {
             panel.setActiveItem(active);
+            itemChanged(panel, old, active);
         }
     }
 
@@ -50,6 +53,8 @@ public class DsfrTogglePanelRenderer extends DsfrRendererBase {
         w.writeAttribute("id", panel.getClientId(context), null);
         w.writeAttribute("class", classes("dsfr-faces-toggle-panel", str(panel, "styleClass")), null);
         w.writeAttribute("data-dsfr-faces-toggle-panel", String.valueOf(bool(panel, "cycledSwitching")), null);
+        attr(w, "data-dsfr-faces-notify", notifyRender(context, panel, "switchType",
+                panel.getListeners(ItemChangeListener.class).length > 0));
         String hidden = hiddenId(context, panel);
         w.startElement("input", null);
         w.writeAttribute("type", "hidden", null);

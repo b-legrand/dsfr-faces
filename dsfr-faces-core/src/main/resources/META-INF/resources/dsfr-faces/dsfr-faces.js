@@ -92,6 +92,24 @@
     if (hidden) {
       hidden.value = target;
     }
+    if (target !== current && element.hasAttribute('data-dsfr-faces-notify')) {
+      notify(element.id, element.getAttribute('data-dsfr-faces-notify'));
+    }
+  }
+
+  /**
+   * Tells the server about a switch done in the browser (toggle panel, accordion, collapsible panel, tree
+   * node), for its listeners (itemChangeListener, panelToggleListener...): ajax request decoding the
+   * component only (DsfrPartialViewContext), rendering render (ids) and the ajaxRendered components.
+   */
+  function notify(id, render) {
+    var element = document.getElementById(id);
+    if (!element || !window.faces || !element.closest('form')) {
+      return;
+    }
+    var values = {};
+    values['fr.gouv.dsfr.notify'] = id;
+    window.faces.ajax.request(element, null, { execute: id, render: render || '@none', params: values });
   }
 
   function component(id) {
@@ -628,7 +646,11 @@
       if (children) {
         children.hidden = !open;
       }
-      syncTreeExpanded(treeOf(toggle));
+      var tree = treeOf(toggle);
+      syncTreeExpanded(tree);
+      if (tree.hasAttribute('data-dsfr-faces-notify')) {
+        notify(tree.id, tree.getAttribute('data-dsfr-faces-notify'));
+      }
       return;
     }
     var link = target.closest('[data-dsfr-faces-tree-select]');
@@ -1032,7 +1054,7 @@
     startProgressBars();
   }
 
-  window.DsfrFaces = { component: component, params: params };
+  window.DsfrFaces = { component: component, params: params, notify: notify };
 
   function start() {
     openShown();

@@ -1,6 +1,8 @@
 package fr.gouv.dsfr.faces.component;
 
 import fr.gouv.dsfr.faces.event.TreeSelectionChangeEvent;
+import fr.gouv.dsfr.faces.event.TreeToggleEvent;
+import fr.gouv.dsfr.faces.event.TreeToggleListener;
 import jakarta.el.MethodExpression;
 import jakarta.el.ValueExpression;
 import jakarta.faces.application.ResourceDependency;
@@ -10,14 +12,17 @@ import jakarta.faces.component.behavior.ClientBehaviorHolder;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.AbortProcessingException;
 import jakarta.faces.event.FacesEvent;
+import jakarta.faces.event.FacesListener;
 import jakarta.faces.model.DataModel;
 import jakarta.faces.model.ListDataModel;
 
 import java.io.IOException;
 import java.lang.reflect.Array;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.Enumeration;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -48,7 +53,7 @@ import java.util.Set;
  */
 @FacesComponent(DsfrTree.COMPONENT_TYPE)
 @ResourceDependency(library = "jakarta.faces", name = "faces.js")
-public class DsfrTree extends DsfrRowsData implements ClientBehaviorHolder {
+public class DsfrTree extends DsfrRowsData implements ClientBehaviorHolder, DsfrEventSource {
 
     public static final String COMPONENT_TYPE = "fr.gouv.dsfr.Tree";
     public static final String RENDERER_TYPE = "fr.gouv.dsfr.TreeRenderer";
@@ -152,8 +157,41 @@ public class DsfrTree extends DsfrRowsData implements ClientBehaviorHolder {
         return rows != null && index >= 0 && index < rows.size() && rows.get(index).node() == node;
     }
 
+    /** True if the tree or one of its tree nodes has toggle listeners. */
+    public boolean hasToggleListeners() {
+        if (getListeners(TreeToggleListener.class).length > 0) {
+            return true;
+        }
+        Deque<UIComponent> pending = new ArrayDeque<>(getChildren());
+        while (!pending.isEmpty()) {
+            UIComponent c = pending.pop();
+            if (c instanceof DsfrTreeNode node && node.getListeners(TreeToggleListener.class).length > 0) {
+                return true;
+            }
+            pending.addAll(c.getChildren());
+        }
+        return false;
+    }
+
     @Override
     public void broadcast(FacesEvent event) throws AbortProcessingException {
+        if (event instanceof TreeToggleEvent toggle) {
+            // listeners of the tree, then of the tree node of the toggled node, in the row of the node
+            int previous = getRowIndex();
+            setRowKey(toggle.getRowKey());
+            try {
+                super.broadcast(event);
+                int index = getRowIndex();
+                if (index >= 0 && rows.get(index).node() instanceof DsfrTreeNode node) {
+                    for (FacesListener listener : node.getListeners(TreeToggleListener.class)) {
+                        event.processListener(listener);
+                    }
+                }
+            } finally {
+                setRowIndex(previous);
+            }
+            return;
+        }
         super.broadcast(event);
         MethodExpression listener = getSelectionChangeListener();
         if (event instanceof TreeSelectionChangeEvent && listener != null) {
@@ -366,5 +404,22 @@ public class DsfrTree extends DsfrRowsData implements ClientBehaviorHolder {
             }
         }
         return children;
+    }
+
+    // ------------------------------------------------------------------ listeners (DsfrEventSource)
+
+    @Override
+    public void addListener(FacesListener listener) {
+        addFacesListener(listener);
+    }
+
+    @Override
+    public void removeListener(FacesListener listener) {
+        removeFacesListener(listener);
+    }
+
+    @Override
+    public FacesListener[] getListeners(Class<? extends FacesListener> type) {
+        return getFacesListeners(type);
     }
 }

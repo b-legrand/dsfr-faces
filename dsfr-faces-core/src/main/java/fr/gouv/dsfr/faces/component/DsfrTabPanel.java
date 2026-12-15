@@ -6,6 +6,7 @@ import jakarta.faces.component.FacesComponent;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIComponentBase;
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.FacesListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,7 @@ import java.util.Objects;
  */
 @ResourceDependency(library = "jakarta.faces", name = "faces.js")
 @FacesComponent(DsfrTabPanel.COMPONENT_TYPE)
-public class DsfrTabPanel extends UIComponentBase {
+public class DsfrTabPanel extends UIComponentBase implements DsfrEventSource {
 
     public static final String COMPONENT_TYPE = "fr.gouv.dsfr.TabPanel";
     public static final String RENDERER_TYPE = "fr.gouv.dsfr.TabPanelRenderer";
@@ -166,5 +167,22 @@ public class DsfrTabPanel extends UIComponentBase {
         for (UIComponent child : processedChildren()) {
             child.processUpdates(context);
         }
+    }
+
+    // ------------------------------------------------------------------ listeners (DsfrEventSource)
+
+    @Override
+    public void addListener(FacesListener listener) {
+        addFacesListener(listener);
+    }
+
+    @Override
+    public void removeListener(FacesListener listener) {
+        removeFacesListener(listener);
+    }
+
+    @Override
+    public FacesListener[] getListeners(Class<? extends FacesListener> type) {
+        return getFacesListeners(type);
     }
 }

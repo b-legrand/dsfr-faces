@@ -8,7 +8,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Selection change of a {@code dsfr:tree}, passed to its {@code selectionChangeListener} (replaces
+ * Selection change of a {@code dsfr:tree}, passed to its {@code selectionChangeListener} and
+ * {@code dsfr:treeSelectionChangeListener} (replaces
  * {@code org.richfaces.event.TreeSelectionChangeEvent}). Selections: row keys of the tree (at most one), to
  * use with {@code DsfrTree.setRowKey(key)} then {@code getRowData()}.
  */
@@ -36,11 +37,11 @@ public class TreeSelectionChangeEvent extends FacesEvent {
 
     @Override
     public boolean isAppropriateListener(FacesListener listener) {
-        return false;
+        return listener instanceof TreeSelectionChangeListener;
     }
 
     @Override
     public void processListener(FacesListener listener) {
-        // only the selectionChangeListener method expression, called by the tree
+        ((TreeSelectionChangeListener) listener).processTreeSelectionChange(this);
     }
 }

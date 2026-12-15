@@ -3,6 +3,7 @@ package fr.gouv.dsfr.faces.render;
 import fr.gouv.dsfr.faces.Dsfr;
 import fr.gouv.dsfr.faces.component.DsfrAccordion;
 import fr.gouv.dsfr.faces.component.DsfrAccordionItem;
+import fr.gouv.dsfr.faces.event.ItemChangeListener;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.context.ResponseWriter;
@@ -42,6 +43,11 @@ public class DsfrAccordionItemRenderer extends DsfrRendererBase {
         String onclick = accordion == null ? null
                 : "document.getElementById(" + jsString(DsfrAccordionRenderer.hiddenId(context, accordion))
                 + ").value=this.getAttribute('aria-expanded')==='true'?'':" + jsString(name);
+        String notify = accordion == null ? null : notifyScript(context, accordion, "switchType",
+                accordion.getListeners(ItemChangeListener.class).length > 0);
+        if (notify != null) {
+            onclick += ";" + notify;
+        }
         writeStart(context, component, id, name, expanded, onclick, null);
     }
 

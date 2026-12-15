@@ -1,5 +1,8 @@
 package fr.gouv.dsfr.faces.render;
 
+import fr.gouv.dsfr.faces.component.DsfrEventSource;
+import fr.gouv.dsfr.faces.event.ItemChangeEvent;
+import fr.gouv.dsfr.faces.util.Components;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIParameter;
@@ -18,6 +21,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -317,6 +321,71 @@ public abstract class DsfrRendererBase extends Renderer {
             }
         }
         return js == null ? null : js.append("})").toString();
+    }
+
+    // ------------------------------------------------------------------ listeners of client-side switches
+
+    /** The child whose name ({@code name} attribute, else id) is {@code name}, or null. */
+    protected static UIComponent childNamed(UIComponent parent, String name) {
+        if (name == null) {
+            return null;
+        }
+        for (UIComponent child : parent.getChildren()) {
+            String childName = str(child, "name");
+            if (name.equals(isBlank(childName) ? child.getId() : childName)) {
+                return child;
+            }
+        }
+        return null;
+    }
+
+    /** Queues an {@link ItemChangeEvent} if the active item changed. */
+    protected static void itemChanged(UIComponent panel, String oldName, String newName) {
+        if (!Objects.equals(oldName, newName)) {
+            DsfrEventSource.queue(panel, new ItemChangeEvent(panel, oldName, childNamed(panel, oldName), newName,
+                    childNamed(panel, newName)));
+        }
+    }
+
+    /**
+     * Render ids of the ajax request that notifies the server of a switch done in the browser, or null when
+     * not needed: the component has listeners and its {@code switchAttribute} (switchType, toggleType) is
+     * not {@code client} (RichFaces default: ajax). The request only decodes the component (see
+     * {@code DsfrPartialViewContext}), and renders {@code render} (default: nothing but the ajaxRendered
+     * components, such as the messages).
+     */
+    protected static String notifyRender(FacesContext context, UIComponent component, String switchAttribute,
+                                         boolean hasListeners) {
+        if (!hasListeners || "client".equals(str(component, switchAttribute))) {
+            return null;
+        }
+        String render = resolveIds(context, component, str(component, "render"));
+        return render == null ? "@none" : render;
+    }
+
+    /** Script notifying the server of a switch of {@code component}, or null (see {@link #notifyRender}). */
+    protected static String notifyScript(FacesContext context, UIComponent component, String switchAttribute,
+                                         boolean hasListeners) {
+        String render = notifyRender(context, component, switchAttribute, hasListeners);
+        return render == null ? null
+                : "DsfrFaces.notify(" + jsString(component.getClientId(context)) + "," + jsString(render) + ")";
+    }
+
+    /** Ids separated by commas or spaces, resolved as RichFaces does; keywords (@form…) kept. */
+    protected static String resolveIds(FacesContext context, UIComponent from, String ids) {
+        if (isBlank(ids)) {
+            return null;
+        }
+        List<String> result = new ArrayList<>();
+        for (String id : ids.trim().split("[\\s,]+")) {
+            if (id.startsWith("@")) {
+                result.add(id);
+            } else if (!id.isEmpty()) {
+                UIComponent found = Components.find(context, from, id);
+                result.add(found == null ? id : found.getClientId(context));
+            }
+        }
+        return String.join(" ", result);
     }
 
     /** Single-quoted JavaScript string literal. */

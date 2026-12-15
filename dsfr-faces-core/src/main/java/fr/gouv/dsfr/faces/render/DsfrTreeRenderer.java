@@ -1,7 +1,9 @@
 package fr.gouv.dsfr.faces.render;
 
+import fr.gouv.dsfr.faces.component.DsfrEventSource;
 import fr.gouv.dsfr.faces.component.DsfrTree;
 import fr.gouv.dsfr.faces.event.TreeSelectionChangeEvent;
+import fr.gouv.dsfr.faces.event.TreeToggleEvent;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIData;
 import jakarta.faces.context.FacesContext;
@@ -12,6 +14,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -48,7 +51,22 @@ public class DsfrTreeRenderer extends DsfrRendererBase {
         Map<String, String> params = context.getExternalContext().getRequestParameterMap();
         String expanded = params.get(id + "-expanded");
         if (expanded != null) {
-            tree.setExpandedKeys(Arrays.stream(expanded.trim().split("\\s+")).filter(k -> !k.isEmpty()).toList());
+            Set<String> old = tree.getExpandedKeys();
+            Set<String> now = new LinkedHashSet<>(Arrays.stream(expanded.trim().split("\\s+"))
+                    .filter(k -> !k.isEmpty()).toList());
+            tree.setExpandedKeys(now);
+            if (tree.hasToggleListeners()) {
+                for (String key : now) {
+                    if (!old.contains(key)) {
+                        DsfrEventSource.queue(tree, new TreeToggleEvent(tree, key, true));
+                    }
+                }
+                for (String key : old) {
+                    if (!now.contains(key)) {
+                        DsfrEventSource.queue(tree, new TreeToggleEvent(tree, key, false));
+                    }
+                }
+            }
         }
         String selection = params.get(id + "-selection");
         if (selection != null && !"none".equals(selectionType(tree))
@@ -78,6 +96,7 @@ public class DsfrTreeRenderer extends DsfrRendererBase {
                 expanded.add(key);
             }
         }
+        tree.setExpandedKeys(expanded); // as rendered: the next decode compares with it (toggle events)
 
         ResponseWriter w = context.getResponseWriter();
         w.startElement("div", tree);
@@ -85,6 +104,7 @@ public class DsfrTreeRenderer extends DsfrRendererBase {
         w.writeAttribute("class", classes("dsfr-faces-tree", str(tree, "styleClass")), null);
         w.writeAttribute("data-dsfr-faces-tree", selectionType, null);
         attr(w, "data-onselectionchange", behaviorScript(context, tree, "selectionchange", id));
+        attr(w, "data-dsfr-faces-notify", notifyRender(context, tree, "toggleType", tree.hasToggleListeners()));
         hidden(w, id + "-expanded", String.join(" ", expanded));
         hidden(w, id + "-selection", selected == null ? "" : selected);
         try {

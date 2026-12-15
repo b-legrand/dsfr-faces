@@ -181,6 +181,7 @@
         <tag-name>collapsiblePanel</tag-name>
         <component>
             <component-type>fr.gouv.dsfr.CollapsiblePanel</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrEventSourceHandler</handler-class>
         </component>
         <attribute><name>id</name><type>java.lang.String</type></attribute>
         <attribute><name>rendered</name><type>boolean</type></attribute>
@@ -189,7 +190,10 @@
         <attribute><description>Written back to its expression.</description><name>expanded</name><type>boolean</type></attribute>
         <attribute><description>Default h3.</description><name>headingTag</name><type>java.lang.String</type></attribute>
         <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
-        <attribute><description>Only client switching is supported.</description><name>switchType</name><type>java.lang.String</type></attribute>
+        <attribute><description>Method expression, with a PanelToggleEvent or no argument.</description><name>toggleListener</name><method-signature>void toggle(fr.gouv.dsfr.faces.event.PanelToggleEvent)</method-signature></attribute>
+        <attribute><description>ajax (default) / server: switched in the browser; with listeners and switchType other than client, an ajax request (decoding this component only) notifies them; client: no notification.</description><name>switchType</name><type>java.lang.String</type></attribute>
+        <attribute><description>Ids rendered by the notification request.</description><name>render</name><type>java.lang.String</type></attribute>
+        <attribute><description>Toggle events after Apply Request Values.</description><name>immediate</name><type>boolean</type></attribute>
     </tag>
 
     <!-- ================================================================ accordion -->
@@ -198,13 +202,17 @@
         <tag-name>accordion</tag-name>
         <component>
             <component-type>fr.gouv.dsfr.Accordion</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrEventSourceHandler</handler-class>
         </component>
         <attribute><name>id</name><type>java.lang.String</type></attribute>
         <attribute><name>rendered</name><type>boolean</type></attribute>
         <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
         <attribute><description>Name of the open item (written back to its expression).</description><name>activeItem</name><type>java.lang.String</type></attribute>
         <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
-        <attribute><description>Only client switching is supported.</description><name>switchType</name><type>java.lang.String</type></attribute>
+        <attribute><description>ajax (default) / server: switched in the browser; with listeners and switchType other than client, an ajax request (decoding this component only) notifies them; client: no notification.</description><name>switchType</name><type>java.lang.String</type></attribute>
+        <attribute><description>Method expression, with an ItemChangeEvent or no argument.</description><name>itemChangeListener</name><method-signature>void itemChange(fr.gouv.dsfr.faces.event.ItemChangeEvent)</method-signature></attribute>
+        <attribute><description>Ids rendered by the notification request.</description><name>render</name><type>java.lang.String</type></attribute>
+        <attribute><description>Item change events after Apply Request Values.</description><name>immediate</name><type>boolean</type></attribute>
     </tag>
 
     <!-- ================================================================ accordionItem -->
@@ -229,6 +237,7 @@
         <tag-name>tabPanel</tag-name>
         <component>
             <component-type>fr.gouv.dsfr.TabPanel</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrEventSourceHandler</handler-class>
         </component>
         <attribute><name>id</name><type>java.lang.String</type></attribute>
         <attribute><name>rendered</name><type>boolean</type></attribute>
@@ -237,6 +246,8 @@
         <attribute><description>ajax (default), server, client.</description><name>switchType</name><type>java.lang.String</type></attribute>
         <attribute><description>aria-label of the tab list. Default « Onglets ».</description><name>label</name><type>java.lang.String</type></attribute>
         <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Method expression, with an ItemChangeEvent or no argument.</description><name>itemChangeListener</name><method-signature>void itemChange(fr.gouv.dsfr.faces.event.ItemChangeEvent)</method-signature></attribute>
+        <attribute><description>Item change events after Apply Request Values.</description><name>immediate</name><type>boolean</type></attribute>
     </tag>
 
     <!-- ================================================================ tab -->
@@ -417,6 +428,7 @@
         <tag-name>togglePanel</tag-name>
         <component>
             <component-type>fr.gouv.dsfr.TogglePanel</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrEventSourceHandler</handler-class>
         </component>
         <attribute><name>id</name><type>java.lang.String</type></attribute>
         <attribute><name>rendered</name><type>boolean</type></attribute>
@@ -424,6 +436,10 @@
         <attribute><description>Name of the shown item, default the first one (written back to its expression).</description><name>activeItem</name><type>java.lang.String</type></attribute>
         <attribute><description>@next on the last item goes to the first one (and @prev on the first to the last).</description><name>cycledSwitching</name><type>boolean</type></attribute>
         <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Method expression, with an ItemChangeEvent or no argument.</description><name>itemChangeListener</name><method-signature>void itemChange(fr.gouv.dsfr.faces.event.ItemChangeEvent)</method-signature></attribute>
+        <attribute><description>ajax (default) / server: switched in the browser; with listeners and switchType other than client, an ajax request (decoding this component only) notifies them; client: no notification.</description><name>switchType</name><type>java.lang.String</type></attribute>
+        <attribute><description>Ids rendered by the notification request.</description><name>render</name><type>java.lang.String</type></attribute>
+        <attribute><description>Item change events after Apply Request Values.</description><name>immediate</name><type>boolean</type></attribute>
     </tag>
 
     <!-- ================================================================ togglePanelItem -->
@@ -1227,9 +1243,9 @@
         <attribute><description>client (default), ajax, server or none.</description><name>selectionType</name><type>java.lang.String</type></attribute>
         <attribute><name>selectionChangeListener</name><method-signature>void selectionChanged(fr.gouv.dsfr.faces.event.TreeSelectionChangeEvent)</method-signature></attribute>
         <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
-        <attribute><description>Accepted and ignored.</description><name>toggleType</name><type>java.lang.String</type></attribute>
+        <attribute><description>ajax (default) / server: nodes open in the browser; with toggle listeners, an ajax request (decoding the tree only) notifies them; client: no notification.</description><name>toggleType</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>toggleNodeEvent</name><type>java.lang.String</type></attribute>
-        <attribute><description>Accepted and ignored.</description><name>toggleListener</name><type>java.lang.String</type></attribute>
+        <attribute><description>Method expression, with a TreeToggleEvent or no argument.</description><name>toggleListener</name><method-signature>void toggle(fr.gouv.dsfr.faces.event.TreeToggleEvent)</method-signature></attribute>
         <attribute><description>Accepted and ignored.</description><name>selection</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>rowKeyVar</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>rowKeyConverter</name><type>java.lang.String</type></attribute>
@@ -1238,7 +1254,7 @@
         <attribute><description>Accepted and ignored.</description><name>iconLeaf</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>execute</name><type>java.lang.String</type></attribute>
-        <attribute><description>Accepted and ignored.</description><name>render</name><type>java.lang.String</type></attribute>
+        <attribute><description>Ids rendered by the toggle notification request.</description><name>render</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>onselectionchange</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>ontoggle</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>onbeforeselectionchange</name><type>java.lang.String</type></attribute>
@@ -1249,6 +1265,7 @@
         <tag-name>treeNode</tag-name>
         <component>
             <component-type>fr.gouv.dsfr.TreeNode</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrEventSourceHandler</handler-class>
         </component>
         <attribute><name>id</name><type>java.lang.String</type></attribute>
         <attribute><name>rendered</name><type>boolean</type></attribute>
@@ -1260,9 +1277,9 @@
         <attribute><description>Accepted and ignored.</description><name>expanded</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>iconClass</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>styleClass</name><type>java.lang.String</type></attribute>
-        <attribute><description>Accepted and ignored.</description><name>toggleListener</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>handleClass</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>labelClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Method expression, with a TreeToggleEvent or no argument.</description><name>toggleListener</name><method-signature>void toggle(fr.gouv.dsfr.faces.event.TreeToggleEvent)</method-signature></attribute>
     </tag>
     <tag>
         <description>Tree nodes from a collection, evaluated with the tree variable set to the parent node.</description>
@@ -1529,5 +1546,39 @@
         <attribute><description>domready (default) or immediate.</description><name>timing</name><type>java.lang.String</type></attribute>
         <attribute><description>Defines a global function name(element).</description><name>name</name><type>java.lang.String</type></attribute>
         <attribute><description>Accepted and ignored.</description><name>attachType</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ listeners -->
+    <tag>
+        <description>Adds a ItemChangeListener to the enclosing tabPanel, togglePanel or accordion. Replaces rich:itemChangeListener.</description>
+        <tag-name>itemChangeListener</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.component.DsfrListenerHandler</handler-class>
+        <attribute><description>Method expression, with a ItemChangeEvent or no argument.</description><name>listener</name><method-signature>void process(fr.gouv.dsfr.faces.event.ItemChangeEvent)</method-signature></attribute>
+        <attribute><description>Class implementing fr.gouv.dsfr.faces.event.ItemChangeListener.</description><name>type</name><type>java.lang.String</type></attribute>
+        <attribute><description>Expression of a listener instance (set to the instance created from type when null).</description><name>binding</name><type>java.lang.Object</type></attribute>
+    </tag>
+    <tag>
+        <description>Adds a PanelToggleListener to the enclosing collapsiblePanel. Replaces rich:panelToggleListener.</description>
+        <tag-name>panelToggleListener</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.component.DsfrListenerHandler</handler-class>
+        <attribute><description>Method expression, with a PanelToggleEvent or no argument.</description><name>listener</name><method-signature>void process(fr.gouv.dsfr.faces.event.PanelToggleEvent)</method-signature></attribute>
+        <attribute><description>Class implementing fr.gouv.dsfr.faces.event.PanelToggleListener.</description><name>type</name><type>java.lang.String</type></attribute>
+        <attribute><description>Expression of a listener instance (set to the instance created from type when null).</description><name>binding</name><type>java.lang.Object</type></attribute>
+    </tag>
+    <tag>
+        <description>Adds a TreeSelectionChangeListener to the enclosing tree. Replaces rich:treeSelectionChangeListener.</description>
+        <tag-name>treeSelectionChangeListener</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.component.DsfrListenerHandler</handler-class>
+        <attribute><description>Method expression, with a TreeSelectionChangeEvent or no argument.</description><name>listener</name><method-signature>void process(fr.gouv.dsfr.faces.event.TreeSelectionChangeEvent)</method-signature></attribute>
+        <attribute><description>Class implementing fr.gouv.dsfr.faces.event.TreeSelectionChangeListener.</description><name>type</name><type>java.lang.String</type></attribute>
+        <attribute><description>Expression of a listener instance (set to the instance created from type when null).</description><name>binding</name><type>java.lang.Object</type></attribute>
+    </tag>
+    <tag>
+        <description>Adds a TreeToggleListener to the enclosing tree or treeNode. Replaces rich:treeToggleListener.</description>
+        <tag-name>treeToggleListener</tag-name>
+        <handler-class>fr.gouv.dsfr.faces.component.DsfrListenerHandler</handler-class>
+        <attribute><description>Method expression, with a TreeToggleEvent or no argument.</description><name>listener</name><method-signature>void process(fr.gouv.dsfr.faces.event.TreeToggleEvent)</method-signature></attribute>
+        <attribute><description>Class implementing fr.gouv.dsfr.faces.event.TreeToggleListener.</description><name>type</name><type>java.lang.String</type></attribute>
+        <attribute><description>Expression of a listener instance (set to the instance created from type when null).</description><name>binding</name><type>java.lang.Object</type></attribute>
     </tag>
 </facelet-taglib>

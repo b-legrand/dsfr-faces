@@ -3,6 +3,7 @@ package fr.gouv.dsfr.faces.component;
 import fr.gouv.dsfr.faces.Dsfr;
 import jakarta.faces.component.FacesComponent;
 import jakarta.faces.component.UIComponentBase;
+import jakarta.faces.event.FacesListener;
 
 /**
  * {@code <dsfr:collapsiblePanel>}: a single DSFR accordion ({@code fr-accordion}). Replaces
@@ -12,7 +13,7 @@ import jakarta.faces.component.UIComponentBase;
  * Attributes read by the renderer: header (or facet header), headingTag (default h3), styleClass.
  */
 @FacesComponent(DsfrCollapsiblePanel.COMPONENT_TYPE)
-public class DsfrCollapsiblePanel extends UIComponentBase {
+public class DsfrCollapsiblePanel extends UIComponentBase implements DsfrEventSource {
 
     public static final String COMPONENT_TYPE = "fr.gouv.dsfr.CollapsiblePanel";
     public static final String RENDERER_TYPE = "fr.gouv.dsfr.CollapsiblePanelRenderer";
@@ -33,5 +34,22 @@ public class DsfrCollapsiblePanel extends UIComponentBase {
 
     public void setExpanded(boolean expanded) {
         Expressions.set(this, getStateHelper(), "expanded", expanded);
+    }
+
+    // ------------------------------------------------------------------ listeners (DsfrEventSource)
+
+    @Override
+    public void addListener(FacesListener listener) {
+        addFacesListener(listener);
+    }
+
+    @Override
+    public void removeListener(FacesListener listener) {
+        removeFacesListener(listener);
+    }
+
+    @Override
+    public FacesListener[] getListeners(Class<? extends FacesListener> type) {
+        return getFacesListeners(type);
     }
 }

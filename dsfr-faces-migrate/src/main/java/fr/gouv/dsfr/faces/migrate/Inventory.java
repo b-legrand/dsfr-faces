@@ -102,6 +102,13 @@ final class Inventory {
             Map.entry("org.richfaces.event.TreeSelectionChangeEvent", "fr.gouv.dsfr.faces.event.TreeSelectionChangeEvent"),
             Map.entry("org.richfaces.component.AbstractTree", "fr.gouv.dsfr.faces.component.DsfrTree"),
             Map.entry("org.richfaces.event.DropEvent", "fr.gouv.dsfr.faces.event.DropEvent"),
+            Map.entry("org.richfaces.event.ItemChangeEvent", "fr.gouv.dsfr.faces.event.ItemChangeEvent"),
+            Map.entry("org.richfaces.event.ItemChangeListener", "fr.gouv.dsfr.faces.event.ItemChangeListener"),
+            Map.entry("org.richfaces.event.PanelToggleEvent", "fr.gouv.dsfr.faces.event.PanelToggleEvent"),
+            Map.entry("org.richfaces.event.PanelToggleListener", "fr.gouv.dsfr.faces.event.PanelToggleListener"),
+            Map.entry("org.richfaces.event.TreeToggleEvent", "fr.gouv.dsfr.faces.event.TreeToggleEvent"),
+            Map.entry("org.richfaces.event.TreeToggleListener", "fr.gouv.dsfr.faces.event.TreeToggleListener"),
+            Map.entry("org.richfaces.event.TreeSelectionChangeListener", "fr.gouv.dsfr.faces.event.TreeSelectionChangeListener"),
             Map.entry("org.richfaces.model.StringChartDataModel", "java.util.Map (x -> y) dans l'attribut data"));
 
     private static final Set<String> SKIPPED_DIRECTORIES = Set.of(".git", "target", "build", "node_modules",

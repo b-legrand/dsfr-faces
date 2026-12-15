@@ -47,6 +47,12 @@ public class DsfrPartialViewContext extends PartialViewContextWrapper {
     /** Component attribute prefix, followed by the behavior event name (action, blur...). */
     public static final String LIMIT_RENDER_ATTRIBUTE_PREFIX = "fr.gouv.dsfr.limitRender.";
 
+    /**
+     * Request parameter of a notification request (a switch done in the browser, sent to its listeners): client
+     * id of the switched component.
+     */
+    public static final String NOTIFY_PARAM = "fr.gouv.dsfr.notify";
+
     /** Typing events: re-rendering the field being typed in would lose focus and caret. */
     private static final Set<String> TYPING_EVENTS = Set.of("keyup", "keydown", "keypress", "input");
 
@@ -62,6 +68,9 @@ public class DsfrPartialViewContext extends PartialViewContextWrapper {
 
     @Override
     public void processPartial(PhaseId phaseId) {
+        if (phaseId != PhaseId.RENDER_RESPONSE && isAjaxRequest() && processNotification(phaseId)) {
+            return;
+        }
         if (phaseId == PhaseId.RENDER_RESPONSE && isAjaxRequest() && renderSuggestions()) {
             return;
         }
@@ -109,6 +118,23 @@ public class DsfrPartialViewContext extends PartialViewContextWrapper {
             }
         });
         return done[0];
+    }
+
+    /**
+     * Notification request of a switch done in the browser (tabs, toggle panel, accordion, collapsible panel,
+     * tree node): the switched component alone is decoded, which queues its events; nothing is validated
+     * nor updated, so that the fields of the panel are not checked.
+     */
+    private boolean processNotification(PhaseId phaseId) {
+        String clientId = context.getExternalContext().getRequestParameterMap().get(NOTIFY_PARAM);
+        UIViewRoot root = context.getViewRoot();
+        if (clientId == null || root == null) {
+            return false;
+        }
+        if (phaseId == PhaseId.APPLY_REQUEST_VALUES) {
+            root.invokeOnComponent(context, clientId, (ctx, component) -> component.decode(ctx));
+        }
+        return true;
     }
 
     private boolean isLimitRender() {

@@ -3,6 +3,7 @@ package fr.gouv.dsfr.faces.component;
 import fr.gouv.dsfr.faces.Dsfr;
 import jakarta.faces.component.FacesComponent;
 import jakarta.faces.component.UIComponentBase;
+import jakarta.faces.event.FacesListener;
 
 /**
  * {@code <dsfr:accordion>}: group of {@code dsfr:accordionItem} ({@code fr-accordions-group}), one open at a
@@ -12,7 +13,7 @@ import jakarta.faces.component.UIComponentBase;
  * Attributes read by the renderer: styleClass.
  */
 @FacesComponent(DsfrAccordion.COMPONENT_TYPE)
-public class DsfrAccordion extends UIComponentBase {
+public class DsfrAccordion extends UIComponentBase implements DsfrEventSource {
 
     public static final String COMPONENT_TYPE = "fr.gouv.dsfr.Accordion";
     public static final String RENDERER_TYPE = "fr.gouv.dsfr.AccordionRenderer";
@@ -33,5 +34,22 @@ public class DsfrAccordion extends UIComponentBase {
 
     public void setActiveItem(String activeItem) {
         Expressions.set(this, getStateHelper(), "activeItem", activeItem);
+    }
+
+    // ------------------------------------------------------------------ listeners (DsfrEventSource)
+
+    @Override
+    public void addListener(FacesListener listener) {
+        addFacesListener(listener);
+    }
+
+    @Override
+    public void removeListener(FacesListener listener) {
+        removeFacesListener(listener);
+    }
+
+    @Override
+    public FacesListener[] getListeners(Class<? extends FacesListener> type) {
+        return getFacesListeners(type);
     }
 }

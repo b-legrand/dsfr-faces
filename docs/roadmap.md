@@ -64,12 +64,15 @@ Pages `richfaces/arbres.xhtml`, `richfaces/tableaux.xhtml` et `richfaces/interac
 RichFaces, les pages migrables par le `sed` seul passent de 118 à 130 sur 131 : la dernière utilise une
 bibliothèque de balises propre au showcase (coloration syntaxique), pas RichFaces.
 
+Écouteurs (✅) : `rich:itemChangeListener`, `rich:panelToggleListener`, `rich:treeToggleListener`,
+`rich:treeSelectionChangeListener` et les attributs `itemChangeListener` / `toggleListener`. Les changements
+faits dans le navigateur sont notifiés par une requête ajax qui ne décode que le composant. Page
+`richfaces/ecouteurs.xhtml`, testée par `richfaces-listeners.spec.ts`.
+
 Suite proposée :
 
 - Lancer l'inventaire sur une application métier réelle et traiter ce qu'il remonte (attributs non déclarés,
   JavaScript `RichFaces.*`, classes Java `org.richfaces`).
-- Écouteurs en balises : `rich:itemChangeListener`, `rich:panelToggleListener`,
-  `rich:treeSelectionChangeListener`, `rich:treeToggleListener`.
 - Graphiques DSFR (paquet DSFR Chart) pour `rich:chart`, en plus du tableau de données (bonus) : voir
   [plan-graphiques.md](plan-graphiques.md).
 - Champs dans les sous-tableaux, colonnes groupées dans le corps d'un tableau.
@@ -155,7 +158,7 @@ Limites connues de la phase 2 :
 - **Tableaux :** pas de filtres (`filterValue`, `filterExpression`), pas de tri multiple, pas de
   `rich:columnGroup` / `rich:collapsibleSubTable` ; `rowKeyVar` et `iterationStatusVar` sont ignorés.
 - **Accordéons :** `switchType` ajax / server non pris en charge (tout est rendu, changement côté client).
-- **`rich:tabPanel` :** pas d'`itemChangeListener`. En mode ajax, quitter un onglet ne met pas à jour le
+- **`rich:tabPanel` :** ~~pas d'`itemChangeListener`~~ (levée, voir les écouteurs). En mode ajax, quitter un onglet ne met pas à jour le
   modèle avec ce qui y a été saisi (comme un changement `immediate`).
 - **`rich:popupPanel` :** `domElementAttachment` est ignoré ; la modale doit contenir son propre
   formulaire si elle est placée hors d'un formulaire.

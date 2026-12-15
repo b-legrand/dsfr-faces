@@ -54,27 +54,10 @@ public class DsfrDropTargetRenderer extends DsfrRendererBase {
         w.writeAttribute("hidden", "hidden", null);
         String accepted = str(component, "acceptedTypes");
         w.writeAttribute("data-dsfr-faces-drop-target", accepted == null ? "" : accepted, null);
-        w.writeAttribute("data-render", ids(context, component, str(component, "render")), null);
-        attr(w, "data-execute", ids(context, component, str(component, "execute")));
+        w.writeAttribute("data-render", resolveIds(context, component, str(component, "render")), null);
+        attr(w, "data-execute", resolveIds(context, component, str(component, "execute")));
         attr(w, "data-oncomplete", str(component, "oncomplete"));
         attr(w, "data-label", str(component, "label"));
         w.endElement("span");
-    }
-
-    /** Ids separated by commas or spaces, resolved as RichFaces does; keywords (@form…) kept. */
-    private static String ids(FacesContext context, UIComponent from, String ids) {
-        if (isBlank(ids)) {
-            return null;
-        }
-        List<String> result = new ArrayList<>();
-        for (String id : ids.trim().split("[\\s,]+")) {
-            if (id.startsWith("@")) {
-                result.add(id);
-            } else if (!id.isEmpty()) {
-                UIComponent found = Components.find(context, from, id);
-                result.add(found == null ? id : found.getClientId(context));
-            }
-        }
-        return String.join(" ", result);
     }
 }

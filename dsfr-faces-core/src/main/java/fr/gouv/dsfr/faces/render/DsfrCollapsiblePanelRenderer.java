@@ -2,6 +2,9 @@ package fr.gouv.dsfr.faces.render;
 
 import fr.gouv.dsfr.faces.Dsfr;
 import fr.gouv.dsfr.faces.component.DsfrCollapsiblePanel;
+import fr.gouv.dsfr.faces.component.DsfrEventSource;
+import fr.gouv.dsfr.faces.event.PanelToggleEvent;
+import fr.gouv.dsfr.faces.event.PanelToggleListener;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.context.ResponseWriter;
@@ -25,6 +28,7 @@ public class DsfrCollapsiblePanelRenderer extends DsfrRendererBase {
         DsfrCollapsiblePanel panel = (DsfrCollapsiblePanel) component;
         if (value != null && Boolean.parseBoolean(value) != panel.isExpanded()) {
             panel.setExpanded(Boolean.parseBoolean(value));
+            DsfrEventSource.queue(panel, new PanelToggleEvent(panel, panel.isExpanded()));
         }
     }
 
@@ -39,6 +43,11 @@ public class DsfrCollapsiblePanelRenderer extends DsfrRendererBase {
         String hidden = hiddenId(context, panel);
         String onclick = "document.getElementById(" + jsString(hidden)
                 + ").value=this.getAttribute('aria-expanded')==='true'?'false':'true'";
+        String notify = notifyScript(context, panel, "switchType",
+                panel.getListeners(PanelToggleListener.class).length > 0);
+        if (notify != null) {
+            onclick += ";" + notify;
+        }
         DsfrAccordionItemRenderer.writeStart(context, panel, panel.getClientId(context), panel.getId(),
                 panel.isExpanded(), onclick, hidden);
     }

@@ -4,6 +4,7 @@ import fr.gouv.dsfr.faces.Dsfr;
 import jakarta.faces.component.FacesComponent;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIComponentBase;
+import jakarta.faces.event.FacesListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +20,7 @@ import java.util.List;
  * Attributes read by the renderer: cycledSwitching, styleClass.
  */
 @FacesComponent(DsfrTogglePanel.COMPONENT_TYPE)
-public class DsfrTogglePanel extends UIComponentBase {
+public class DsfrTogglePanel extends UIComponentBase implements DsfrEventSource {
 
     public static final String COMPONENT_TYPE = "fr.gouv.dsfr.TogglePanel";
     public static final String RENDERER_TYPE = "fr.gouv.dsfr.TogglePanelRenderer";
@@ -56,5 +57,22 @@ public class DsfrTogglePanel extends UIComponentBase {
             }
         }
         return items;
+    }
+
+    // ------------------------------------------------------------------ listeners (DsfrEventSource)
+
+    @Override
+    public void addListener(FacesListener listener) {
+        addFacesListener(listener);
+    }
+
+    @Override
+    public void removeListener(FacesListener listener) {
+        removeFacesListener(listener);
+    }
+
+    @Override
+    public FacesListener[] getListeners(Class<? extends FacesListener> type) {
+        return getFacesListeners(type);
     }
 }

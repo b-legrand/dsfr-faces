@@ -43,10 +43,13 @@ public class DsfrTabPanelRenderer extends DsfrRendererBase {
     @Override
     public void decode(FacesContext context, UIComponent component) {
         DsfrTabPanel panel = (DsfrTabPanel) component;
+        DsfrTab before = panel.getActiveTab();
+        String old = before == null ? null : DsfrTabPanel.nameOf(before);
         if (panel.isClientSwitch()) {
             String active = context.getExternalContext().getRequestParameterMap().get(hiddenId(context, panel));
             if (active != null && !active.isEmpty() && !Objects.equals(active, panel.getActiveItem())) {
                 panel.setActiveItem(active);
+                itemChanged(panel, old, active);
             }
             return;
         }
@@ -58,6 +61,7 @@ public class DsfrTabPanelRenderer extends DsfrRendererBase {
             if (clicked) {
                 panel.setActiveItem(DsfrTabPanel.nameOf(tab));
                 panel.setSwitching(true);
+                itemChanged(panel, old, DsfrTabPanel.nameOf(tab));
                 return;
             }
         }

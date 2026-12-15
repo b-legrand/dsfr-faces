@@ -27,8 +27,10 @@ public class DsfrAccordionRenderer extends DsfrRendererBase {
         if (active != null) {
             DsfrAccordion accordion = (DsfrAccordion) component;
             String value = active.isEmpty() ? null : active;
-            if (!Objects.equals(value, accordion.getActiveItem())) {
+            String old = accordion.getActiveItem();
+            if (!Objects.equals(value, old)) {
                 accordion.setActiveItem(value);
+                itemChanged(accordion, old, value);
             }
         }
     }
