@@ -36,6 +36,11 @@ public class A4jPushHandler extends ComponentHandler {
                 .createComponent(context, UIWebsocket.COMPONENT_TYPE, WEBSOCKET_RENDERER_TYPE);
         websocket.setId(c.getId() + "_ws");
         websocket.setChannel(channel(channel));
+        TagAttribute scope = getAttribute("scope");
+        String scopeValue = scope == null ? null : scope.getValue(ctx);
+        if (scopeValue != null && !scopeValue.isBlank()) {
+            websocket.setScope(scopeValue.trim());
+        }
         // MyFaces: id of its script component, set by its f:websocket tag handler (ignored by Mojarra)
         websocket.getAttributes().put(MYFACES_INIT_ID, context.getViewRoot().createUniqueId() + "_wsinit");
         c.getChildren().add(websocket);

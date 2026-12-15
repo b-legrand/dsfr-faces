@@ -9,6 +9,7 @@
  * - rich:componentControl : RichFaces.ui.ComponentControl.execute.
  * - rich:focus : focus au chargement et après chaque mise à jour ajax du marqueur.
  * - a4j:push : RichFaces.push.event, appelé par le websocket standard (f:websocket).
+ * - rich:jQuery : RichFaces.jQuery, si l'application charge jQuery (non fourni).
  */
 (function () {
   'use strict';
@@ -93,6 +94,44 @@
   }
 
   RichFaces.push = { event: pushEvent };
+
+  // ------------------------------------------------------------------ rich:jQuery
+
+  /** fn(jQuery) if the application loads jQuery (dsfr-faces does not), else a warning. */
+  function jQueryCall(fn) {
+    if (!window.jQuery) {
+      if (window.console) {
+        window.console.warn('rich:jQuery : jQuery n\'est pas chargé par la page, appel ignoré');
+      }
+      return undefined;
+    }
+    return fn(window.jQuery);
+  }
+
+  /**
+   * rich:jQuery: with an event, binds handler(event) to the selection; otherwise handler($, selection) runs the
+   * query. At DOMContentLoaded, or at once (timing="immediate").
+   */
+  function jQuery(selector, event, handler, immediate) {
+    function run() {
+      jQueryCall(function ($) {
+        var selection = $(selector);
+        if (event) {
+          selection.on(event, handler);
+        } else {
+          handler($, selection);
+        }
+      });
+    }
+    if (immediate || document.readyState !== 'loading') {
+      run();
+    } else {
+      document.addEventListener('DOMContentLoaded', run);
+    }
+  }
+
+  RichFaces.jQuery = jQuery;
+  RichFaces.jQueryCall = jQueryCall;
 
   // ------------------------------------------------------------------ rich:componentControl
 

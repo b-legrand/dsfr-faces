@@ -66,6 +66,32 @@ public class DsfrDataTable extends UIData {
         sortedModel = null;
     }
 
+    /**
+     * UIData resets the client ids of its columns only: those of the sub-tables (which contain the row index)
+     * are reset here.
+     */
+    @Override
+    public void setRowIndex(int rowIndex) {
+        super.setRowIndex(rowIndex);
+        if (getChildCount() > 0) {
+            for (UIComponent child : getChildren()) {
+                if (child instanceof DsfrCollapsibleSubTable) {
+                    resetIds(child);
+                }
+            }
+        }
+    }
+
+    private static void resetIds(UIComponent component) {
+        component.setId(component.getId());
+        for (UIComponent facet : component.getFacets().values()) {
+            resetIds(facet);
+        }
+        for (UIComponent child : component.getChildren()) {
+            resetIds(child);
+        }
+    }
+
     @Override
     public void encodeBegin(FacesContext context) throws IOException {
         sortedModel = null; // the data may have changed during invoke application

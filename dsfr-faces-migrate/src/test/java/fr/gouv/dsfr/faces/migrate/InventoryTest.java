@@ -28,9 +28,9 @@ class InventoryTest {
                     <rich:dataTable id="t" value="#{b.rows}" var="r" style="width:100%" rendered="#{b.ok}">
                         <rich:column filterValue="#{b.filter}">#{r.name}</rich:column>
                     </rich:dataTable>
-                    <rich:dragIndicator id="city" value="#{b.city}"/>
+                    <rich:itemChangeListener id="city" value="#{b.city}"/>
                     <rich:modalPanel id="old"/>
-                    <!-- <rich:tree id="commented"/> -->
+                    <!-- <rich:treeSelectionChangeListener id="commented"/> -->
                     <a4j:commandButton value="Ouvrir" onclick="#{rich:component('p')}.show(); return false;"/>
                     <a4j:commandButton value="Trier" onclick="#{rich:component('t')}.sort('name')"/>
                     <h:outputText value="#{rich:clientId('t')} #{rich:isUserInRole('admin')} #{rich:toto('x')}"/>
@@ -67,9 +67,9 @@ class InventoryTest {
         assertEquals(2, supported.get("a4j:commandButton").locations.size());
 
         Map<String, Inventory.Finding> unsupported = inventory.findings(Category.TAG);
-        assertEquals(java.util.Set.of("rich:dragIndicator", "rich:modalPanel"), unsupported.keySet(),
-                "commented out rich:tree must be ignored");
-        assertEquals(10, unsupported.get("rich:dragIndicator").locations.get(0).line());
+        assertEquals(java.util.Set.of("rich:itemChangeListener", "rich:modalPanel"), unsupported.keySet(),
+                "commented out rich:treeSelectionChangeListener must be ignored");
+        assertEquals(10, unsupported.get("rich:itemChangeListener").locations.get(0).line());
         assertEquals("RichFaces 3.3 : rich:popupPanel", unsupported.get("rich:modalPanel").hint);
         assertTrue(inventory.hasBlocking());
     }
@@ -103,13 +103,13 @@ class InventoryTest {
     void recognizesTagsByNamespaceAfterTheSed() throws IOException {
         write("migrated.xhtml", """
                 <html xmlns:dsfr="http://richfaces.org/rich" xmlns:a4j="http://richfaces.org/a4j">
-                    <dsfr:panel header="P"><dsfr:dragIndicator value="#{b.v}"/></dsfr:panel>
+                    <dsfr:panel header="P"><dsfr:itemChangeListener value="#{b.v}"/></dsfr:panel>
                     <a4j:outputPanel>#{dsfr:clientId('x')}</a4j:outputPanel>
                 </html>
                 """);
         Inventory inventory = scan();
         assertTrue(inventory.findings(Category.SUPPORTED_TAG).containsKey("rich:panel"));
-        assertTrue(inventory.findings(Category.TAG).containsKey("rich:dragIndicator"));
+        assertTrue(inventory.findings(Category.TAG).containsKey("rich:itemChangeListener"));
         assertTrue(inventory.findings(Category.SUPPORTED_FUNCTION).containsKey("rich:clientId()"));
     }
 
@@ -125,15 +125,15 @@ class InventoryTest {
 
     @Test
     void prioritizesWhatWouldUnblockPages() throws IOException {
-        write("a.xhtml", "<html xmlns:rich=\"http://richfaces.org/rich\"><rich:tree/></html>");
-        write("b.xhtml", "<html xmlns:rich=\"http://richfaces.org/rich\"><rich:tree/><rich:chart/></html>");
+        write("a.xhtml", "<html xmlns:rich=\"http://richfaces.org/rich\"><rich:panelToggleListener/></html>");
+        write("b.xhtml", "<html xmlns:rich=\"http://richfaces.org/rich\"><rich:panelToggleListener/><rich:treeToggleListener/></html>");
         write("c.xhtml", "<html xmlns:rich=\"http://richfaces.org/rich\"><rich:panel/></html>");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         scan().print(new PrintStream(out, true, StandardCharsets.UTF_8), false);
         String report = out.toString(StandardCharsets.UTF_8);
         assertTrue(report.contains("3 page(s) utilisent RichFaces : 1 migrable(s) par le sed seul, 2 bloquée(s)."),
                 report);
-        assertTrue(report.matches("(?s).*rich:tree +2 page\\(s\\) \\(1\\).*rich:chart +1 page\\(s\\) \\(0\\).*"),
+        assertTrue(report.matches("(?s).*rich:panelToggleListener +2 page\\(s\\) \\(1\\).*rich:treeToggleListener +1 page\\(s\\) \\(0\\).*"),
                 report);
     }
 
@@ -201,7 +201,7 @@ class InventoryTest {
         String report = out.toString(StandardCharsets.UTF_8);
         assertEquals(0, code, err.toString(StandardCharsets.UTF_8));
         assertTrue(report.contains("== BLOQUANT"), report);
-        assertTrue(report.contains("rich:dragIndicator"), report);
+        assertTrue(report.contains("rich:itemChangeListener"), report);
         assertTrue(report.contains("1 page(s) utilisent RichFaces : 0 migrable(s) par le sed seul, 1 bloquée(s)."),
                 report);
         assertFalse(Files.readString(dir.resolve("page.xhtml")).contains("dsfr:"), "nothing is modified");

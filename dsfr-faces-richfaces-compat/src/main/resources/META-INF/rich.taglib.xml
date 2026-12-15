@@ -137,6 +137,9 @@
         <attribute><description>ascending, descending or unsorted (String or enum).</description><name>sortOrder</name><type>java.lang.Object</type></attribute>
         <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
         <attribute><name>headerClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Cells spanned (body, dsfr:columnGroup).</description><name>colspan</name><type>java.lang.String</type></attribute>
+        <attribute><description>Rows spanned (dsfr:columnGroup).</description><name>rowspan</name><type>java.lang.String</type></attribute>
+        <attribute><description>Starts a new row (dsfr:columnGroup).</description><name>breakRowBefore</name><type>boolean</type></attribute>
     </tag>
 
     <!-- ================================================================ dataScroller -->
@@ -1204,5 +1207,327 @@
         <tag-name>hashParam</tag-name>
         <handler-class>fr.gouv.dsfr.faces.richfaces.RichHashParamHandler</handler-class>
         <attribute><description>Accepted and ignored (the object is the next argument).</description><name>name</name><type>java.lang.String</type></attribute>
+    </tag>
+
+    <!-- ================================================================ phase 3, lot 4 -->
+    <tag>
+        <description>Tree of nested lists with disclosure buttons; nodes from javax.swing.tree.TreeNode values or tree model adaptors.</description>
+        <tag-name>tree</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Tree</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrTreeHandler</handler-class>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>TreeNode (its children: first level), or collection / array of TreeNode.</description><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><name>var</name><type>java.lang.String</type></attribute>
+        <attribute><description>Type of the node (with var), matched with the type of dsfr:treeNode.</description><name>nodeType</name><type>java.lang.String</type></attribute>
+        <attribute><description>Nodes without matching treeNode: facet defaultNode, or the text of the data.</description><name>useDefaultNode</name><type>boolean</type></attribute>
+        <attribute><description>client (default), ajax, server or none.</description><name>selectionType</name><type>java.lang.String</type></attribute>
+        <attribute><name>selectionChangeListener</name><method-signature>void selectionChanged(fr.gouv.dsfr.faces.event.TreeSelectionChangeEvent)</method-signature></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>toggleType</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>toggleNodeEvent</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>toggleListener</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>selection</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>rowKeyVar</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>rowKeyConverter</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>iconExpanded</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>iconCollapsed</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>iconLeaf</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>execute</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>render</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onselectionchange</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>ontoggle</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onbeforeselectionchange</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onbeforetoggle</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Content of the tree nodes of a type (or of its adaptor).</description>
+        <tag-name>treeNode</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.TreeNode</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>type</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>iconExpanded</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>iconCollapsed</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>iconLeaf</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>expanded</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>iconClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>toggleListener</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>handleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>labelClass</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Tree nodes from a collection, evaluated with the tree variable set to the parent node.</description>
+        <tag-name>treeModelAdaptor</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.TreeModelAdaptor</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Collection, map (values) or array.</description><name>nodes</name><type>java.lang.Object</type></attribute>
+        <attribute><description>No children.</description><name>leaf</name><type>boolean</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>rowKeyConverter</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Recursive tree nodes: roots, then nodes for the children of each node.</description>
+        <tag-name>treeModelRecursiveAdaptor</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.TreeModelRecursiveAdaptor</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>roots</name><type>java.lang.Object</type></attribute>
+        <attribute><name>nodes</name><type>java.lang.Object</type></attribute>
+        <attribute><name>leaf</name><type>boolean</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>rowKeyConverter</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Header (or footer) rows of grouped cells in a table facet: columns with colspan, rowspan, breakRowBefore.</description>
+        <tag-name>columnGroup</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.ColumnGroup</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>rowClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>columnClasses</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Rows rendered after each row of the enclosing table; display only.</description>
+        <tag-name>collapsibleSubTable</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.CollapsibleSubTable</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>value</name><type>java.lang.Object</type></attribute>
+        <attribute><name>var</name><type>java.lang.String</type></attribute>
+        <attribute><name>rows</name><type>int</type></attribute>
+        <attribute><name>first</name><type>int</type></attribute>
+        <attribute><description>Shown on load (default true).</description><name>expanded</name><type>boolean</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>expandMode</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>rowKeyVar</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>rowClasses</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>columnClasses</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>noDataLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>iterationStatusVar</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Button showing and hiding the rows of a collapsibleSubTable of the same row.</description>
+        <tag-name>collapsibleSubTableToggler</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.CollapsibleSubTableToggler</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>for</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accessible name (default "Détail").</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>event</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>expandedLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>collapsedLabel</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>expandedIcon</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>collapsedIcon</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Makes the enclosing element draggable (and focusable: Enter or Space lists the drop zones).</description>
+        <tag-name>dragSource</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.DragSource</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>type</name><type>java.lang.String</type></attribute>
+        <attribute><description>Evaluated on the server when dropped.</description><name>dragValue</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Id of a dragIndicator.</description><name>dragIndicator</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>dragOptions</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Makes the enclosing element a drop zone; a drop sends an ajax request calling dropListener.</description>
+        <tag-name>dropTarget</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.DropTarget</component-type>
+            <handler-class>fr.gouv.dsfr.faces.component.DsfrDropTargetHandler</handler-class>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Types separated by commas or spaces; @all; @none; empty: all.</description><name>acceptedTypes</name><type>java.lang.String</type></attribute>
+        <attribute><name>dropValue</name><type>java.lang.Object</type></attribute>
+        <attribute><name>dropListener</name><method-signature>void processDrop(fr.gouv.dsfr.faces.event.DropEvent)</method-signature></attribute>
+        <attribute><name>render</name><type>java.lang.String</type></attribute>
+        <attribute><name>execute</name><type>java.lang.String</type></attribute>
+        <attribute><name>oncomplete</name><type>java.lang.String</type></attribute>
+        <attribute><name>immediate</name><type>boolean</type></attribute>
+        <attribute><description>Name of the zone in the keyboard list.</description><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>bypassUpdates</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>limitRender</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>status</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>data</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onbegin</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onbeforedomupdate</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Content shown under the pointer while dragging.</description>
+        <tag-name>dragIndicator</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.DragIndicator</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>acceptClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>rejectClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>draggingClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Chart replaced by a DSFR table of its data (row per x value, column per series).</description>
+        <tag-name>chart</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.Chart</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Caption.</description><name>title</name><type>java.lang.String</type></attribute>
+        <attribute><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>zoom</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>plotClickListener</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onplotclick</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onplothover</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onmouseout</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>style</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>width</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>height</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Series of a chart: chartPoint children or data (map x to y).</description>
+        <tag-name>chartSeries</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.ChartSeries</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><name>data</name><type>java.lang.Object</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>type</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>color</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>symbol</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>lineWidth</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>fill</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>barWidth</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>zeroLine</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>plotClickListener</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onplotclick</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onplothover</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>onmouseout</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Point of a series.</description>
+        <tag-name>chartPoint</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.ChartPoint</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>x</name><type>java.lang.Object</type></attribute>
+        <attribute><name>y</name><type>java.lang.Object</type></attribute>
+    </tag>
+    <tag>
+        <description>X axis: label of the first column.</description>
+        <tag-name>chartXAxis</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.ChartXAxis</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>min</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>max</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>pad</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>format</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>axisLabel</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Y axis: label added to the caption.</description>
+        <tag-name>chartYAxis</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.ChartYAxis</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>label</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>min</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>max</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>pad</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>format</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>axisLabel</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Accepted and ignored.</description>
+        <tag-name>chartLegend</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.ChartLegend</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>position</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>sorting</name><type>java.lang.String</type></attribute>
+    </tag>
+    <tag>
+        <description>Keyboard shortcut running onkeydown / onkeyup and the behaviors of these events.</description>
+        <tag-name>hotKey</tag-name>
+        <component>
+            <component-type>fr.gouv.dsfr.HotKey</component-type>
+        </component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><description>Modifiers and key joined by +, e.g. ctrl+s, right.</description><name>key</name><type>java.lang.String</type></attribute>
+        <attribute><description>Only when the focus is inside (CSS; #id: component id).</description><name>selector</name><type>java.lang.String</type></attribute>
+        <attribute><description>Also in text fields (default false).</description><name>enabledInInput</name><type>boolean</type></attribute>
+        <attribute><description>Default true.</description><name>preventDefault</name><type>boolean</type></attribute>
+        <attribute><name>onkeydown</name><type>java.lang.String</type></attribute>
+        <attribute><name>onkeyup</name><type>java.lang.String</type></attribute>
+        <attribute><name>disabled</name><type>boolean</type></attribute>
+    </tag>
+    <tag>
+        <description>jQuery call written in the page (selector, query, event, timing, name). dsfr-faces does not provide jQuery: the application must load it, otherwise the call is skipped with a console warning.</description>
+        <tag-name>jQuery</tag-name>
+        <component><component-type>fr.gouv.dsfr.richfaces.JQuery</component-type></component>
+        <attribute><name>id</name><type>java.lang.String</type></attribute>
+        <attribute><name>rendered</name><type>boolean</type></attribute>
+        <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
+        <attribute><name>selector</name><type>java.lang.String</type></attribute>
+        <attribute><name>query</name><type>java.lang.String</type></attribute>
+        <attribute><description>Event bound to (the query is then its handler body).</description><name>event</name><type>java.lang.String</type></attribute>
+        <attribute><description>domready (default) or immediate.</description><name>timing</name><type>java.lang.String</type></attribute>
+        <attribute><description>Defines a global function name(element).</description><name>name</name><type>java.lang.String</type></attribute>
+        <attribute><description>Accepted and ignored.</description><name>attachType</name><type>java.lang.String</type></attribute>
     </tag>
 </facelet-taglib>

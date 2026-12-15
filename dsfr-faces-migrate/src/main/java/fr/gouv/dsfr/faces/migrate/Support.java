@@ -29,7 +29,8 @@ final class Support {
 
     /** Methods of RichFaces.component(id) / #{rich:component('id')} provided by richfaces.js. */
     static final Set<String> COMPONENT_METHODS = Set.of("show", "hide", "switchToItem", "switchPanel",
-            "setValue", "getValue", "enable", "disable", "isEnabled");
+            "setValue", "getValue", "enable", "disable", "isEnabled", "add", "addAll", "remove", "removeAll", "up",
+            "down", "upTop", "downBottom");
 
     /** RichFaces.* JavaScript API provided by richfaces.js. */
     static final Set<String> RICHFACES_API = Set.of("component", "$");

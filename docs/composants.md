@@ -46,6 +46,11 @@ Les exemples de HTML généré supposent `jakarta.faces.SEPARATOR_CHAR` = `-` et
 | [`dsfr:pickList`, `dsfr:orderingList`](#dsfrpicklist-et-dsfrorderinglist) | Listes de choix et liste ordonnée (sans équivalent DSFR) | `rich:pickList`, `rich:orderingList` |
 | [`dsfr:fileUpload`](#dsfrfileupload) | Ajout de fichiers | `rich:fileUpload` |
 | [`dsfr:graphValidator`](#dsfrgraphvalidator) | Validation d'un objet entier (Bean Validation) | `rich:graphValidator` |
+| [`dsfr:tree`, `dsfr:treeNode`, `dsfr:treeModelAdaptor`, `dsfr:treeModelRecursiveAdaptor`](#dsfrtree) | Arbre (listes imbriquées dépliables, sans équivalent DSFR) | `rich:tree` et ses balises |
+| [`dsfr:columnGroup`, `dsfr:collapsibleSubTable`, `dsfr:collapsibleSubTableToggler`](#en-têtes-groupés-et-sous-tableaux) | En-têtes groupés, sous-tableaux repliables | `rich:columnGroup`, `rich:collapsibleSubTable`, `rich:collapsibleSubTableToggler` |
+| [`dsfr:dragSource`, `dsfr:dropTarget`, `dsfr:dragIndicator`](#glisser-déposer--dsfrdragsource-dsfrdroptarget-dsfrdragindicator) | Glisser-déposer, avec alternative au clavier | `rich:dragSource`, `rich:dropTarget`, `rich:dragIndicator` |
+| [`dsfr:chart` et ses parties](#dsfrchart) | Tableau de données (rendu dégradé) | `rich:chart`, `rich:chartSeries`, `rich:chartPoint`, `rich:chartXAxis`, `rich:chartYAxis`, `rich:chartLegend` |
+| [`dsfr:hotKey`](#dsfrhotkey) | Raccourci clavier | `rich:hotKey` |
 | [`dsfr:skiplinks`](#dsfrskiplinks) | Liens d'évitement | — |
 | [`dsfr:header`, `dsfr:navigation`](#dsfrheader) | En-tête, navigation principale (sous-menus) | — |
 | [`dsfr:breadcrumb`](#dsfrbreadcrumb) | Fil d'Ariane | — |
@@ -702,6 +707,86 @@ Chaque violation est un message d'erreur pour l'identifiant client du composant 
 une implémentation de Bean Validation (fournie par les serveurs Jakarta EE ; sur Tomcat, ajouter Hibernate
 Validator) ; sans elle, un avertissement est journalisé et rien n'est validé.
 
+## `dsfr:tree`
+
+Le DSFR n'a pas d'arbre. `dsfr:tree` rend des listes imbriquées ; chaque nœud qui a des enfants a un bouton
+(`aria-expanded`, `aria-controls`, nom accessible « Sous-éléments de … ») qui les affiche ou les masque, comme
+les groupes du menu latéral DSFR. Les nœuds dépliés sont envoyés avec chaque requête et conservés.
+
+```xml
+<dsfr:tree value="#{bean.racines}" var="node" nodeType="#{node.type}" selectionType="ajax"
+           selectionChangeListener="#{bean.selectionChanged}">
+    <dsfr:treeNode type="pays">#{node.name}</dsfr:treeNode>
+    <dsfr:treeNode type="commune">#{node.name} (#{node.population} habitants)</dsfr:treeNode>
+</dsfr:tree>
+```
+
+- Modèle : `value` est un `javax.swing.tree.TreeNode` (ses enfants forment le premier niveau) ou une collection
+  de `TreeNode`, comme dans RichFaces ; ou des enfants `dsfr:treeModelAdaptor` (`nodes`, évalué avec la
+  variable de l'arbre positionnée sur le nœud parent) et `dsfr:treeModelRecursiveAdaptor` (`roots` au premier
+  niveau, puis `nodes` à chaque niveau, avant les adaptateurs imbriqués).
+- Contenu d'un nœud : le `dsfr:treeNode` dont le `type` vaut le `nodeType` du nœud, ou celui de son adaptateur.
+  Sans correspondance, le nœud et ses enfants ne sont pas rendus, sauf avec `useDefaultNode` (facette
+  `defaultNode`, sinon le texte de la donnée). Sans `nodeType`, le premier `dsfr:treeNode` (ou le texte).
+- L'arbre est un `UIData` dont chaque nœud est une ligne, dans l'ordre du document : les composants d'un nœud
+  ont un identifiant par nœud et fonctionnent. Clés de ligne : positions (`"0.2.1"`) ;
+  `setRowKey(clé)` puis `getRowData()` donnent la donnée d'une clé, comme `AbstractTree` dans RichFaces.
+- Sélection (`selectionType`) : `client` (par défaut : envoyée avec la requête suivante), `ajax` (requête qui
+  rafraîchit l'arbre, ou les comportements de l'événement `selectionchange`), `server` (envoi du formulaire),
+  `none`. Le nœud sélectionné est un lien marqué `aria-current="true"` ; `selectionChangeListener` reçoit un
+  `fr.gouv.dsfr.faces.event.TreeSelectionChangeEvent` (`getOldSelection()`, `getNewSelection()` : clés).
+- `toggleType` est ignoré (tout est rendu, dépliage dans le navigateur), comme les icônes RichFaces.
+
+## En-têtes groupés et sous-tableaux
+
+Dans un `dsfr:dataTable` :
+
+- `dsfr:columnGroup` dans la facette `header` (ou `footer`) : lignes d'en-tête dont les cellules sont ses
+  colonnes (`colspan`, `rowspan` ; `breakRowBefore="true"` commence une nouvelle ligne). Les cellules qui
+  couvrent plusieurs colonnes ont `scope="colgroup"`. La facette n'est alors plus le titre du tableau.
+- `colspan` sur une colonne du corps.
+- `dsfr:collapsibleSubTable` (`value`, `var`, `rows`, colonnes) : lignes rendues après chaque ligne du
+  tableau, puis une ligne des pieds de ses colonnes et une ligne de sa facette `footer`. `expanded="false"` :
+  masquées au chargement. Les champs d'un sous-tableau ne sont pas traités (affichage seul).
+- `dsfr:collapsibleSubTableToggler for="…"` dans une colonne : bouton icône DSFR (`aria-expanded`,
+  `aria-controls`, nom accessible `label`, « Détail » par défaut) qui masque ou affiche les lignes du
+  sous-tableau de sa ligne.
+
+## Glisser-déposer : `dsfr:dragSource`, `dsfr:dropTarget`, `dsfr:dragIndicator`
+
+- `dsfr:dragSource` rend déplaçable l'élément qui le contient : `type`, `dragValue` (évaluée sur le serveur au
+  dépôt, dans sa ligne de tableau), `dragIndicator` (identifiant d'un `dsfr:dragIndicator`, image du
+  glissement).
+- `dsfr:dropTarget` fait de l'élément qui le contient une zone de dépôt pour les types `acceptedTypes`
+  (séparés par des virgules ou des espaces ; `@all` ; vide : tous ; `@none`). Pendant un glissement, les
+  zones qui acceptent l'élément sont entourées. Un dépôt envoie une requête ajax : `dropListener`
+  (`void m(fr.gouv.dsfr.faces.event.DropEvent)` : `getDragValue()`, `getDropValue()`, `getDragType()`),
+  `render`, `execute`, `oncomplete`, `immediate`.
+- **Alternative au clavier** (RGAA) : l'élément déplaçable reçoit le focus (`tabindex="0"`) et une
+  description ; Entrée ou Espace ouvre la liste des zones qui l'acceptent (« Déposer dans : … », nom tiré de
+  l'attribut `label` de la zone, sinon de son premier titre ou de celui de la carte qui la contient). Échap
+  la ferme.
+
+## `dsfr:chart`
+
+Le cœur du DSFR n'a pas de graphique : `dsfr:chart` (`rich:chart`) rend un **tableau DSFR des données**, ce
+qui reste l'alternative accessible attendue pour un graphique. Une ligne par valeur de x, une colonne par
+série (`label`) ; titre : `title`, suivi du libellé de `dsfr:chartYAxis` ; en-tête de la première colonne :
+libellé de `dsfr:chartXAxis`. Les séries et les points peuvent venir d'un `a4j:repeat` / `ui:repeat` ; une
+série peut aussi donner ses points par une map (`data`, x vers y). Les événements (`plotclick`…,
+`plotClickListener`), `dsfr:chartLegend`, les types de série et les styles sont ignorés. Les graphiques du
+DSFR existent dans un paquet à part (DSFR Chart, composants web) : une intégration reste possible plus tard.
+
+## `dsfr:hotKey`
+
+Raccourci clavier : `key` (modificateurs `ctrl`, `alt`, `shift`, `meta` et une touche, joints par `+` :
+`ctrl+s`, `right`, `esc`, `f2`…) exécute `onkeydown` / `onkeyup` et les comportements de ces événements
+(`keydown` par défaut : `f:ajax`, `a4j:ajax`, `rich:componentControl`). `selector` : seulement quand le focus
+est dans un élément qui correspond (sélecteur CSS ; `#id` désigne un composant, recherche à la RichFaces).
+`enabledInInput` (faux par défaut) : aussi dans les champs de saisie. `preventDefault` (vrai par défaut).
+Les raccourcis ne doivent pas prendre les touches des technologies d'assistance : préférer des combinaisons
+avec modificateurs.
+
 ## Mise en page : `dsfr:skiplinks`, `dsfr:header`, `dsfr:navigation`, `dsfr:breadcrumb`, `dsfr:footer`
 
 Ce sont les composants de mise en page du DSFR, sans équivalent RichFaces. Les liens d'évitement, l'en-tête
@@ -847,6 +932,7 @@ Le bas du pied de page n'est pas rendu s'il n'a ni lien ni mention.
 | `DsfrFaces.component(id).switchPanel()` | `dsfr:collapsiblePanel` |
 | `DsfrFaces.component(id).setValue(v)` / `.getValue()` / `.enable()` / `.disable()` | `dsfr:progressBar` |
 | `DsfrFaces.component(id).show(event)` / `.hide()` | `dsfr:contextMenu` |
+| `DsfrFaces.component(id).add()` / `.addAll()` / `.remove()` / `.removeAll()` / `.up()` / `.down()` / `.upTop()` / `.downBottom()` | `dsfr:pickList` (les quatre derniers : aussi `dsfr:orderingList`) |
 
 La couche de compatibilité ajoute `RichFaces.component(id)`, qui délègue à `DsfrFaces.component(id)`.
 

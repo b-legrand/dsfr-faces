@@ -2,7 +2,8 @@
 <!--
     Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
     Phase 3, troisième lot : rich:fileUpload, a4j:mediaOutput, a4j:push, rich:contextMenu, rich:hashParam.
-    Publiée sous /richfaces/medias.xhtml.
+    Publiée sous /richfaces/medias.xhtml. Seul écart à RichFaces : scope="session" sur a4j:push (extension
+    dsfr-faces), qui isole les tests parallèles et évite un défaut de MyFaces 4.1.4 (voir migration-richfaces.md).
 -->
 <html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
@@ -75,7 +76,7 @@
         <!-- ============================================================ push -->
         <h:form id="push">
             <h2>Messages du serveur</h2>
-            <a4j:push id="news" address="dsfrNews"
+            <a4j:push id="news" address="dsfrNews" scope="session"
                       onsubscribed="document.getElementById('pushState').textContent = 'connecté'"
                       ondataavailable="var li = document.createElement('li'); li.textContent = event.rf.data; document.getElementById('messages').prepend(li);">
                 <a4j:ajax event="dataavailable" render="last"/>

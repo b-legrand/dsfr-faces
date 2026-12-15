@@ -14,7 +14,8 @@ import java.util.List;
  * receives the messages pushed by the server, over the standard Faces websocket ({@code f:websocket}, child
  * created by {@link A4jPushHandler}): channel = {@code address} (characters other than letters, digits,
  * {@code -}, {@code _} and {@code .} replaced by {@code _}, e.g. {@code sub@topic} becomes {@code sub_topic}),
- * application scope. The server sends with {@code @Inject @Push(channel = "news") PushContext} (Faces API),
+ * application scope by default ({@code scope}, a dsfr-faces extension: {@code session} or {@code view}, as
+ * {@code f:websocket}). The server sends with {@code @Inject @Push(channel = "news") PushContext} (Faces API),
  * instead of the RichFaces {@code TopicsContext}. Needs the context parameter
  * {@code jakarta.faces.ENABLE_WEBSOCKET_ENDPOINT=true}.
  * <p>

@@ -98,7 +98,11 @@ final class Inventory {
             Map.entry("a4j:log", "à supprimer"),
             // Java classes with a dsfr-faces equivalent (rich:fileUpload)
             Map.entry("org.richfaces.event.FileUploadEvent", "fr.gouv.dsfr.faces.event.FileUploadEvent"),
-            Map.entry("org.richfaces.model.UploadedFile", "fr.gouv.dsfr.faces.model.UploadedFile"));
+            Map.entry("org.richfaces.model.UploadedFile", "fr.gouv.dsfr.faces.model.UploadedFile"),
+            Map.entry("org.richfaces.event.TreeSelectionChangeEvent", "fr.gouv.dsfr.faces.event.TreeSelectionChangeEvent"),
+            Map.entry("org.richfaces.component.AbstractTree", "fr.gouv.dsfr.faces.component.DsfrTree"),
+            Map.entry("org.richfaces.event.DropEvent", "fr.gouv.dsfr.faces.event.DropEvent"),
+            Map.entry("org.richfaces.model.StringChartDataModel", "java.util.Map (x -> y) dans l'attribut data"));
 
     private static final Set<String> SKIPPED_DIRECTORIES = Set.of(".git", "target", "build", "node_modules",
             ".idea", ".gradle", ".svn");

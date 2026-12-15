@@ -8,6 +8,8 @@
  *   DsfrFaces.component('form-panel').switchPanel()     // dsfr:collapsiblePanel
  *   DsfrFaces.component('form-pb').setValue(40)         // dsfr:progressBar (getValue, enable, disable aussi)
  *   DsfrFaces.component('form-menu').show(event)        // dsfr:contextMenu (hide aussi)
+ *   DsfrFaces.component('form-pl').add()                // dsfr:pickList (addAll, remove, removeAll, up,
+ *                                                      // down, upTop, downBottom ; dsfr:orderingList : les 4 derniers)
  *
  *   DsfrFaces.params(element, {nom: valeur})          // paramètres calculés dans le navigateur
  *                                                      // (a4j:param noEscape="true"), ajoutés au
@@ -111,6 +113,14 @@
       api.enable = function () { element.setAttribute('data-enabled', 'true'); startProgressBars(); };
       api.disable = function () { element.setAttribute('data-enabled', 'false'); };
       api.isEnabled = function () { return element.getAttribute('data-enabled') === 'true'; };
+    } else if (element.hasAttribute('data-dsfr-faces-pick-list')) {
+      ['add', 'addAll', 'remove', 'removeAll'].forEach(function (action) {
+        api[action] = function () { pickListAction(element, action); };
+      });
+      api.up = function () { pickListAction(element, 'up'); };
+      api.down = function () { pickListAction(element, 'down'); };
+      api.upTop = function () { pickListAction(element, 'top'); };
+      api.downBottom = function () { pickListAction(element, 'bottom'); };
     } else if (element.hasAttribute('data-dsfr-faces-context-menu')) {
       api.show = function (event) { showContextMenu(element, event); };
       api.hide = function () { element.hidden = true; };
@@ -555,6 +565,360 @@
     pickListAction(root, select.getAttribute('data-list') === 'source' ? 'add' : 'remove');
   });
 
+  // ------------------------------------------------------------------ dsfr:tree
+
+  function treeOf(element) {
+    return element.closest('[data-dsfr-faces-tree]');
+  }
+
+  /** Keys of the expanded nodes of the tree in its hidden field. */
+  function syncTreeExpanded(tree) {
+    var keys = [];
+    var toggles = tree.querySelectorAll('.dsfr-faces-tree__toggle[aria-expanded="true"]');
+    for (var i = 0; i < toggles.length; i++) {
+      if (treeOf(toggles[i]) === tree) {
+        keys.push(toggles[i].closest('[data-key]').getAttribute('data-key'));
+      }
+    }
+    var input = tree.querySelector('input[name="' + tree.id + '-expanded"]');
+    if (input) {
+      input.value = keys.join(' ');
+    }
+  }
+
+  /** Selects a node: hidden field, aria-current, then client (nothing more), ajax or server request. */
+  function selectTreeNode(tree, link, event) {
+    var previous = tree.querySelectorAll('.dsfr-faces-tree__label[aria-current]');
+    for (var i = 0; i < previous.length; i++) {
+      if (treeOf(previous[i]) === tree) {
+        previous[i].removeAttribute('aria-current');
+        previous[i].classList.remove('dsfr-faces-tree__label--selected');
+      }
+    }
+    link.setAttribute('aria-current', 'true');
+    link.classList.add('dsfr-faces-tree__label--selected');
+    var input = tree.querySelector('input[name="' + tree.id + '-selection"]');
+    if (input) {
+      input.value = link.getAttribute('data-dsfr-faces-tree-select');
+    }
+    var mode = tree.getAttribute('data-dsfr-faces-tree');
+    var form = tree.closest('form');
+    if (mode === 'server' && form) {
+      form.submit();
+    } else if (mode === 'ajax' && window.faces) {
+      var code = tree.getAttribute('data-onselectionchange');
+      if (code) {
+        new Function('event', code).call(tree, event);
+      } else {
+        window.faces.ajax.request(tree, event, { execute: tree.id, render: tree.id });
+      }
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest) {
+      return;
+    }
+    var toggle = target.closest('.dsfr-faces-tree__toggle');
+    if (toggle && treeOf(toggle)) {
+      var open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      var children = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (children) {
+        children.hidden = !open;
+      }
+      syncTreeExpanded(treeOf(toggle));
+      return;
+    }
+    var link = target.closest('[data-dsfr-faces-tree-select]');
+    if (link && treeOf(link)) {
+      event.preventDefault();
+      selectTreeNode(treeOf(link), link, event);
+    }
+  });
+
+  // ------------------------------------------------------------------ dsfr:collapsibleSubTableToggler
+
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest ? event.target.closest('.dsfr-faces-subtable-toggler') : null;
+    if (!button) {
+      return;
+    }
+    var open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    (button.getAttribute('aria-controls') || '').split(/\s+/).forEach(function (id) {
+      var row = id ? document.getElementById(id) : null;
+      if (row) {
+        row.hidden = !open;
+      }
+    });
+  });
+
+  // ------------------------------------------------------------------ dsfr:dragSource, dsfr:dropTarget
+
+  var dragging = null; // {id: client id of the drag source, type}
+  var dropZoneCount = 0;
+
+  /** Makes the parents of the drag sources draggable and focusable, and those of the drop targets zones. */
+  function prepareDragDrop() {
+    var sources = document.querySelectorAll('[data-dsfr-faces-drag-source]');
+    for (var i = 0; i < sources.length; i++) {
+      var element = sources[i].parentElement;
+      if (!element || element.getAttribute('data-dsfr-faces-draggable') === sources[i].id) {
+        continue;
+      }
+      element.setAttribute('data-dsfr-faces-draggable', sources[i].id);
+      element.draggable = true;
+      element.classList.add('dsfr-faces-draggable');
+      if (!element.hasAttribute('tabindex') && !element.matches('a[href], button, input, select, textarea')) {
+        element.tabIndex = 0;
+      }
+      if (!element.id) {
+        element.id = sources[i].id + '-element';
+      }
+      element.setAttribute('aria-describedby', dragHelp().id);
+    }
+    var targets = document.querySelectorAll('[data-dsfr-faces-drop-target]');
+    for (var j = 0; j < targets.length; j++) {
+      var zone = targets[j].parentElement;
+      if (zone) {
+        zone.setAttribute('data-dsfr-faces-drop-zone', targets[j].id);
+        zone.classList.add('dsfr-faces-drop-zone');
+      }
+    }
+  }
+
+  /** Instructions for keyboard users, shared by all the draggable elements. */
+  function dragHelp() {
+    var help = document.getElementById('dsfr-faces-drag-help');
+    if (!help) {
+      help = document.createElement('span');
+      help.id = 'dsfr-faces-drag-help';
+      help.className = 'fr-sr-only';
+      help.textContent = 'Élément déplaçable : Entrée ou Espace pour choisir où le déposer.';
+      document.body.appendChild(help);
+    }
+    return help;
+  }
+
+  function sourceOf(element) {
+    var draggable = element && element.closest ? element.closest('[data-dsfr-faces-draggable]') : null;
+    var marker = draggable ? document.getElementById(draggable.getAttribute('data-dsfr-faces-draggable')) : null;
+    return marker ? { element: draggable, marker: marker } : null;
+  }
+
+  function dropAccepts(marker, type) {
+    var accepted = (marker.getAttribute('data-dsfr-faces-drop-target') || '').split(/[\s,]+/).filter(Boolean);
+    if (!accepted.length || accepted.indexOf('@all') >= 0) {
+      return true;
+    }
+    return accepted.indexOf('@none') < 0 && accepted.indexOf(type) >= 0;
+  }
+
+  function zoneMarker(element) {
+    var zone = element && element.closest ? element.closest('[data-dsfr-faces-drop-zone]') : null;
+    return zone ? document.getElementById(zone.getAttribute('data-dsfr-faces-drop-zone')) : null;
+  }
+
+  function highlightZones(type) {
+    var zones = document.querySelectorAll('[data-dsfr-faces-drop-zone]');
+    for (var i = 0; i < zones.length; i++) {
+      var marker = document.getElementById(zones[i].getAttribute('data-dsfr-faces-drop-zone'));
+      zones[i].classList.toggle('dsfr-faces-drop-zone--accept', type !== null && !!marker && dropAccepts(marker, type));
+      zones[i].classList.remove('dsfr-faces-drop-zone--over');
+    }
+  }
+
+  /** Ajax request of a drop: the drop target as source, the drag source client id as parameter. */
+  function dropRequest(marker, dragId, event) {
+    if (!window.faces) {
+      return;
+    }
+    var params = {};
+    params['fr.gouv.dsfr.drag'] = dragId;
+    var options = {
+      execute: (marker.id + ' ' + (marker.getAttribute('data-execute') || '')).trim(),
+      render: marker.getAttribute('data-render') || '@none',
+      params: params
+    };
+    var oncomplete = marker.getAttribute('data-oncomplete');
+    if (oncomplete) {
+      options.onevent = function (data) {
+        if (data.status === 'success') {
+          new Function('event', oncomplete).call(marker, data);
+        }
+      };
+    }
+    window.faces.ajax.request(marker, event, options);
+  }
+
+  document.addEventListener('dragstart', function (event) {
+    var source = sourceOf(event.target);
+    if (!source) {
+      return;
+    }
+    dragging = { id: source.marker.id, type: source.marker.getAttribute('data-dsfr-faces-drag-source') };
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', dragging.id);
+    var indicator = document.getElementById(source.marker.getAttribute('data-indicator') || '');
+    if (indicator && event.dataTransfer.setDragImage) {
+      event.dataTransfer.setDragImage(indicator, 10, 10);
+    }
+    highlightZones(dragging.type);
+  });
+  document.addEventListener('dragend', function () {
+    dragging = null;
+    highlightZones(null);
+  });
+  document.addEventListener('dragover', function (event) {
+    var marker = zoneMarker(event.target);
+    if (dragging && marker && dropAccepts(marker, dragging.type)) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      marker.parentElement.classList.add('dsfr-faces-drop-zone--over');
+    }
+  });
+  document.addEventListener('dragleave', function (event) {
+    var marker = zoneMarker(event.target);
+    if (marker && !marker.parentElement.contains(event.relatedTarget)) {
+      marker.parentElement.classList.remove('dsfr-faces-drop-zone--over');
+    }
+  });
+  document.addEventListener('drop', function (event) {
+    var marker = zoneMarker(event.target);
+    if (!dragging || !marker || !dropAccepts(marker, dragging.type)) {
+      return;
+    }
+    event.preventDefault();
+    var id = dragging.id;
+    dragging = null;
+    highlightZones(null);
+    dropRequest(marker, id, event);
+  });
+
+  /** Name of a drop zone in the keyboard list: label, else its first heading, else its number. */
+  function zoneLabel(marker) {
+    var label = marker.getAttribute('data-label');
+    if (label) {
+      return label;
+    }
+    var zone = marker.parentElement;
+    var container = zone.closest('.fr-card, .fr-tile, section, fieldset') || zone;
+    var heading = container.querySelector('h1, h2, h3, h4, h5, h6, .fr-card__title, legend, caption');
+    return heading && heading.textContent.trim() ? heading.textContent.trim() : 'Zone ' + (++dropZoneCount);
+  }
+
+  /**
+   * Keyboard alternative: Enter or Space on a draggable element lists the zones accepting it. Opened on keyup:
+   * opened on keydown, the same key would activate the first zone, focused meanwhile.
+   */
+  document.addEventListener('keydown', function (event) {
+    var source = (event.key === 'Enter' || event.key === ' ') ? sourceOf(event.target) : null;
+    if (source && event.target === source.element) {
+      event.preventDefault(); // no scrolling with Space
+    }
+  });
+  document.addEventListener('keyup', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ') {
+      return;
+    }
+    var source = sourceOf(event.target);
+    if (!source || event.target !== source.element) {
+      return;
+    }
+    event.preventDefault();
+    var type = source.marker.getAttribute('data-dsfr-faces-drag-source');
+    var old = document.getElementById('dsfr-faces-drop-chooser');
+    if (old) {
+      old.remove();
+    }
+    var chooser = document.createElement('div');
+    chooser.id = 'dsfr-faces-drop-chooser';
+    chooser.className = 'dsfr-faces-context-menu';
+    chooser.setAttribute('data-dsfr-faces-context-menu', source.element.id);
+    chooser.setAttribute('role', 'group');
+    chooser.setAttribute('aria-label', 'Déposer dans');
+    var list = document.createElement('ul');
+    list.className = 'dsfr-faces-dropdown__list';
+    var markers = document.querySelectorAll('[data-dsfr-faces-drop-target]');
+    for (var i = 0; i < markers.length; i++) {
+      if (!dropAccepts(markers[i], type)) {
+        continue;
+      }
+      (function (marker) {
+        var item = document.createElement('li');
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'fr-btn fr-btn--tertiary-no-outline fr-btn--sm dsfr-faces-dropdown__item';
+        button.textContent = 'Déposer dans : ' + zoneLabel(marker);
+        button.addEventListener('click', function () {
+          dropRequest(marker, source.marker.id, null);
+        });
+        item.appendChild(button);
+        list.appendChild(item);
+      })(markers[i]);
+    }
+    chooser.appendChild(list);
+    chooser.hidden = true;
+    document.body.appendChild(chooser);
+    showContextMenu(chooser, null);
+  });
+
+  // ------------------------------------------------------------------ dsfr:hotKey
+
+  var KEY_NAMES = {
+    left: 'arrowleft', right: 'arrowright', up: 'arrowup', down: 'arrowdown', return: 'enter', enter: 'enter',
+    esc: 'escape', escape: 'escape', space: ' ', del: 'delete', 'delete': 'delete', backspace: 'backspace',
+    tab: 'tab', home: 'home', end: 'end', pageup: 'pageup', pagedown: 'pagedown', insert: 'insert'
+  };
+
+  function hotKeyMatches(spec, event) {
+    var parts = spec.toLowerCase().split('+').map(function (p) { return p.trim(); }).filter(Boolean);
+    var key = parts.pop();
+    if (!key) {
+      return false;
+    }
+    var wanted = KEY_NAMES[key] || key;
+    if ((event.key || '').toLowerCase() !== wanted) {
+      return false;
+    }
+    return ['ctrl', 'alt', 'shift', 'meta'].every(function (m) {
+      return event[m + 'Key'] === (parts.indexOf(m) >= 0);
+    });
+  }
+
+  function isTextField(element) {
+    return element && element.matches && (element.isContentEditable
+      || element.matches('textarea, input:not([type]), input[type=text], input[type=search], input[type=email],'
+        + ' input[type=password], input[type=tel], input[type=url], input[type=number], input[type=date]'));
+  }
+
+  function onHotKey(event) {
+    var markers = document.querySelectorAll('[data-dsfr-faces-hotkey]');
+    for (var i = 0; i < markers.length; i++) {
+      var marker = markers[i];
+      var code = marker.getAttribute('data-on' + event.type);
+      if (!code || !hotKeyMatches(marker.getAttribute('data-dsfr-faces-hotkey'), event)) {
+        continue;
+      }
+      var selector = marker.getAttribute('data-selector');
+      if (selector && !(event.target && event.target.closest && event.target.closest(selector))) {
+        continue;
+      }
+      if (isTextField(event.target) && marker.getAttribute('data-enabled-in-input') !== 'true') {
+        continue;
+      }
+      if (marker.getAttribute('data-prevent-default') !== 'false') {
+        event.preventDefault();
+      }
+      new Function('event', code).call(marker, event);
+    }
+  }
+
+  document.addEventListener('keydown', onHotKey);
+  document.addEventListener('keyup', onHotKey);
+
   // ------------------------------------------------------------------ dsfr:fileUpload
 
   var uploadCounts = {};
@@ -662,6 +1026,7 @@
   /** After the page load and each ajax update. */
   function refresh() {
     listenContextMenus();
+    prepareDragDrop();
     linkTooltips();
     showNotifications();
     startProgressBars();

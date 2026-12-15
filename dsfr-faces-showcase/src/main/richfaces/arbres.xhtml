@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!--
+    Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
+    Phase 3, quatrième lot : rich:tree, rich:treeNode, rich:treeModelAdaptor, rich:treeModelRecursiveAdaptor
+    (et rich:contextMenu sur un arbre). Publiée sous /richfaces/arbres.xhtml.
+-->
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:rich="http://richfaces.org/rich"
+      xmlns:a4j="http://richfaces.org/a4j">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Arbres RichFaces migrés</title>
+</h:head>
+<h:body>
+    <main class="fr-container fr-my-6w" id="content" role="main">
+        <h1>Arbres RichFaces</h1>
+
+        <h:form id="trees">
+            <h2>Arbre avec sélection</h2>
+            <rich:tree id="tree" nodeType="#{node.type}" var="node" value="#{treeDemo.rootNodes}" toggleType="client"
+                       selectionType="ajax" selectionChangeListener="#{treeDemo.selectionChanged}">
+                <rich:treeNode type="country">
+                    #{node.name}
+                </rich:treeNode>
+                <rich:treeNode type="department" iconExpanded="/images/tree/disc.gif"
+                               iconCollapsed="/images/tree/disc.gif">
+                    #{node.name}
+                </rich:treeNode>
+                <rich:treeNode type="commune" iconLeaf="/images/tree/song.gif">
+                    #{node.name} - #{node.population} habitants
+                </rich:treeNode>
+            </rich:tree>
+            <rich:contextMenu target="tree" mode="ajax">
+                <rich:menuItem id="view" label="Voir la sélection" render="popupContent"
+                               oncomplete="#{rich:component('popup')}.show()"/>
+            </rich:contextMenu>
+
+            <h2>Nœuds par défaut</h2>
+            <rich:tree id="noDefault" nodeType="#{node.type}" var="node" value="#{treeDemo.rootNodes}"
+                       toggleType="client">
+                <rich:treeNode type="country">
+                    #{node.name}
+                </rich:treeNode>
+            </rich:tree>
+            <rich:tree id="withFacet" nodeType="#{node.type}" var="node" value="#{treeDemo.rootNodes}"
+                       toggleType="client" useDefaultNode="true">
+                <rich:treeNode type="country">
+                    #{node.name}
+                </rich:treeNode>
+                <f:facet name="defaultNode">
+                    <rich:treeNode>
+                        #{node.type} / #{node.name}
+                    </rich:treeNode>
+                </f:facet>
+            </rich:tree>
+            <rich:tree id="plain" var="node" value="#{treeDemo.rootNodes}" toggleType="client"/>
+
+            <h2>Arbre construit par des adaptateurs</h2>
+            <rich:tree id="files" toggleType="ajax" var="item" style="max-width: 400px">
+                <rich:treeModelRecursiveAdaptor roots="#{folderDemo.sourceRoots}" nodes="#{item.directories}">
+                    <rich:treeNode>
+                        #{item.shortPath}
+                    </rich:treeNode>
+                    <rich:treeModelAdaptor nodes="#{item.files}">
+                        <rich:treeNode>#{item}</rich:treeNode>
+                    </rich:treeModelAdaptor>
+                </rich:treeModelRecursiveAdaptor>
+            </rich:tree>
+        </h:form>
+
+        <a4j:outputPanel id="selectionPanel" ajaxRendered="true" layout="block">
+            <rich:panel id="current" header="Sélection" rendered="#{not empty treeDemo.currentSelection}">
+                <h:outputText id="selectedName" value="#{treeDemo.currentSelection.name}"/>
+                <h:outputText id="selectedPopulation" value=" (#{treeDemo.currentSelection.population} habitants)"
+                              rendered="#{treeDemo.currentSelection.leaf}"/>
+                <h:outputText id="selections" value=" – sélections : #{treeDemo.selections}"/>
+            </rich:panel>
+        </a4j:outputPanel>
+
+        <rich:popupPanel id="popup" modal="true" autosized="true" resizeable="false" width="200">
+            <f:facet name="header">
+                <h:outputText value="Détail de la sélection"/>
+            </f:facet>
+            <h:panelGroup id="popupContent">
+                <h:outputText id="popupName" value="Nom : #{treeDemo.currentSelection.name}"/>
+            </h:panelGroup>
+        </rich:popupPanel>
+    </main>
+</h:body>
+</html>

@@ -26,17 +26,19 @@ Les balises gardent leurs noms et leurs attributs RichFaces (`dsfr:dataTable`, `
 `dsfr:tabPanel`…), mais produisent du HTML DSFR accessible. Voir
 [docs/migration-richfaces.md](docs/migration-richfaces.md).
 
-> **État : v0.1.** 61 composants `dsfr:` (champs, curseur, saisie assistée, listes, cases, interrupteur, mot de passe, date,
-> zone d'édition, listes de choix et ordonnées, ajout de fichiers, validation d'objet,
-> tableau triable et pagination, liste et grille de données, modale, onglets, accordéons, panneau à bascule, panneau,
+> **État : v0.1.** 78 composants `dsfr:` (champs, curseur, saisie assistée, listes, cases, interrupteur, mot de passe, date,
+> zone d'édition, listes de choix et ordonnées, ajout de fichiers, validation d'objet, arbre, glisser-déposer,
+> raccourcis clavier, tableau triable (en-têtes groupés, sous-tableaux) et pagination, données de graphique,
+> liste et grille de données, modale, onglets, accordéons, panneau à bascule, panneau,
 > fieldset, liens et boutons, menus, menu contextuel, infobulle, notifications, barre de progression, mise en page :
 > en-tête, navigation, fil d'Ariane, liens d'évitement, pied de page), la compatibilité
 > RichFaces pour les balises P1 (`rich:dataTable`, `rich:popupPanel`, `rich:tabPanel`…, fonctions EL,
-> `RichFaces.component`), trois lots de la phase 3 (`rich:autocomplete`, `rich:extendedDataTable`,
+> `RichFaces.component`), quatre lots de la phase 3 (`rich:autocomplete`, `rich:extendedDataTable`,
 > `rich:togglePanel`, `rich:toggleControl`, `rich:componentControl`, `rich:focus`, `rich:placeholder`,
 > `rich:dataGrid`, `rich:list`, `rich:inputNumberSlider`, `rich:progressBar`, `rich:notify`, `rich:tooltip`,
 > `rich:dropDownMenu`, `rich:panelMenu`, `rich:validator`, `rich:pickList`, `rich:fileUpload`,
-> `rich:graphValidator`, `rich:contextMenu`, `rich:editor`…)
+> `rich:graphValidator`, `rich:contextMenu`, `rich:editor`, `rich:tree`, `rich:columnGroup`,
+> `rich:collapsibleSubTable`, `rich:dragSource`, `rich:dropTarget`, `rich:chart`, `rich:hotKey`…)
 > et pour les balises `a4j:` courantes (`ajax`, `commandButton`, `outputPanel`,
 > `status`, `region`, `param`, `jsFunction`, `poll`, `repeat`, `push`, `mediaOutput`…), ainsi que le style DSFR des balises `h:`
 > standard. Le showcase contient des pages RichFaces d'origine, migrées par ce `sed` au build et vérifiées

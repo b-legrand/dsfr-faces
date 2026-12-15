@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!--
+    Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
+    Phase 3, quatrième lot : rich:dragSource, rich:dropTarget, rich:dragIndicator, rich:hotKey, rich:jQuery.
+    Publiée sous /richfaces/interactions.xhtml.
+-->
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:rich="http://richfaces.org/rich"
+      xmlns:a4j="http://richfaces.org/a4j">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Glisser-déposer et raccourcis RichFaces migrés</title>
+</h:head>
+<h:body>
+    <main class="fr-container fr-my-6w" id="content" role="main">
+        <h1>Glisser-déposer et raccourcis RichFaces</h1>
+
+        <rich:dragIndicator id="ind">
+            Déposez l'élément dans la bonne zone
+        </rich:dragIndicator>
+        <h:form id="dnd">
+            <h2>Glisser-déposer</h2>
+            <h:panelGrid columns="3" width="100%">
+                <rich:panel header="Frameworks">
+                    <h:dataTable id="src" value="#{dragDropDemo.source}" var="fm">
+                        <h:column>
+                            <a4j:outputPanel layout="block" styleClass="rf-ind-drag">
+                                <rich:dragSource type="#{fm.family}" dragIndicator="ind" dragValue="#{fm}"/>
+                                <h:outputText value="#{fm.name}"/>
+                            </a4j:outputPanel>
+                        </h:column>
+                        <f:facet name="footer">
+                            <a4j:commandButton id="reset" action="#{dragDropDemo.reset}" value="Recommencer"
+                                               render="src,phptable,javatable"/>
+                        </f:facet>
+                    </h:dataTable>
+                </rich:panel>
+                <rich:panel header="Frameworks PHP">
+                    <rich:dropTarget acceptedTypes="php" dropValue="PHP" dropListener="#{dragDropDemo.processDrop}"
+                                     render="phptable, src"/>
+                    <h:dataTable id="phptable" value="#{dragDropDemo.targetPhp}" var="fm">
+                        <h:column>
+                            <h:outputText value="#{fm.name}"/>
+                        </h:column>
+                    </h:dataTable>
+                </rich:panel>
+                <rich:panel header="Frameworks Java">
+                    <rich:dropTarget acceptedTypes="java" dropValue="JAVA" dropListener="#{dragDropDemo.processDrop}"
+                                     render="javatable, src"/>
+                    <h:dataTable id="javatable" value="#{dragDropDemo.targetJava}" var="fm">
+                        <h:column>
+                            <h:outputText value="#{fm.name}"/>
+                        </h:column>
+                    </h:dataTable>
+                </rich:panel>
+            </h:panelGrid>
+        </h:form>
+
+        <h:form id="keys">
+            <h2>Raccourcis clavier</h2>
+            <rich:pickList id="pickList" value="#{advancedDemo.chosen}" sourceCaption="Villes disponibles"
+                           targetCaption="Villes choisies" orderable="true">
+                <f:selectItems value="#{communes.all}" var="commune" itemValue="#{commune}"
+                               itemLabel="#{commune.name}"/>
+                <f:converter converterId="communeConverter"/>
+            </rich:pickList>
+            <rich:hotKey selector="#pickList" key="right">
+                <rich:componentControl target="pickList" operation="add"/>
+            </rich:hotKey>
+            <rich:hotKey selector="#pickList" key="left">
+                <rich:componentControl target="pickList" operation="remove"/>
+            </rich:hotKey>
+            <rich:hotKey key="ctrl+alt+s">
+                <a4j:ajax listener="#{dragDropDemo.save}" render="saves"/>
+            </rich:hotKey>
+            <h:outputText id="saves" value="Enregistrements : #{dragDropDemo.saves}"/>
+        </h:form>
+
+        <h2>jQuery</h2>
+        <ul id="gallery">
+            <li>Première image</li>
+            <li>Seconde image</li>
+        </ul>
+        <rich:jQuery selector="#gallery li" query="addClass('fr-text--bold')"/>
+        <rich:jQuery selector="#gallery li" event="mouseover" query="jQuery(this).addClass('fr-text--lead')"/>
+    </main>
+</h:body>
+</html>

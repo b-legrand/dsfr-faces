@@ -54,13 +54,24 @@ fichiers DSFR, envoi ajax multipart), `rich:contextMenu` (rendu du menu déroula
 test Tomcat / MyFaces reçoit Hibernate Validator (Bean Validation, fourni par GlassFish). Sur le showcase
 RichFaces, les pages migrables par le `sed` seul passent de 101 à 118 sur 131.
 
-Lot suivant proposé, d'après ce même inventaire (13 pages encore bloquées) : `rich:tree` / `treeNode` /
-`treeModelAdaptor` / `treeModelRecursiveAdaptor` (4 pages : arbre accessible, `fr-sidemenu` imbriqué ou
-`details`), `rich:columnGroup` / `collapsibleSubTable` / `collapsibleSubTableToggler` (2 pages : en-têtes
-groupés de `fr-table`), `rich:dragSource` / `dropTarget` / `dragIndicator` (2 pages : glisser-déposer, avec
-une alternative au clavier), `rich:chart*` (2 pages : pas de graphique DSFR, bibliothèque tierce ou tableau
-de données), `rich:hotKey` (raccourcis clavier), `rich:jQuery` (JavaScript à réécrire, probablement pas pris
-en charge).
+Quatrième lot (✅) : `rich:tree` / `treeNode` / `treeModelAdaptor` / `treeModelRecursiveAdaptor` (listes
+imbriquées et boutons de dépliage, sélection client / ajax / server), `rich:columnGroup` (en-têtes groupés),
+`rich:collapsibleSubTable` / `collapsibleSubTableToggler` (sous-tableaux repliables, affichage seul),
+`rich:dragSource` / `dropTarget` / `dragIndicator` (glisser-déposer HTML avec alternative au clavier),
+`rich:chart*` (tableau DSFR des données), `rich:hotKey` et `rich:jQuery` (si l'application charge jQuery).
+Pages `richfaces/arbres.xhtml`, `richfaces/tableaux.xhtml` et `richfaces/interactions.xhtml`, testées par
+`richfaces-trees.spec.ts`, `richfaces-tables.spec.ts` et `richfaces-interactions.spec.ts`. Sur le showcase
+RichFaces, les pages migrables par le `sed` seul passent de 118 à 130 sur 131 : la dernière utilise une
+bibliothèque de balises propre au showcase (coloration syntaxique), pas RichFaces.
+
+Suite proposée :
+
+- Lancer l'inventaire sur une application métier réelle et traiter ce qu'il remonte (attributs non déclarés,
+  JavaScript `RichFaces.*`, classes Java `org.richfaces`).
+- Écouteurs en balises : `rich:itemChangeListener`, `rich:panelToggleListener`,
+  `rich:treeSelectionChangeListener`, `rich:treeToggleListener`.
+- Graphiques DSFR (paquet DSFR Chart) pour `rich:chart`, en plus du tableau de données.
+- Champs dans les sous-tableaux, colonnes groupées dans le corps d'un tableau.
 
 ## Phase 0 : fondations (v0.1)
 

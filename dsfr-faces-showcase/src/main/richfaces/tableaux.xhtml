@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!--
+    Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
+    Phase 3, quatrième lot : rich:columnGroup, rich:collapsibleSubTable, rich:collapsibleSubTableToggler,
+    rich:chart (chartSeries, chartPoint, chartXAxis, chartYAxis, chartLegend). Publiée sous /richfaces/tableaux.xhtml.
+-->
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:rich="http://richfaces.org/rich"
+      xmlns:a4j="http://richfaces.org/a4j">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Tableaux et graphiques RichFaces migrés</title>
+</h:head>
+<h:body>
+    <main class="fr-container fr-my-6w" id="content" role="main">
+        <h1>Tableaux et graphiques RichFaces</h1>
+
+        <h:form id="tables">
+            <h2>En-têtes groupés et sous-tableaux</h2>
+            <rich:dataTable id="expenses" var="record" value="#{tablesDemo.records}">
+                <f:facet name="header">
+                    <rich:columnGroup>
+                        <rich:column rowspan="2">
+                            <h:outputText value="Ville et jour"/>
+                        </rich:column>
+                        <rich:column colspan="3">
+                            <h:outputText value="Dépenses"/>
+                        </rich:column>
+                        <rich:column rowspan="2">
+                            <h:outputText value="Sous-totaux"/>
+                        </rich:column>
+                        <rich:column breakRowBefore="true">
+                            <h:outputText value="Repas"/>
+                        </rich:column>
+                        <rich:column>
+                            <h:outputText value="Hôtels"/>
+                        </rich:column>
+                        <rich:column>
+                            <h:outputText value="Transports"/>
+                        </rich:column>
+                    </rich:columnGroup>
+                </f:facet>
+                <rich:column colspan="5">
+                    <rich:collapsibleSubTableToggler for="items"/>
+                    <h:outputText value="#{record.city}"/>
+                </rich:column>
+                <rich:collapsibleSubTable id="items" var="expense" value="#{record.items}">
+                    <rich:column>
+                        <h:outputText value="#{expense.day}"/>
+                        <f:facet name="footer">
+                            <h:outputText value="Total"/>
+                        </f:facet>
+                    </rich:column>
+                    <rich:column>
+                        <h:outputText value="#{expense.meals}">
+                            <f:convertNumber pattern="#0.00"/>
+                        </h:outputText>
+                        <f:facet name="footer">
+                            <h:outputText value="#{record.totalMeals}">
+                                <f:convertNumber pattern="#0.00"/>
+                            </h:outputText>
+                        </f:facet>
+                    </rich:column>
+                    <rich:column>
+                        <h:outputText value="#{expense.hotels}">
+                            <f:convertNumber pattern="#0.00"/>
+                        </h:outputText>
+                        <f:facet name="footer">
+                            <h:outputText value="#{record.totalHotels}">
+                                <f:convertNumber pattern="#0.00"/>
+                            </h:outputText>
+                        </f:facet>
+                    </rich:column>
+                    <rich:column>
+                        <h:outputText value="#{expense.transport}">
+                            <f:convertNumber pattern="#0.00"/>
+                        </h:outputText>
+                        <f:facet name="footer">
+                            <h:outputText value="#{record.totalTransport}">
+                                <f:convertNumber pattern="#0.00"/>
+                            </h:outputText>
+                        </f:facet>
+                    </rich:column>
+                    <rich:column>
+                        <h:outputText value="#{expense.total}">
+                            <f:convertNumber pattern="#0.00"/>
+                        </h:outputText>
+                        <f:facet name="footer">
+                            <h:outputText value="#{record.total}">
+                                <f:convertNumber pattern="#0.00"/>
+                            </h:outputText>
+                        </f:facet>
+                    </rich:column>
+                    <f:facet name="footer">
+                        <h:outputText value="#{record.count} dépense(s) à #{record.city}"/>
+                    </f:facet>
+                </rich:collapsibleSubTable>
+            </rich:dataTable>
+
+            <h2>Graphiques</h2>
+            <rich:chart id="emissions" title="Émissions de CO2 par habitant" styleClass="graf">
+                <a4j:repeat value="#{tablesDemo.countries}" var="country">
+                    <rich:chartSeries label="#{country.name}" type="line">
+                        <a4j:repeat value="#{country.data}" var="record">
+                            <rich:chartPoint x="#{record.year}" y="#{record.tons}"/>
+                        </a4j:repeat>
+                    </rich:chartSeries>
+                </a4j:repeat>
+                <rich:chartXAxis label="Année"/>
+                <rich:chartYAxis label="tonnes par habitant"/>
+            </rich:chart>
+            <rich:chart id="pie" title="Part des secteurs dans le PIB (%)">
+                <rich:chartLegend sorting="ascending"/>
+                <rich:chartSeries data="#{tablesDemo.sectors}" type="pie"/>
+            </rich:chart>
+        </h:form>
+    </main>
+</h:body>
+</html>
