@@ -70,7 +70,8 @@ Suite proposée :
   JavaScript `RichFaces.*`, classes Java `org.richfaces`).
 - Écouteurs en balises : `rich:itemChangeListener`, `rich:panelToggleListener`,
   `rich:treeSelectionChangeListener`, `rich:treeToggleListener`.
-- Graphiques DSFR (paquet DSFR Chart) pour `rich:chart`, en plus du tableau de données.
+- Graphiques DSFR (paquet DSFR Chart) pour `rich:chart`, en plus du tableau de données (bonus) : voir
+  [plan-graphiques.md](plan-graphiques.md).
 - Champs dans les sous-tableaux, colonnes groupées dans le corps d'un tableau.
 
 ## Phase 0 : fondations (v0.1)
