@@ -2,6 +2,7 @@ package fr.gouv.dsfr.faces.component;
 
 import jakarta.el.ValueExpression;
 import jakarta.faces.application.ResourceDependency;
+import jakarta.faces.component.EditableValueHolder;
 import jakarta.faces.component.FacesComponent;
 import jakarta.faces.component.UIColumn;
 import jakarta.faces.component.UIComponent;
@@ -19,6 +20,7 @@ import java.io.IOException;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -49,7 +51,7 @@ public class DsfrDataTable extends UIData {
 
     /** The column sorted on (single sort mode), or null. */
     public DsfrColumn getSortedColumn() {
-        for (UIComponent child : getChildren()) {
+        for (UIComponent child : bodyColumns()) {
             if (child instanceof DsfrColumn column && column.isRendered() && column.isSortable()
                     && !DsfrColumn.UNSORTED.equals(column.getSortOrder())) {
                 return column;
@@ -61,7 +63,7 @@ public class DsfrDataTable extends UIData {
     /** Next sort order of a column (ascending, then descending, then ascending...); other columns unsorted. */
     public void toggleSort(DsfrColumn sorted) {
         String next = DsfrColumn.ASCENDING.equals(sorted.getSortOrder()) ? DsfrColumn.DESCENDING : DsfrColumn.ASCENDING;
-        for (UIComponent child : getChildren()) {
+        for (UIComponent child : bodyColumns()) {
             if (child instanceof DsfrColumn column && column != sorted && column.isSortable()
                     && !DsfrColumn.UNSORTED.equals(column.getSortOrder())) {
                 column.setSortOrder(DsfrColumn.UNSORTED);
@@ -72,23 +74,118 @@ public class DsfrDataTable extends UIData {
         sortedModel = null;
     }
 
+    /** Columns of the body: column children, and columns of the {@code dsfr:columnGroup} children. */
+    private List<UIColumn> bodyColumns() {
+        List<UIColumn> columns = new ArrayList<>();
+        for (UIComponent child : getChildren()) {
+            if (child instanceof UIColumn column) {
+                columns.add(column);
+            } else if (child instanceof DsfrColumnGroup group) {
+                for (UIComponent groupChild : group.getChildren()) {
+                    if (groupChild instanceof UIColumn column) {
+                        columns.add(column);
+                    }
+                }
+            }
+        }
+        return columns;
+    }
+
     /**
-     * UIData resets the client ids of its columns only: those of the sub-tables (which contain the row index)
-     * are reset here.
+     * UIData resets the client ids of its columns only: those of the sub-tables and of the column groups of
+     * the body (which contain the row index) are reset here.
      */
     @Override
     public void setRowIndex(int rowIndex) {
+        if (getChildCount() == 0) {
+            super.setRowIndex(rowIndex);
+            return;
+        }
+        FacesContext context = getFacesContext();
+        for (UIComponent child : getChildren()) {
+            if (child instanceof DsfrColumnGroup) {
+                saveGroupState(context, child);
+            }
+        }
         super.setRowIndex(rowIndex);
-        if (getChildCount() > 0) {
-            for (UIComponent child : getChildren()) {
-                if (child instanceof DsfrCollapsibleSubTable) {
-                    resetIds(child);
-                }
+        for (UIComponent child : getChildren()) {
+            if (child instanceof DsfrCollapsibleSubTable) {
+                resetIds(child);
+            } else if (child instanceof DsfrColumnGroup) {
+                restoreGroupState(context, child);
             }
         }
     }
 
-    // ------------------------------------------------------------------ sub-tables: processing and visit
+    // ------------------------------------------------------------------ field state of the column groups
+
+    /** Field state of a row: submitted value, local value, valid, localValueSet. */
+    private record FieldState(Object submitted, Object local, boolean valid, boolean localSet) {
+    }
+
+    /**
+     * Field client id (with row index) to state, for the fields of the column groups of the body: UIData
+     * keeps the state of its column children only. Kept for the request.
+     */
+    private transient Map<String, FieldState> groupStates;
+
+    private Map<String, FieldState> groupStates() {
+        if (groupStates == null) {
+            groupStates = new HashMap<>();
+        }
+        return groupStates;
+    }
+
+    private void saveGroupState(FacesContext context, UIComponent component) {
+        if (component instanceof EditableValueHolder field) {
+            groupStates().put(component.getClientId(context), new FieldState(field.getSubmittedValue(),
+                    field.getLocalValue(), field.isValid(), field.isLocalValueSet()));
+        }
+        if (component instanceof UIData) {
+            return; // nested UIData keep their own state
+        }
+        for (UIComponent facet : component.getFacets().values()) {
+            saveGroupState(context, facet);
+        }
+        for (UIComponent child : component.getChildren()) {
+            saveGroupState(context, child);
+        }
+    }
+
+    /** Resets the client id (it contains the row index) and restores the fields of the new row. */
+    private void restoreGroupState(FacesContext context, UIComponent component) {
+        component.setId(component.getId());
+        if (component instanceof EditableValueHolder field) {
+            FieldState state = groupStates().get(component.getClientId(context));
+            field.setSubmittedValue(state == null ? null : state.submitted());
+            field.setValue(state == null ? null : state.local());
+            field.setValid(state == null || state.valid());
+            field.setLocalValueSet(state != null && state.localSet());
+        }
+        if (component instanceof UIData) {
+            resetIds(component);
+            return;
+        }
+        for (UIComponent facet : component.getFacets().values()) {
+            restoreGroupState(context, facet);
+        }
+        for (UIComponent child : component.getChildren()) {
+            restoreGroupState(context, child);
+        }
+    }
+
+    // ------------------------------------------------------------------ sub-tables and column groups
+
+    /** Rendered {@code dsfr:columnGroup} children (column groups of the body). */
+    public List<DsfrColumnGroup> getColumnGroups() {
+        List<DsfrColumnGroup> result = new ArrayList<>();
+        for (UIComponent child : getChildren()) {
+            if (child instanceof DsfrColumnGroup group && group.isRendered()) {
+                result.add(group);
+            }
+        }
+        return result;
+    }
 
     /** Rendered {@code dsfr:collapsibleSubTable} children. */
     public List<DsfrCollapsibleSubTable> getSubTables() {
@@ -103,32 +200,42 @@ public class DsfrDataTable extends UIData {
 
     @Override
     public void processDecodes(FacesContext context) {
+        // before the decode of the table itself, which may change the sort order (rows in the rendered order)
+        processRowExtras(context, PhaseId.APPLY_REQUEST_VALUES);
         super.processDecodes(context);
-        processSubTables(context, PhaseId.APPLY_REQUEST_VALUES);
     }
 
     @Override
     public void processValidators(FacesContext context) {
         super.processValidators(context);
-        processSubTables(context, PhaseId.PROCESS_VALIDATIONS);
+        processRowExtras(context, PhaseId.PROCESS_VALIDATIONS);
     }
 
     @Override
     public void processUpdates(FacesContext context) {
         super.processUpdates(context);
-        processSubTables(context, PhaseId.UPDATE_MODEL_VALUES);
+        processRowExtras(context, PhaseId.UPDATE_MODEL_VALUES);
     }
 
     /**
-     * UIData processes its columns only: the sub-tables (UIData themselves, iterating their own rows) are
-     * processed here for each row of the current page, after the columns.
+     * UIData processes its columns only: the children of the columns of the column groups, then the sub-tables
+     * (UIData themselves, iterating their own rows) are processed here for each row of the current page, after
+     * the columns.
      */
-    private void processSubTables(FacesContext context, PhaseId phase) {
+    private void processRowExtras(FacesContext context, PhaseId phase) {
         if (!isRendered()) {
             return;
         }
         List<DsfrCollapsibleSubTable> subTables = getSubTables();
-        if (subTables.isEmpty()) {
+        List<UIComponent> groupContent = new ArrayList<>();
+        for (DsfrColumnGroup group : getColumnGroups()) {
+            for (UIComponent groupChild : group.getChildren()) {
+                if (groupChild instanceof UIColumn column && column.isRendered()) {
+                    groupContent.addAll(column.getChildren());
+                }
+            }
+        }
+        if (subTables.isEmpty() && groupContent.isEmpty()) {
             return;
         }
         int saved = getRowIndex();
@@ -141,13 +248,15 @@ public class DsfrDataTable extends UIData {
                 if (!isRowAvailable()) {
                     break;
                 }
-                for (DsfrCollapsibleSubTable sub : subTables) {
+                List<UIComponent> processed = new ArrayList<>(groupContent);
+                processed.addAll(subTables);
+                for (UIComponent component : processed) {
                     if (phase == PhaseId.APPLY_REQUEST_VALUES) {
-                        sub.processDecodes(context);
+                        component.processDecodes(context);
                     } else if (phase == PhaseId.PROCESS_VALIDATIONS) {
-                        sub.processValidators(context);
+                        component.processValidators(context);
                     } else {
-                        sub.processUpdates(context);
+                        component.processUpdates(context);
                     }
                 }
             }
@@ -158,13 +267,14 @@ public class DsfrDataTable extends UIData {
     }
 
     /**
-     * With sub-tables, a visit as UIData's (the table, its facets, the columns and their facets, then the
-     * children of the columns for each row of the current page) that also visits the sub-tables in each row,
-     * for partial execute and render of their components. Without sub-tables: UIData's.
+     * With sub-tables or column groups, a visit as UIData's (the table, its facets, the columns and their
+     * facets, then the children of the columns for each row of the current page) that also visits the columns
+     * of the column groups and the sub-tables in each row, for partial execute and render of their components.
+     * Without them: UIData's.
      */
     @Override
     public boolean visitTree(VisitContext visitContext, VisitCallback callback) {
-        if (getSubTables().isEmpty()) {
+        if (getSubTables().isEmpty() && getColumnGroups().isEmpty()) {
             return super.visitTree(visitContext, callback);
         }
         if (!isVisitable(visitContext)) {
@@ -193,22 +303,23 @@ public class DsfrDataTable extends UIData {
             List<UIComponent> rowParents = new ArrayList<>(); // columns (their children) and sub-tables
             for (UIComponent child : getChildren()) {
                 if (child instanceof UIColumn column) {
-                    if (!visitable(column, visitContext)) {
-                        continue;
-                    }
-                    VisitResult columnResult = visitContext.invokeVisitCallback(column, callback);
-                    if (columnResult == VisitResult.COMPLETE) {
+                    if (visitColumn(visitContext, callback, column, rowParents)) {
                         return true;
                     }
-                    if (columnResult == VisitResult.REJECT) {
+                } else if (child instanceof DsfrColumnGroup group && visitable(group, visitContext)) {
+                    VisitResult groupResult = visitContext.invokeVisitCallback(group, callback);
+                    if (groupResult == VisitResult.COMPLETE) {
+                        return true;
+                    }
+                    if (groupResult == VisitResult.REJECT) {
                         continue;
                     }
-                    for (UIComponent facet : column.getFacets().values()) {
-                        if (facet.visitTree(visitContext, callback)) {
+                    for (UIComponent groupChild : group.getChildren()) {
+                        if (groupChild instanceof UIColumn column
+                                && visitColumn(visitContext, callback, column, rowParents)) {
                             return true;
                         }
                     }
-                    rowParents.add(column);
                 } else if (child instanceof DsfrCollapsibleSubTable) {
                     rowParents.add(child);
                 }
@@ -234,6 +345,31 @@ public class DsfrDataTable extends UIData {
                 setRowIndex(saved);
             }
         }
+    }
+
+    /**
+     * Visits a column and its facets (once, outside the rows), and adds it to the parents of the row content
+     * unless rejected. True if the visit is complete.
+     */
+    private static boolean visitColumn(VisitContext visitContext, VisitCallback callback, UIColumn column,
+                                       List<UIComponent> rowParents) {
+        if (!visitable(column, visitContext)) {
+            return false;
+        }
+        VisitResult columnResult = visitContext.invokeVisitCallback(column, callback);
+        if (columnResult == VisitResult.COMPLETE) {
+            return true;
+        }
+        if (columnResult == VisitResult.REJECT) {
+            return false;
+        }
+        for (UIComponent facet : column.getFacets().values()) {
+            if (facet.visitTree(visitContext, callback)) {
+                return true;
+            }
+        }
+        rowParents.add(column);
+        return false;
     }
 
     /** UIComponent.isVisitable, which is protected. */
@@ -270,6 +406,9 @@ public class DsfrDataTable extends UIData {
 
     @Override
     public void encodeBegin(FacesContext context) throws IOException {
+        if (!context.isValidationFailed()) {
+            groupStates().clear(); // after a validation failure, the submitted values are shown again
+        }
         sortedModel = null; // the data may have changed during invoke application
         super.encodeBegin(context);
     }

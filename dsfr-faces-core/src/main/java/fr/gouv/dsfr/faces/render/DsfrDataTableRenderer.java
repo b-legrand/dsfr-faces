@@ -35,7 +35,8 @@ import java.util.List;
  * </div></div></div>
  * }</pre>
  * Also used for {@code h:dataTable} by the dsfr-faces-html module (any {@link UIData}; sorting only with
- * {@link DsfrDataTable}). A sort click re-renders the table and its scrollers with ajax.
+ * {@link DsfrDataTable}). A sort click re-renders the table and its scrollers with ajax, without
+ * validating nor updating the fields of the table (the rows change order).
  */
 @FacesRenderer(componentFamily = UIData.COMPONENT_FAMILY, rendererType = DsfrDataTable.RENDERER_TYPE)
 public class DsfrDataTableRenderer extends DsfrRendererBase {
@@ -55,6 +56,9 @@ public class DsfrDataTableRenderer extends DsfrRendererBase {
             if (columns.get(i) instanceof DsfrColumn column && column.isSortable()
                     && isSubmitted(context, sortButtonId(id, i))) {
                 table.toggleSort(column);
+                // the rows change order: their fields are neither validated nor updated (decoded in the
+                // previous order), the table is rendered again from the model
+                context.renderResponse();
                 return;
             }
         }
@@ -101,7 +105,7 @@ public class DsfrDataTableRenderer extends DsfrRendererBase {
 
         writeHeader(context, table, id, columns, headerGroup);
         writeBody(context, table, columns);
-        writeFooter(context, columns, footerGroup);
+        writeFooter(context, table, columns, footerGroup);
 
         w.endElement("table");
         for (int i = 0; i < 4; i++) {
@@ -109,24 +113,104 @@ public class DsfrDataTableRenderer extends DsfrRendererBase {
         }
     }
 
-    private static List<UIColumn> columns(UIData table) {
-        List<UIColumn> columns = new ArrayList<>();
+    /**
+     * A row ({@code tr}) of each record: the columns of the table up to a column group or a column with
+     * {@code breakRowBefore}, or the columns of a {@code dsfr:columnGroup} (RichFaces: a column group in the
+     * body is a row of its own). A table without column group nor break has one line.
+     */
+    record Line(List<UIColumn> columns, DsfrColumnGroup group) {
+
+        /** Number of table columns covered (colspans). */
+        int width() {
+            int width = 0;
+            for (UIColumn column : columns) {
+                width += span(column, "colspan");
+            }
+            return width;
+        }
+    }
+
+    static List<Line> lines(UIData table) {
+        List<Line> lines = new ArrayList<>();
+        List<UIColumn> current = new ArrayList<>();
         for (UIComponent child : table.getChildren()) {
             if (child instanceof UIColumn column && column.isRendered()) {
-                columns.add(column);
+                if (bool(column, "breakRowBefore") && !current.isEmpty()) {
+                    lines.add(new Line(current, null));
+                    current = new ArrayList<>();
+                }
+                current.add(column);
+            } else if (child instanceof DsfrColumnGroup group && group.isRendered()) {
+                if (!current.isEmpty()) {
+                    lines.add(new Line(current, null));
+                    current = new ArrayList<>();
+                }
+                List<UIColumn> groupLine = new ArrayList<>();
+                for (UIComponent groupChild : group.getChildren()) {
+                    if (groupChild instanceof UIColumn column && column.isRendered()) {
+                        if (bool(column, "breakRowBefore") && !groupLine.isEmpty()) {
+                            lines.add(new Line(groupLine, group));
+                            groupLine = new ArrayList<>();
+                        }
+                        groupLine.add(column);
+                    }
+                }
+                if (!groupLine.isEmpty()) {
+                    lines.add(new Line(groupLine, group));
+                }
             }
+        }
+        if (!current.isEmpty() || lines.isEmpty()) {
+            lines.add(new Line(current, null));
+        }
+        return lines;
+    }
+
+    /** Every column of the body, in document order (columns of the body column groups included). */
+    private static List<UIColumn> columns(UIData table) {
+        List<UIColumn> columns = new ArrayList<>();
+        for (Line line : lines(table)) {
+            columns.addAll(line.columns());
         }
         return columns;
     }
 
+    /** colspan or rowspan of a column, 1 if not set or invalid. */
+    private static int span(UIColumn column, String attribute) {
+        String value = str(column, attribute);
+        try {
+            return isBlank(value) ? 1 : Math.max(1, Integer.parseInt(value.trim()));
+        } catch (NumberFormatException e) {
+            return 1;
+        }
+    }
+
+    /**
+     * rowspan of a header or footer cell of line {@code line}: the lines it spans in the body that have a
+     * header (or footer) row; null when 1.
+     */
+    private static String sectionRowspan(UIColumn column, int line, boolean[] rendered) {
+        int span = 0;
+        for (int i = line; i < Math.min(rendered.length, line + span(column, "rowspan")); i++) {
+            if (rendered[i]) {
+                span++;
+            }
+        }
+        return span > 1 ? String.valueOf(span) : null;
+    }
+
     private static void writeHeader(FacesContext context, UIData table, String id, List<UIColumn> columns,
                                     DsfrColumnGroup group) throws IOException {
+        List<Line> lines = lines(table);
+        boolean[] headerLines = new boolean[lines.size()];
+        for (int l = 0; l < lines.size(); l++) {
+            headerLines[l] = lines.get(l).columns().stream().anyMatch(c -> c.getHeader() != null || isSortable(c));
+        }
         boolean columnHeaders = columns.stream().anyMatch(c -> c.getHeader() != null || isSortable(c));
         if (!columnHeaders && group == null) {
             return;
         }
         ResponseWriter w = context.getResponseWriter();
-        String render = null;
         w.startElement("thead", null);
         if (group != null) {
             writeGroupRows(context, group, "th");
@@ -135,48 +219,66 @@ public class DsfrDataTableRenderer extends DsfrRendererBase {
             w.endElement("thead");
             return;
         }
-        w.startElement("tr", null);
-        for (int i = 0; i < columns.size(); i++) {
-            UIColumn column = columns.get(i);
-            w.startElement("th", null);
-            w.writeAttribute("scope", "col", null);
-            attr(w, "class", str(column, "headerClass"));
-            if (!isSortable(column)) {
-                encodeFacet(context, column.getHeader());
-                w.endElement("th");
+        int index = 0; // index of the column in the body, for the sort buttons
+        String[] render = {null};
+        for (int l = 0; l < lines.size(); l++) {
+            List<UIColumn> lineColumns = lines.get(l).columns();
+            if (!headerLines[l]) {
+                index += lineColumns.size();
                 continue;
             }
-            String order = ((DsfrColumn) column).getSortOrder();
-            if (!DsfrColumn.UNSORTED.equals(order)) {
-                w.writeAttribute("aria-sort", order, null);
+            w.startElement("tr", null);
+            for (UIColumn column : lineColumns) {
+                writeHeaderCell(context, table, id, column, index++, sectionRowspan(column, l, headerLines), render);
             }
-            w.startElement("div", null);
-            w.writeAttribute("class", "fr-cell--sort", null);
-            w.startElement("span", null);
-            w.writeAttribute("class", "fr-cell__title", null);
-            encodeFacet(context, column.getHeader());
-            w.endElement("span");
-            String buttonId = sortButtonId(id, i);
-            w.startElement("button", null);
-            w.writeAttribute("type", "submit", null);
-            w.writeAttribute("id", buttonId, null);
-            w.writeAttribute("name", buttonId, null);
-            w.writeAttribute("class", switch (order) {
-                case DsfrColumn.ASCENDING -> "fr-btn--sort-asc fr-btn fr-btn--sm";
-                case DsfrColumn.DESCENDING -> "fr-btn--sort-desc fr-btn fr-btn--sm";
-                default -> "fr-btn--sort fr-btn fr-btn--sm";
-            }, null);
-            if (render == null) {
-                render = String.join(" ", renderTargets(context, table));
-            }
-            w.writeAttribute("onclick", ajaxRequest(id, render), null);
-            w.writeText("Trier", null);
-            w.endElement("button");
-            w.endElement("div");
-            w.endElement("th");
+            w.endElement("tr");
         }
-        w.endElement("tr");
         w.endElement("thead");
+    }
+
+    /** Header cell of a column; sortable columns get the DSFR sort button (re-rendering {@code render[0]}). */
+    private static void writeHeaderCell(FacesContext context, UIData table, String id, UIColumn column, int index,
+                                        String rowspan, String[] render) throws IOException {
+        ResponseWriter w = context.getResponseWriter();
+        w.startElement("th", null);
+        String colspan = str(column, "colspan");
+        w.writeAttribute("scope", isBlank(colspan) || "1".equals(colspan) ? "col" : "colgroup", null);
+        attr(w, "colspan", colspan);
+        attr(w, "rowspan", rowspan);
+        attr(w, "class", str(column, "headerClass"));
+        if (!isSortable(column)) {
+            encodeFacet(context, column.getHeader());
+            w.endElement("th");
+            return;
+        }
+        String order = ((DsfrColumn) column).getSortOrder();
+        if (!DsfrColumn.UNSORTED.equals(order)) {
+            w.writeAttribute("aria-sort", order, null);
+        }
+        w.startElement("div", null);
+        w.writeAttribute("class", "fr-cell--sort", null);
+        w.startElement("span", null);
+        w.writeAttribute("class", "fr-cell__title", null);
+        encodeFacet(context, column.getHeader());
+        w.endElement("span");
+        String buttonId = sortButtonId(id, index);
+        w.startElement("button", null);
+        w.writeAttribute("type", "submit", null);
+        w.writeAttribute("id", buttonId, null);
+        w.writeAttribute("name", buttonId, null);
+        w.writeAttribute("class", switch (order) {
+            case DsfrColumn.ASCENDING -> "fr-btn--sort-asc fr-btn fr-btn--sm";
+            case DsfrColumn.DESCENDING -> "fr-btn--sort-desc fr-btn fr-btn--sm";
+            default -> "fr-btn--sort fr-btn fr-btn--sm";
+        }, null);
+        if (render[0] == null) {
+            render[0] = String.join(" ", renderTargets(context, table));
+        }
+        w.writeAttribute("onclick", ajaxRequest(id, render[0]), null);
+        w.writeText("Trier", null);
+        w.endElement("button");
+        w.endElement("div");
+        w.endElement("th");
     }
 
     private static boolean isSortable(UIColumn column) {
@@ -200,6 +302,8 @@ public class DsfrDataTableRenderer extends DsfrRendererBase {
     }
 
     private static void writeBody(FacesContext context, UIData table, List<UIColumn> columns) throws IOException {
+        List<Line> lines = lines(table);
+        int width = lines.get(0).width();
         ResponseWriter w = context.getResponseWriter();
         String[] rowClasses = split(str(table, "rowClasses"));
         String[] columnClasses = split(str(table, "columnClasses"));
@@ -213,26 +317,33 @@ public class DsfrDataTableRenderer extends DsfrRendererBase {
             if (!table.isRowAvailable()) {
                 break;
             }
-            w.startElement("tr", null);
-            if (rowClasses.length > 0) {
-                w.writeAttribute("class", rowClasses[rendered % rowClasses.length], null);
-            }
-            for (int i = 0; i < columns.size(); i++) {
-                UIColumn column = columns.get(i);
-                w.startElement("td", null);
-                attr(w, "colspan", str(column, "colspan"));
-                attr(w, "class", classes(columnClasses.length > 0 ? columnClasses[i % columnClasses.length] : null,
-                        str(column, "styleClass")));
-                for (UIComponent child : column.getChildren()) {
-                    if (child.isRendered()) {
-                        child.encodeAll(context);
+            for (Line line : lines) {
+                DsfrColumnGroup group = line.group();
+                w.startElement("tr", null);
+                String rowClass = classes(rowClasses.length > 0 ? rowClasses[rendered % rowClasses.length] : null,
+                        group == null ? null : str(group, "styleClass"), group == null ? null : str(group, "rowClass"));
+                attr(w, "class", isBlank(rowClass) ? null : rowClass);
+                String[] cellClasses = group != null && !isBlank(str(group, "columnClasses"))
+                        ? split(str(group, "columnClasses")) : columnClasses;
+                List<UIColumn> lineColumns = line.columns();
+                for (int i = 0; i < lineColumns.size(); i++) {
+                    UIColumn column = lineColumns.get(i);
+                    w.startElement("td", null);
+                    attr(w, "colspan", str(column, "colspan"));
+                    attr(w, "rowspan", str(column, "rowspan"));
+                    attr(w, "class", classes(cellClasses.length > 0 ? cellClasses[i % cellClasses.length] : null,
+                            str(column, "styleClass")));
+                    for (UIComponent child : column.getChildren()) {
+                        if (child.isRendered()) {
+                            child.encodeAll(context);
+                        }
                     }
+                    w.endElement("td");
                 }
-                w.endElement("td");
+                w.endElement("tr");
             }
-            w.endElement("tr");
             for (DsfrCollapsibleSubTable sub : subTables) {
-                writeSubTable(context, sub, columns.size());
+                writeSubTable(context, sub, width);
             }
             rendered++;
         }
@@ -240,7 +351,7 @@ public class DsfrDataTableRenderer extends DsfrRendererBase {
         if (rendered == 0) {
             w.startElement("tr", null);
             w.startElement("td", null);
-            w.writeAttribute("colspan", String.valueOf(Math.max(1, columns.size())), null);
+            w.writeAttribute("colspan", String.valueOf(Math.max(1, width)), null);
             facetOrText(context, table, "noData", str(table, "noDataLabel"));
             w.endElement("td");
             w.endElement("tr");
@@ -248,8 +359,8 @@ public class DsfrDataTableRenderer extends DsfrRendererBase {
         w.endElement("tbody");
     }
 
-    private static void writeFooter(FacesContext context, List<UIColumn> columns, DsfrColumnGroup group)
-            throws IOException {
+    private static void writeFooter(FacesContext context, UIData table, List<UIColumn> columns,
+                                    DsfrColumnGroup group) throws IOException {
         boolean columnFooters = columns.stream().anyMatch(c -> c.getFooter() != null && c.getFooter().isRendered());
         if (!columnFooters && group == null) {
             return;
@@ -257,13 +368,26 @@ public class DsfrDataTableRenderer extends DsfrRendererBase {
         ResponseWriter w = context.getResponseWriter();
         w.startElement("tfoot", null);
         if (columnFooters) {
-            w.startElement("tr", null);
-            for (UIColumn column : columns) {
-                w.startElement("td", null);
-                encodeFacet(context, column.getFooter());
-                w.endElement("td");
+            List<Line> lines = lines(table);
+            boolean[] footerLines = new boolean[lines.size()];
+            for (int l = 0; l < lines.size(); l++) {
+                footerLines[l] = lines.get(l).columns().stream()
+                        .anyMatch(c -> c.getFooter() != null && c.getFooter().isRendered());
             }
-            w.endElement("tr");
+            for (int l = 0; l < lines.size(); l++) {
+                if (!footerLines[l]) {
+                    continue;
+                }
+                w.startElement("tr", null);
+                for (UIColumn column : lines.get(l).columns()) {
+                    w.startElement("td", null);
+                    attr(w, "colspan", str(column, "colspan"));
+                    attr(w, "rowspan", sectionRowspan(column, l, footerLines));
+                    encodeFacet(context, column.getFooter());
+                    w.endElement("td");
+                }
+                w.endElement("tr");
+            }
         }
         if (group != null) {
             writeGroupRows(context, group, "td");

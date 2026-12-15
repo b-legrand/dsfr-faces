@@ -73,13 +73,17 @@ Saisie dans les sous-tableaux (✅) : les champs d'un `rich:collapsibleSubTable`
 recopiés dans le modèle pour chaque ligne du tableau et du sous-tableau, et atteints par les requêtes ajax.
 Page `richfaces/sous-tableaux.xhtml`, testée par `richfaces-subtables.spec.ts`.
 
+Colonnes groupées dans le corps d'un tableau (✅) : `rich:columnGroup` enfant d'un `rich:dataTable` rend chaque
+enregistrement sur plusieurs lignes, en-têtes disposés de même ; champs, ajax et tri dans les groupes. Le tri ne
+valide ni n'enregistre plus les champs du tableau (les lignes changent d'ordre). Page
+`richfaces/colonnes-groupees.xhtml`, testée par `richfaces-grouped-columns.spec.ts`.
+
 Suite proposée :
 
 - Lancer l'inventaire sur une application métier réelle et traiter ce qu'il remonte (attributs non déclarés,
   JavaScript `RichFaces.*`, classes Java `org.richfaces`).
 - Graphiques DSFR (paquet DSFR Chart) pour `rich:chart`, en plus du tableau de données (bonus) : voir
   [plan-graphiques.md](plan-graphiques.md).
-- Colonnes groupées dans le corps d'un tableau.
 
 ## Phase 0 : fondations (v0.1)
 
@@ -160,7 +164,7 @@ Par ordre de valeur pour une application de gestion :
 Limites connues de la phase 2 :
 
 - **Tableaux :** pas de filtres (`filterValue`, `filterExpression`), pas de tri multiple, pas de
-  `rich:columnGroup` / `rich:collapsibleSubTable` ; `rowKeyVar` et `iterationStatusVar` sont ignorés.
+  ~~`rich:columnGroup` / `rich:collapsibleSubTable`~~ (levée en phase 3) ; `rowKeyVar` et `iterationStatusVar` sont ignorés.
 - **Accordéons :** `switchType` ajax / server non pris en charge (tout est rendu, changement côté client).
 - **`rich:tabPanel` :** ~~pas d'`itemChangeListener`~~ (levée, voir les écouteurs). En mode ajax, quitter un onglet ne met pas à jour le
   modèle avec ce qui y a été saisi (comme un changement `immediate`).
@@ -189,8 +193,8 @@ Limites connues de la phase 2 :
   (→ `f:websocket`), `mediaOutput`.
 - ⬜ `a4j:status` limité au formulaire ou à la région qui le contient (aujourd'hui : global ou nommé) ;
   `rich:dataScroller` sur un `a4j:repeat`.
-- ⬜ Tableaux : filtres (`filterValue`, `filterExpression`), tri multiple, `rich:columnGroup`,
-  `rich:collapsibleSubTable`, `rowKeyVar` sur `rich:dataTable` (✅ sur `rich:list` et `rich:dataGrid`).
+- ⬜ Tableaux : filtres (`filterValue`, `filterExpression`), tri multiple, ~~`rich:columnGroup`,
+  `rich:collapsibleSubTable`~~ (✅ phase 3), `rowKeyVar` sur `rich:dataTable` (✅ sur `rich:list` et `rich:dataGrid`).
 - 🟡 Composants P3 en rendu dégradé : ✅ `togglePanel` / `togglePanelItem` / `toggleControl`, `dataGrid`,
   `list`, `notify` / `notifyMessages` / `notifyStack`, `progressBar` ; ⬜ `inplace*`, `tree`, `pickList`,
   `orderingList`.

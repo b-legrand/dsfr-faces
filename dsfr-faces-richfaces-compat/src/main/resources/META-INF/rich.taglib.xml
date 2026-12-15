@@ -1309,7 +1309,7 @@
         <attribute><description>Accepted and ignored.</description><name>rowKeyConverter</name><type>java.lang.String</type></attribute>
     </tag>
     <tag>
-        <description>Header (or footer) rows of grouped cells in a table facet: columns with colspan, rowspan, breakRowBefore.</description>
+        <description>Grouped cells (columns with colspan, rowspan, breakRowBefore): header (or footer) rows in a table facet, or a row of its own in each record as a child of the table.</description>
         <tag-name>columnGroup</tag-name>
         <component>
             <component-type>fr.gouv.dsfr.ColumnGroup</component-type>
@@ -1317,9 +1317,9 @@
         <attribute><name>id</name><type>java.lang.String</type></attribute>
         <attribute><name>rendered</name><type>boolean</type></attribute>
         <attribute><name>binding</name><type>jakarta.faces.component.UIComponent</type></attribute>
-        <attribute><description>Accepted and ignored.</description><name>styleClass</name><type>java.lang.String</type></attribute>
-        <attribute><description>Accepted and ignored.</description><name>rowClass</name><type>java.lang.String</type></attribute>
-        <attribute><description>Accepted and ignored.</description><name>columnClasses</name><type>java.lang.String</type></attribute>
+        <attribute><description>In the body: class of its rows.</description><name>styleClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>In the body: class of its rows.</description><name>rowClass</name><type>java.lang.String</type></attribute>
+        <attribute><description>In the body: classes of its cells, separated by commas.</description><name>columnClasses</name><type>java.lang.String</type></attribute>
     </tag>
     <tag>
         <description>Rows rendered after each row of the enclosing table; their fields are processed for each row of the table and of the sub-table.</description>

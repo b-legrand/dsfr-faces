@@ -47,7 +47,7 @@ Les exemples de HTML généré supposent `jakarta.faces.SEPARATOR_CHAR` = `-` et
 | [`dsfr:fileUpload`](#dsfrfileupload) | Ajout de fichiers | `rich:fileUpload` |
 | [`dsfr:graphValidator`](#dsfrgraphvalidator) | Validation d'un objet entier (Bean Validation) | `rich:graphValidator` |
 | [`dsfr:tree`, `dsfr:treeNode`, `dsfr:treeModelAdaptor`, `dsfr:treeModelRecursiveAdaptor`](#dsfrtree) | Arbre (listes imbriquées dépliables, sans équivalent DSFR) | `rich:tree` et ses balises |
-| [`dsfr:columnGroup`, `dsfr:collapsibleSubTable`, `dsfr:collapsibleSubTableToggler`](#en-têtes-groupés-et-sous-tableaux) | En-têtes groupés, sous-tableaux repliables | `rich:columnGroup`, `rich:collapsibleSubTable`, `rich:collapsibleSubTableToggler` |
+| [`dsfr:columnGroup`, `dsfr:collapsibleSubTable`, `dsfr:collapsibleSubTableToggler`](#en-têtes-groupés-et-sous-tableaux) | En-têtes groupés, colonnes groupées dans le corps, sous-tableaux repliables | `rich:columnGroup`, `rich:collapsibleSubTable`, `rich:collapsibleSubTableToggler` |
 | [`dsfr:dragSource`, `dsfr:dropTarget`, `dsfr:dragIndicator`](#glisser-déposer--dsfrdragsource-dsfrdroptarget-dsfrdragindicator) | Glisser-déposer, avec alternative au clavier | `rich:dragSource`, `rich:dropTarget`, `rich:dragIndicator` |
 | [`dsfr:chart` et ses parties](#dsfrchart) | Tableau de données (rendu dégradé) | `rich:chart`, `rich:chartSeries`, `rich:chartPoint`, `rich:chartXAxis`, `rich:chartYAxis`, `rich:chartLegend` |
 | [`dsfr:hotKey`](#dsfrhotkey) | Raccourci clavier | `rich:hotKey` |
@@ -387,7 +387,9 @@ Colonnes : facettes `header` et `footer`, `styleClass`, `headerClass`.
   `aria-sort`.
 - Chaque clic alterne l'ordre croissant et décroissant. Il désactive le tri des autres colonnes et revient à
   la première page.
-- Le tri est fait en ajax : le tableau et ses `dsfr:dataScroller` sont rafraîchis.
+- Le tri est fait en ajax : le tableau et ses `dsfr:dataScroller` sont rafraîchis. Les lignes changeant
+  d'ordre, la requête de tri ne valide ni n'enregistre les champs du tableau : le tableau est rendu à
+  nouveau depuis le modèle (une saisie non enregistrée est perdue).
 - Les chaînes sont comparées selon la langue de la vue (« Écully » se range avec les E).
 - `sortOrder` (`ascending`, `descending`, `unsorted`) peut être lié au modèle (chaîne ou enum).
 - Le tri porte sur une copie des lignes, dans un ordre stable d'une requête à l'autre : les actions dans
@@ -778,7 +780,23 @@ Dans un `dsfr:dataTable` :
 - `dsfr:columnGroup` dans la facette `header` (ou `footer`) : lignes d'en-tête dont les cellules sont ses
   colonnes (`colspan`, `rowspan` ; `breakRowBefore="true"` commence une nouvelle ligne). Les cellules qui
   couvrent plusieurs colonnes ont `scope="colgroup"`. La facette n'est alors plus le titre du tableau.
-- `colspan` sur une colonne du corps.
+- `colspan` et `rowspan` sur une colonne du corps.
+- `dsfr:columnGroup` enfant du tableau (colonnes groupées dans le corps, comme RichFaces) : chaque
+  enregistrement est rendu sur plusieurs lignes `tr`. Les colonnes du tableau forment la première ligne ;
+  chaque groupe forme une ligne à lui ; `breakRowBefore="true"` sur une colonne commence une nouvelle ligne.
+  Les en-têtes et les pieds suivent la même disposition (une ligne d'en-tête par ligne qui a des en-têtes,
+  `rowspan` ajusté). Les colonnes d'un groupe fonctionnent comme les autres : champs traités ligne par ligne,
+  ajax, tri. `styleClass` et `rowClass` du groupe : classes de ses lignes ; `columnClasses` : de ses cellules.
+
+  ```xml
+  <dsfr:dataTable var="c" value="#{bean.communes}">
+      <dsfr:column rowspan="2"><f:facet name="header">Commune</f:facet>#{c.nom}</dsfr:column>
+      <dsfr:column><f:facet name="header">Département</f:facet>#{c.departement}</dsfr:column>
+      <dsfr:columnGroup>
+          <dsfr:column><f:facet name="header">Population</f:facet>#{c.population}</dsfr:column>
+      </dsfr:columnGroup>
+  </dsfr:dataTable>
+  ```
 - `dsfr:collapsibleSubTable` (`value`, `var`, `rows`, colonnes) : lignes rendues après chaque ligne du
   tableau, puis une ligne des pieds de ses colonnes et une ligne de sa facette `footer`. `expanded="false"` :
   masquées au chargement. Les composants d'un sous-tableau fonctionnent comme ceux du tableau : un
