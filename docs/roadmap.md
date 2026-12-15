@@ -56,7 +56,7 @@ RichFaces, les pages migrables par le `sed` seul passent de 101 à 118 sur 131.
 
 Quatrième lot (✅) : `rich:tree` / `treeNode` / `treeModelAdaptor` / `treeModelRecursiveAdaptor` (listes
 imbriquées et boutons de dépliage, sélection client / ajax / server), `rich:columnGroup` (en-têtes groupés),
-`rich:collapsibleSubTable` / `collapsibleSubTableToggler` (sous-tableaux repliables, affichage seul),
+`rich:collapsibleSubTable` / `collapsibleSubTableToggler` (sous-tableaux repliables ; champs pris en charge ensuite, voir ci-dessous),
 `rich:dragSource` / `dropTarget` / `dragIndicator` (glisser-déposer HTML avec alternative au clavier),
 `rich:chart*` (tableau DSFR des données), `rich:hotKey` et `rich:jQuery` (si l'application charge jQuery).
 Pages `richfaces/arbres.xhtml`, `richfaces/tableaux.xhtml` et `richfaces/interactions.xhtml`, testées par
@@ -69,13 +69,17 @@ bibliothèque de balises propre au showcase (coloration syntaxique), pas RichFac
 faits dans le navigateur sont notifiés par une requête ajax qui ne décode que le composant. Page
 `richfaces/ecouteurs.xhtml`, testée par `richfaces-listeners.spec.ts`.
 
+Saisie dans les sous-tableaux (✅) : les champs d'un `rich:collapsibleSubTable` sont décodés, validés et
+recopiés dans le modèle pour chaque ligne du tableau et du sous-tableau, et atteints par les requêtes ajax.
+Page `richfaces/sous-tableaux.xhtml`, testée par `richfaces-subtables.spec.ts`.
+
 Suite proposée :
 
 - Lancer l'inventaire sur une application métier réelle et traiter ce qu'il remonte (attributs non déclarés,
   JavaScript `RichFaces.*`, classes Java `org.richfaces`).
 - Graphiques DSFR (paquet DSFR Chart) pour `rich:chart`, en plus du tableau de données (bonus) : voir
   [plan-graphiques.md](plan-graphiques.md).
-- Champs dans les sous-tableaux, colonnes groupées dans le corps d'un tableau.
+- Colonnes groupées dans le corps d'un tableau.
 
 ## Phase 0 : fondations (v0.1)
 

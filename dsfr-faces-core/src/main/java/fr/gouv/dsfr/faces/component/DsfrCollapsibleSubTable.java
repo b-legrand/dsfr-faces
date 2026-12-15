@@ -16,8 +16,9 @@ import java.util.List;
  * after the cells of each row of the table as more rows of the same table ({@code dsfr:column} children; then a
  * row of their {@code footer} facets and the {@code footer} facet of the sub-table). Replaces
  * {@code rich:collapsibleSubTable}. {@code expanded} (default true): shown on load; a
- * {@code dsfr:collapsibleSubTableToggler} shows and hides it in the browser. {@code rows}: maximum rows. The
- * fields of a sub-table are not processed (display only).
+ * {@code dsfr:collapsibleSubTableToggler} shows and hides it in the browser. {@code rows}: maximum rows. Its
+ * components work as in the table: one client id per row of the table and of the sub-table, decoded, validated
+ * and updated for each of them (the table processes its sub-tables after its columns, see {@link DsfrDataTable}).
  */
 @FacesComponent(DsfrCollapsibleSubTable.COMPONENT_TYPE)
 public class DsfrCollapsibleSubTable extends UIData {

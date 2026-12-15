@@ -1525,7 +1525,7 @@
         <attribute><description>Accepted and ignored.</description><name>columnClasses</name><type>java.lang.String</type></attribute>
     </tag>
     <tag>
-        <description>Rows rendered after each row of the enclosing table; display only.</description>
+        <description>Rows rendered after each row of the enclosing table; their fields are processed for each row of the table and of the sub-table.</description>
         <tag-name>collapsibleSubTable</tag-name>
         <component>
             <component-type>fr.gouv.dsfr.CollapsibleSubTable</component-type>

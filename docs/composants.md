@@ -781,7 +781,10 @@ Dans un `dsfr:dataTable` :
 - `colspan` sur une colonne du corps.
 - `dsfr:collapsibleSubTable` (`value`, `var`, `rows`, colonnes) : lignes rendues après chaque ligne du
   tableau, puis une ligne des pieds de ses colonnes et une ligne de sa facette `footer`. `expanded="false"` :
-  masquées au chargement. Les champs d'un sous-tableau ne sont pas traités (affichage seul).
+  masquées au chargement. Les composants d'un sous-tableau fonctionnent comme ceux du tableau : un
+  identifiant par ligne du tableau et du sous-tableau (`form-table-1-sub-2-montant`), décodés, validés et
+  recopiés dans le modèle ligne par ligne (après les colonnes de la ligne du tableau), visités par les
+  requêtes ajax (`execute="@this"` dans une ligne). Les lignes masquées sont envoyées aussi.
 - `dsfr:collapsibleSubTableToggler for="…"` dans une colonne : bouton icône DSFR (`aria-expanded`,
   `aria-controls`, nom accessible `label`, « Détail » par défaut) qui masque ou affiche les lignes du
   sous-tableau de sa ligne.

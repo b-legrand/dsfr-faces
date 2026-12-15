@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--
+    Page RichFaces 4.5 d'origine, NON modifiée à la main (migration obligatoire : sed seul).
+    Champs dans un rich:collapsibleSubTable : saisie, validation, ajax par ligne.
+    Publiée sous /richfaces/sous-tableaux.xhtml.
+-->
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:rich="http://richfaces.org/rich"
+      xmlns:a4j="http://richfaces.org/a4j">
+<h:head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Sous-tableaux modifiables RichFaces migrés</title>
+</h:head>
+<h:body>
+    <main class="fr-container fr-my-6w" id="content" role="main">
+        <h1>Sous-tableaux modifiables</h1>
+
+        <h:form id="expenses">
+            <rich:messages id="msgs" globalOnly="true"/>
+
+            <rich:dataTable id="trips" var="trip" value="#{subTablesDemo.trips}">
+                <f:facet name="header">
+                    <rich:columnGroup>
+                        <rich:column>
+                            <h:outputText value="Jour"/>
+                        </rich:column>
+                        <rich:column>
+                            <h:outputText value="Montant (€)"/>
+                        </rich:column>
+                        <rich:column>
+                            <h:outputText value="Commentaire"/>
+                        </rich:column>
+                    </rich:columnGroup>
+                </f:facet>
+                <rich:column colspan="3">
+                    <rich:collapsibleSubTableToggler for="items"/>
+                    <h:outputText value="#{trip.city}"/>
+                </rich:column>
+                <rich:collapsibleSubTable id="items" var="expense" value="#{trip.expenses}">
+                    <rich:column>
+                        <h:outputText value="#{expense.day}"/>
+                        <f:facet name="footer">
+                            <h:outputText value="Total"/>
+                        </f:facet>
+                    </rich:column>
+                    <rich:column>
+                        <h:outputLabel for="amount" value="Montant de #{trip.city}, #{expense.day}"
+                                       styleClass="fr-sr-only"/>
+                        <h:inputText id="amount" value="#{expense.amount}" required="true">
+                            <a4j:ajax event="change" render="grandTotal"/>
+                        </h:inputText>
+                        <rich:message for="amount"/>
+                        <f:facet name="footer">
+                            <h:outputText id="tripTotal" value="#{trip.total}"/>
+                        </f:facet>
+                    </rich:column>
+                    <rich:column>
+                        <h:outputLabel for="comment" value="Commentaire de #{trip.city}, #{expense.day}"
+                                       styleClass="fr-sr-only"/>
+                        <h:inputText id="comment" value="#{expense.comment}"/>
+                    </rich:column>
+                </rich:collapsibleSubTable>
+            </rich:dataTable>
+
+            <a4j:commandButton id="save" value="Enregistrer" action="#{subTablesDemo.save}"
+                               render="trips summary"/>
+        </h:form>
+
+        <h:panelGroup id="summary" layout="block">
+            <p>Total général : <h:outputText id="grandTotal" value="#{subTablesDemo.grandTotal}"/></p>
+            <p id="saves">Enregistrements : #{subTablesDemo.saves}</p>
+        </h:panelGroup>
+    </main>
+</h:body>
+</html>
